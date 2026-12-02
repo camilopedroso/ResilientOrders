@@ -13,4 +13,8 @@
     <Project Path="src/Domain/ResilientOrders.Domain.csproj" />
     <Project Path="src/Infrastructure/ResilientOrders.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <File Path="tests/Directory.Build.props" />
+    <Project Path="tests/Domain.UnitTests/ResilientOrders.Domain.UnitTests.csproj" />
+  </Folder>
 </Solution>
