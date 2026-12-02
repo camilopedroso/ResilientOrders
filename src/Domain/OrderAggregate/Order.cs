@@ -20,8 +20,6 @@ public sealed class Order : AggregateRoot
     private readonly List<OrderItem> _items = [];
 
     // Privado para que Create seja a única forma de criar um pedido válido de fora da classe.
-    // Só recebe o que o EF Core consegue passar pelo construtor ao materializar um pedido;
-    // os itens entram depois, pela lista.
     private Order(Guid customerId)
     {
         CustomerId = customerId;

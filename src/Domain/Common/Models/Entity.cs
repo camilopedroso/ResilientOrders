@@ -8,8 +8,11 @@ public abstract class Entity : IEquatable<Entity>
 {
     protected Entity()
     {
-        // Guid v7 começa pelo timestamp: ids novos são crescentes, então o índice
-        // clusterizado do SQL Server não se fragmenta como com Guid v4.
+        // Guid v7 começa pelo timestamp: ids novos são crescentes. O PostgreSQL compara
+        // uuid byte a byte, então cada inserção vai para o fim do índice da chave primária,
+        // e ele não se fragmenta como com Guid v4.
+        // No SQL Server não seria assim: ele ordena o uniqueidentifier começando pelos
+        // últimos 6 bytes, e lá o v7 se espalharia pelo índice tanto quanto o v4.
         Id = Guid.CreateVersion7();
     }
 

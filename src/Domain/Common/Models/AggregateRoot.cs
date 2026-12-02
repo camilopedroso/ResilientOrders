@@ -15,7 +15,8 @@ public abstract class AggregateRoot : Entity
     // Não são persistidos como parte do agregado.
     private readonly List<IDomainEvent> _domainEvents = [];
 
-    // Métodos em vez de uma propriedade, para que o EF Core nunca tente mapeá-los.
+    // Métodos em vez de uma propriedade: GetDomainEvents monta uma cópia nova a cada chamada,
+    // e uma propriedade esconderia esse custo de quem chama.
 
     /// <summary>
     ///     Os eventos levantados e ainda não processados. Devolve uma cópia, para que

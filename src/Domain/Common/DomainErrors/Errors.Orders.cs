@@ -7,6 +7,11 @@ public static partial class Errors
 {
     public static class Orders
     {
+        public static Error NotFound => Error.NotFound(code: "Order.NotFound",
+                                                       description: "Pedido não encontrado.");
+        public static Error InvalidId => Error.Validation(code: "Order.InvalidId",
+                                                         description: "O id é obrigatório.",
+                                                         field: nameof(Order.Id));
         public static Error CustomerRequired => Error.Validation(code: "Order.CustomerRequired",
                                                                  description: "O cliente é obrigatório.",
                                                                  field: nameof(Order.CustomerId));

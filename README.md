@@ -10,13 +10,13 @@ O serviço começa sem nenhuma proteção. A cada passo, um padrão de resiliên
 - **Camadas** (`src/`):
   - `ResilientOrders.Domain`: o agregado `Order` e as regras de negócio, sem dependências externas.
   - `ResilientOrders.Application`: comandos e queries por feature e os seus handlers.
-  - `ResilientOrders.Infrastructure`: persistência com EF Core e SQL Server.
+  - `ResilientOrders.Infrastructure`: persistência com ADO.NET e PostgreSQL.
   - `ResilientOrders.Contracts`: os modelos de requisição e resposta da API.
   - `ResilientOrders.Api`: a API HTTP.
 
 ## Stack
 
-.NET 10, ASP.NET Core, EF Core + SQL Server, Docker Compose, xUnit + Testcontainers. Polly / `Microsoft.Extensions.Http.Resilience` e OpenTelemetry entram quando chegar a vez deles.
+.NET 10, ASP.NET Core, ADO.NET (Npgsql) + PostgreSQL, Docker Compose, xUnit + Testcontainers. Polly / `Microsoft.Extensions.Http.Resilience` e OpenTelemetry entram quando chegar a vez deles.
 
 ## Roteiro
 
