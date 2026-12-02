@@ -51,20 +51,11 @@ O teste diz qual regra foi quebrada, por quê, e exatamente qual classe corrigir
 
 ## Um projeto a quatro mãos (duas delas, de uma IA)
 
-Este projeto começou com uma pergunta de entrevista. Um amigo foi perguntado sobre resiliência em microsserviços, e eu fiquei pensando em como eu responderia. Fiz a mesma pergunta ao Claude, a IA da Anthropic, e contei qual seria a minha resposta. Faltavam algumas coisas, claro. Fomos então conferir quanto daquilo já existia no meu projeto padrão, um exemplo de CQRS que eu tinha construído antes das IAs e que melhorei com a ajuda dele. Dessa conversa saiu um plano de estudos e, logo depois, a ideia de compartilhar a jornada aqui.
+Este projeto começou com uma pergunta de entrevista. Um amigo foi perguntado sobre resiliência em microsserviços, e eu fiquei pensando em como eu responderia. Fiz a mesma pergunta ao Claude, a IA da Anthropic, e contei qual seria a minha resposta. Dessa conversa saiu um plano de estudos e, logo depois, a ideia de compartilhar a jornada aqui.
 
-É a primeira vez que eu uso uma IA para programar de verdade, e não só para tirar dúvidas. Algumas coisas fizeram diferença:
+As decisões de fundo são minhas, e muitas das medidas de resiliência da série eu aprendi em produção, ao longo da carreira: limite de requisições por IP, deduplicação, erros estruturados com códigos estáveis, retry só para erros temporários. Aqui, cada uma vai virar um passo. O Claude trouxe alternativas, com o custo de cada uma, e escreveu a maior parte do código e dos testes, sempre um passo por vez e com a minha revisão antes de cada commit.
 
-- **Planejar antes de codar.** O plano fica num arquivo, com cada passo, cada decisão e o porquê dela. Toda sessão começa pela leitura desse arquivo.
-- **Um passo por vez.** A IA faz um passo, mostra o resultado e para. Eu reviso, discuto e só então ela faz o commit. Nada de receber cinquenta arquivos de uma vez no fim.
-- **"Se não precisa, não faremos."** Essa regra nasceu de um tropeço: num projeto anterior, a IA criou um pipeline de CI que eu não tinha pedido, e tivemos de removê-lo. Hoje, qualquer ideia fora do passo vira uma sugestão, com o custo dela, e espera o meu sim.
-- **A revisão é minha, e ela pega coisas.** Foi numa pergunta minha ("não seria bom os scripts do banco estarem no git?") que descobrimos que o `.gitignore` ignorava todo arquivo `.sql`, e o schema do banco teria ficado fora do repositório. Quando um comentário do código falou em classes "folhas", eu disse que não tinha entendido, e o comentário foi reescrito até ficar claro.
-
-Eu me vejo no código. Fiz a IA programar no meu estilo: variáveis com nome para cada valor calculado, tipos explícitos e comentários que explicam o porquê, para o código ser fácil de depurar. As decisões de fundo também são minhas: trocar o Entity Framework pelo ADO.NET, o Elastic Stack na observabilidade, recusar um preço com três casas decimais em vez de arredondá-lo. E muitas das medidas de resiliência da série eu aprendi em produção, ao longo da carreira: limite de requisições por IP, deduplicação, erros estruturados com códigos estáveis, retry só para erros temporários. Aqui, cada uma vai virar um passo.
-
-Mas o projeto também tem muito do Claude. Ele trouxe alternativas que eu não tinha considerado, com o custo de cada uma, e novas formas de fazer a mesma coisa. Isso me deixou confortável para aplicar algumas soluções que aprendi nos meus anos de iGaming, mas que lá tinham sido feitas de uma forma completamente diferente! Ele escreveu a maior parte do código e dos testes. A ideia de descobrir as interfaces automaticamente no teste de arquitetura, em vez de listá-las à mão, veio dele. E o que aprendemos aqui voltou para o meu projeto original: ele ganhou os mesmos testes de arquitetura, que passaram a conferir uma interface que a lista escrita à mão tinha esquecido.
-
-A IA não substituiu a experiência. Ela deixou a experiência render mais.
+É a primeira vez que eu uso uma IA para programar de verdade, e como essa parceria funciona merece um texto próprio: conto os detalhes num post separado.
 
 ## O que vem pela frente
 
