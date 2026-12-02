@@ -1,15 +1,16 @@
 using Npgsql;
 using Testcontainers.PostgreSql;
 
-namespace ResilientOrders.Infrastructure.IntegrationTests;
+namespace ResilientOrders.Tests.Shared;
 
 /// <summary>
 ///     Um container PostgreSQL por assembly de testes (compartilhado por uma collection do xUnit).
 ///     Cada chamador recebe o próprio banco, então os testes não dividem dados. Exige Docker.
 /// </summary>
+/// <remarks>Incluído por link nos projetos de testes de integração.</remarks>
 public sealed class PostgreSqlFixture : IAsyncLifetime
 {
-    // Alpine: a imagem menor, com o mesmo PostgreSQL.
+    // A mesma imagem do compose.yaml. Alpine: a imagem menor, com o mesmo PostgreSQL.
     private readonly PostgreSqlContainer _container =
         new PostgreSqlBuilder("postgres:18-alpine").Build();
 
@@ -35,10 +36,4 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
 
         return connectionString;
     }
-}
-
-[CollectionDefinition(Name)]
-public sealed class PostgreSqlCollection : ICollectionFixture<PostgreSqlFixture>
-{
-    public const string Name = "PostgreSQL";
 }

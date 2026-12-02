@@ -1,5 +1,6 @@
 using FluentAssertions;
 using ResilientOrders.Infrastructure.Persistence;
+using ResilientOrders.Tests.Shared;
 
 namespace ResilientOrders.Infrastructure.IntegrationTests.Persistence;
 

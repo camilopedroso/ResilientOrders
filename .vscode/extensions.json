@@ -1,0 +1,12 @@
+{
+  // Extensões recomendadas: o VS Code oferece instalá-las ao abrir a pasta (não instala sozinho).
+  "recommendations": [
+    // Roda as requisições de _requests/*.rest.
+    "humao.rest-client",
+    // C#: compilar, depurar e rodar os testes no VS Code.
+    "ms-dotnettools.csdevkit",
+    // PostgreSQL (oficial da Microsoft): navegar pelas tabelas e rodar consultas no banco do compose
+    // (127.0.0.1:15432, banco e usuário resilient_orders).
+    "ms-ossdata.vscode-pgsql"
+  ]
+}

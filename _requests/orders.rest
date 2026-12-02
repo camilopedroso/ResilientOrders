@@ -1,0 +1,123 @@
+# =============================================================================
+#  ResilientOrders: um tour guiado pela API de pedidos
+# =============================================================================
+#  Requer a extensão "REST Client" do VS Code (humao.rest-client).
+#  Clique em "Send Request" acima de cada requisição, de cima para baixo: algumas
+#  reaproveitam valores das anteriores (marcadas com "precisa de: <nome>").
+#
+#  Suba a API antes, de qualquer um dos jeitos, na mesma URL:
+#    docker compose up --build                    (PostgreSQL + API no Docker)
+#    docker compose up db  +  dotnet run --project src/Api
+#
+#  Os ids de cliente e de produto são gerados com {{$guid}}, então o arquivo pode
+#  rodar quantas vezes for preciso.
+#
+#  Os erros ainda vêm no formato padrão do ASP.NET Core: um ValidationProblemDetails
+#  com os erros agrupados por campo, ou um ProblemDetails com o título. Os códigos de
+#  erro (errorCodes) e os títulos em português entram no passo 2 (falha controlada).
+# =============================================================================
+
+@baseUrl = http://localhost:5139
+@api = {{baseUrl}}/api
+
+
+###
+# =============================================================================
+#  1. O caminho feliz (escrita e leitura)
+# =============================================================================
+
+### 1.1 Registra um pedido
+#   201 Created, com o pedido no corpo e um header Location apontando para ele.
+#   O total é calculado pelo agregado (2 x 10.50 + 1 x 5.25 = 26.25), nunca informado.
+#   Nos logs da API: "PlaceOrderCommand concluído em ... ms".
+# @name placeOrder
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+    "customerId": "{{$guid}}",
+    "items": [
+        { "productId": "{{$guid}}", "quantity": 2, "unitPrice": 10.50 },
+        { "productId": "{{$guid}}", "quantity": 1, "unitPrice": 5.25 }
+    ]
+}
+
+### 1.2 Lê o pedido pelo header Location (precisa de: placeOrder)
+#   200, o mesmo pedido, com os itens na ordem em que foram enviados.
+#   Lado de leitura do CQRS: um SELECT direto para o read model, sem montar o agregado.
+GET {{placeOrder.response.headers.Location}}
+
+### 1.3 O mesmo pedido, montando a URL com o id do corpo (precisa de: placeOrder)
+GET {{api}}/orders/{{placeOrder.response.body.$.id}}
+
+
+###
+# =============================================================================
+#  2. Entrada inválida (400, agrupado por campo)
+# =============================================================================
+
+### 2.1 Sem cliente e sem itens: os dois erros voltam juntos
+#   400 com errors.CustomerId e errors.Items.
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+    "customerId": "00000000-0000-0000-0000-000000000000",
+    "items": []
+}
+
+### 2.2 Sem a propriedade "items": o mesmo erro de uma lista vazia
+#   400 com errors.Items ("O pedido precisa de pelo menos um item.").
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+    "customerId": "{{$guid}}"
+}
+
+### 2.3 Erros de item: o campo traz a posição do item (Items[1].Quantity...)
+#   O primeiro item é válido; o segundo quebra as três regras.
+#   400 com errors["Items[1].ProductId"], errors["Items[1].Quantity"] e errors["Items[1].UnitPrice"].
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+    "customerId": "{{$guid}}",
+    "items": [
+        { "productId": "{{$guid}}", "quantity": 1, "unitPrice": 10.00 },
+        { "productId": "00000000-0000-0000-0000-000000000000", "quantity": 0, "unitPrice": 0 }
+    ]
+}
+
+### 2.4 Preço com mais de duas casas decimais: recusado, nunca arredondado
+#   400 com errors["Items[0].UnitPrice"] ("... no máximo duas casas decimais.").
+#   10.500 seria aceito: zeros à direita não contam.
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+    "customerId": "{{$guid}}",
+    "items": [
+        { "productId": "{{$guid}}", "quantity": 1, "unitPrice": 10.555 }
+    ]
+}
+
+
+###
+# =============================================================================
+#  3. Leitura de um pedido que não existe
+# =============================================================================
+
+### 3.1 Um id que não existe
+#   404 com o título "Pedido não encontrado.".
+#   Nos logs da API: "GetOrderByIdQuery falhou em ... ms com Order.NotFound".
+GET {{api}}/orders/{{$guid}}
+
+### 3.2 O id vazio
+#   400 com errors.Id ("O id é obrigatório."), vindo do validator.
+GET {{api}}/orders/00000000-0000-0000-0000-000000000000
+
+### 3.3 Um id que não é GUID
+#   404 sem corpo: a rota só aceita GUIDs ({id:guid}), então nenhum endpoint é encontrado
+#   e a requisição nem chega ao controller.
+GET {{api}}/orders/not-a-guid

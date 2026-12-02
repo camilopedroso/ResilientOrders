@@ -45,3 +45,24 @@ Requer o SDK do .NET 10.
 ```bash
 dotnet build
 ```
+
+## Como rodar
+
+Requer o Docker. Sobe o PostgreSQL e a API; a API cria as tabelas sozinha ao subir.
+
+```bash
+docker compose up --build
+```
+
+A API fica em `http://localhost:5139`. Para chamá-la, [`_requests/orders.rest`](_requests/orders.rest) é um tour
+guiado pelos endpoints, do caminho feliz aos erros, para a extensão
+[REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) do VS Code: basta clicar em
+"Send Request" acima de cada requisição.
+
+## Como testar
+
+Requer o Docker: os testes de integração sobem um PostgreSQL de verdade, com Testcontainers.
+
+```bash
+dotnet test
+```

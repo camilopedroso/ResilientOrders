@@ -2,6 +2,7 @@ using FluentAssertions;
 using Npgsql;
 using ResilientOrders.Application.Orders;
 using ResilientOrders.Domain.OrderAggregate;
+using ResilientOrders.Tests.Shared;
 
 namespace ResilientOrders.Infrastructure.IntegrationTests.Persistence;
 

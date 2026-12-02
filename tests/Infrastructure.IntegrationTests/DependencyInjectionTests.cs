@@ -2,6 +2,7 @@ using FluentAssertions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ResilientOrders.Application.Common.Interfaces.Persistence;
+using ResilientOrders.Tests.Shared;
 
 namespace ResilientOrders.Infrastructure.IntegrationTests;
 

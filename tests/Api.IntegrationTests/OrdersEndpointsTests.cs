@@ -1,0 +1,135 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json;
+using FluentAssertions;
+using ResilientOrders.Contracts.Orders;
+using ResilientOrders.Domain.Common.DomainErrors;
+
+namespace ResilientOrders.Api.IntegrationTests;
+
+/// <summary>
+///     Trava o contrato HTTP de ponta a ponta, contra um PostgreSQL real: status codes, corpo,
+///     header Location e erros agrupados por campo. Os testes dividem uma API e um banco, então
+///     cada um cria os próprios pedidos.
+/// </summary>
+[Collection(ApiCollection.Name)]
+public sealed class OrdersEndpointsTests(ApiFixture api)
+{
+    private readonly HttpClient _client = api.Factory.CreateClient();
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task PlaceOrder_Returns_201_With_Location_And_The_Order_Can_Be_Read_Back()
+    {
+        // Arrange
+        var request = new PlaceOrderRequest(Guid.NewGuid(),
+                                            [
+                                                new PlaceOrderItemRequest(Guid.NewGuid(), 2, 10.00m),
+                                                new PlaceOrderItemRequest(Guid.NewGuid(), 1, 5.50m)
+                                            ]);
+
+        // Act
+        var response = await _client.PostAsJsonAsync("/api/orders", request);
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var created = await response.Content.ReadFromJsonAsync<OrderResponse>();
+        created!.CustomerId.Should().Be(request.CustomerId);
+        created.Total.Should().Be(25.50m);
+        created.Items.Select(item => (item.ProductId, item.Quantity, item.UnitPrice))
+               .Should().Equal(request.Items.Select(item => (item.ProductId, item.Quantity, item.UnitPrice)));
+        response.Headers.Location!.AbsolutePath.Should().BeEquivalentTo($"/api/Orders/{created.Id}");
+
+        var fetched = await _client.GetFromJsonAsync<OrderResponse>(response.Headers.Location);
+        fetched.Should().BeEquivalentTo(created, options => options.WithStrictOrdering());
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task PlaceOrder_Returns_400_Grouped_By_Field()
+    {
+        // Act
+        var response = await _client.PostAsJsonAsync("/api/orders", new PlaceOrderRequest(Guid.Empty, []));
+
+        // Assert
+        var errors = await ShouldBeValidationProblemAsync(response);
+        errors.GetProperty("CustomerId")[0].GetString().Should().Be(Errors.Orders.CustomerRequired.Description);
+        errors.GetProperty("Items")[0].GetString().Should().Be(Errors.Orders.NoItems.Description);
+    }
+
+    [Theory]
+    [Trait("Category", "Integration")]
+    [InlineData(0, "10.00", "Items[0].Quantity")]
+    [InlineData(1, "0", "Items[0].UnitPrice")]
+    [InlineData(1, "10.555", "Items[0].UnitPrice")]
+    public async Task PlaceOrder_Returns_400_With_The_Item_Index_In_The_Field(int quantity, string unitPrice, string expectedField)
+    {
+        // Arrange: o JSON escrito à mão, para o preço chegar exatamente como no texto
+        string body = $$"""
+                        {
+                          "customerId": "{{Guid.NewGuid()}}",
+                          "items": [ { "productId": "{{Guid.NewGuid()}}", "quantity": {{quantity}}, "unitPrice": {{unitPrice}} } ]
+                        }
+                        """;
+
+        // Act
+        var response = await _client.PostAsync("/api/orders", new StringContent(body, Encoding.UTF8, "application/json"));
+
+        // Assert
+        var errors = await ShouldBeValidationProblemAsync(response);
+        errors.EnumerateObject().Select(field => field.Name).Should().Equal(expectedField);
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task PlaceOrder_Without_Items_Gets_The_Same_Error_As_An_Empty_List()
+    {
+        // Arrange: sem a propriedade "items" no corpo
+        string body = $$"""{ "customerId": "{{Guid.NewGuid()}}" }""";
+
+        // Act
+        var response = await _client.PostAsync("/api/orders", new StringContent(body, Encoding.UTF8, "application/json"));
+
+        // Assert
+        var errors = await ShouldBeValidationProblemAsync(response);
+        errors.GetProperty("Items")[0].GetString().Should().Be(Errors.Orders.NoItems.Description);
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task GetOrder_Returns_404_When_The_Order_Does_Not_Exist()
+    {
+        // Act
+        var response = await _client.GetAsync($"/api/orders/{Guid.NewGuid()}");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        response.Content.Headers.ContentType?.MediaType.Should().Be("application/problem+json");
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        problem.GetProperty("title").GetString().Should().Be(Errors.Orders.NotFound.Description);
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task GetOrder_Returns_400_For_The_Empty_Id()
+    {
+        // Act
+        var response = await _client.GetAsync($"/api/orders/{Guid.Empty}");
+
+        // Assert
+        var errors = await ShouldBeValidationProblemAsync(response);
+        errors.GetProperty("Id")[0].GetString().Should().Be(Errors.Orders.InvalidId.Description);
+    }
+
+    /// <summary>Confere o 400 em formato ValidationProblemDetails e devolve os erros, agrupados por campo.</summary>
+    private static async Task<JsonElement> ShouldBeValidationProblemAsync(HttpResponseMessage response)
+    {
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.Content.Headers.ContentType?.MediaType.Should().Be("application/problem+json");
+
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+        return problem.GetProperty("errors");
+    }
+}

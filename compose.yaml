@@ -1,0 +1,50 @@
+# Ambiente local: PostgreSQL + a API (ambiente Development; a API aplica os scripts SQL ao subir).
+#
+#   docker compose up --build        # tudo
+#   docker compose up db             # só o PostgreSQL, e a API com `dotnet run` (usa a porta 15432)
+#
+# A senha é só para uso local, a mesma do appsettings.Development.json; troque-a com
+# POSTGRES_PASSWORD (ambiente ou arquivo .env). As portas ficam presas ao 127.0.0.1.
+name: resilient-orders
+
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: resilient-orders-db
+    environment:
+      POSTGRES_DB: resilient_orders
+      POSTGRES_USER: resilient_orders
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ResilientOrders_Dev_2026}
+    ports:
+      # 15432, não 5432: não briga com um PostgreSQL já instalado na máquina.
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-15432}:5432"
+    volumes:
+      # A partir da versão 18, a imagem guarda os dados em /var/lib/postgresql/<versão>/docker,
+      # então o volume é montado em /var/lib/postgresql (e não mais em .../data).
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # pg_isready diz se o servidor já aceita conexões. No SQL Server, o equivalente é um
+      # sqlcmd com "SELECT 1", porque a imagem dele não traz uma ferramenta própria para isso.
+      test: ["CMD-SHELL", "pg_isready -U resilient_orders -d resilient_orders"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  api:
+    build: .
+    container_name: resilient-orders-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Database: "Host=db;Port=5432;Database=resilient_orders;Username=resilient_orders;Password=${POSTGRES_PASSWORD:-ResilientOrders_Dev_2026}"
+    ports:
+      # A mesma porta do perfil "http" do launchSettings.json: a URL é a mesma com compose ou dotnet run.
+      - "127.0.0.1:5139:8080"
+    depends_on:
+      # A API aplica os scripts ao subir; sem esperar o health check, ela poderia tentar
+      # conectar antes de o PostgreSQL aceitar conexões, e não subiria.
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

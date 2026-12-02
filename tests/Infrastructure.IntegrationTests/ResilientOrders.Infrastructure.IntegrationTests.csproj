@@ -7,6 +7,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Shared\PostgreSqlFixture.cs" Link="Shared\PostgreSqlFixture.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Infrastructure\ResilientOrders.Infrastructure.csproj" />
   </ItemGroup>
 

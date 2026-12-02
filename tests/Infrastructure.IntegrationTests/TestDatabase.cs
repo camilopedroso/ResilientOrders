@@ -2,6 +2,7 @@ using Npgsql;
 using ResilientOrders.Infrastructure.Persistence;
 using ResilientOrders.Infrastructure.Persistence.Queries;
 using ResilientOrders.Infrastructure.Persistence.Repositories;
+using ResilientOrders.Tests.Shared;
 
 namespace ResilientOrders.Infrastructure.IntegrationTests;
 
