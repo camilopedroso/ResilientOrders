@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Api/ResilientOrders.Api.csproj" />
+    <Project Path="src/Application/ResilientOrders.Application.csproj" />
+    <Project Path="src/Contracts/ResilientOrders.Contracts.csproj" />
+    <Project Path="src/Domain/ResilientOrders.Domain.csproj" />
+    <Project Path="src/Infrastructure/ResilientOrders.Infrastructure.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,47 @@
+# ResilientOrders
+
+Um microsserviço de **Pedidos** construído passo a passo, em público, para estudar resiliência na prática.
+
+O serviço começa sem nenhuma proteção. A cada passo, um padrão de resiliência entra no código, junto com uma falha real que mostra o problema que ele resolve e testes que provam o comportamento novo. Cada passo vira um artigo explicando o que foi feito e por quê.
+
+## Arquitetura
+
+- **Clean Architecture** com CQRS **sem mediator**: handlers próprios, `Result<T>` em vez de exceções para falhas esperadas, decorators de logging e validação.
+- **Camadas** (`src/`):
+  - `ResilientOrders.Domain`: o agregado `Order` e as regras de negócio, sem dependências externas.
+  - `ResilientOrders.Application`: comandos e queries por feature e os seus handlers.
+  - `ResilientOrders.Infrastructure`: persistência com EF Core e SQL Server.
+  - `ResilientOrders.Contracts`: os modelos de requisição e resposta da API.
+  - `ResilientOrders.Api`: a API HTTP.
+
+## Stack
+
+.NET 10, ASP.NET Core, EF Core + SQL Server, Docker Compose, xUnit + Testcontainers. Polly / `Microsoft.Extensions.Http.Resilience` e OpenTelemetry entram quando chegar a vez deles.
+
+## Roteiro
+
+| Passo | Tema |
+|---|---|
+| 0 | Esqueleto: camadas, domínio, CQRS, persistência e API |
+| 1 | O problema: chamar um serviço de Pagamento sem proteção |
+| 2 | Falha controlada: ProblemDetails e handler global de exceções |
+| 3 | Observabilidade com OpenTelemetry |
+| 4 | Health checks |
+| 5 | Timeout |
+| 6 | Retry com backoff exponencial e jitter |
+| 7 | Circuit breaker |
+| 8 | Idempotência |
+| 9 | Outbox + fila |
+| 10 | Dead letter |
+| 11 | Saga com compensação |
+| 12 | Rate limiting |
+| 13 | Graceful shutdown |
+| 14 | Várias réplicas |
+
+## Como compilar
+
+Requer o SDK do .NET 10.
+
+```bash
+dotnet build
+```
