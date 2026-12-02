@@ -30,6 +30,9 @@ public static partial class Errors
         public static Error InvalidUnitPrice(int itemIndex) => Error.Validation(code: "Order.InvalidUnitPrice",
                                                                                 description: "O preço unitário do item deve ser maior que zero.",
                                                                                 field: ItemField(itemIndex, nameof(OrderItem.UnitPrice)));
+        public static Error InvalidUnitPriceDecimalPlaces(int itemIndex) => Error.Validation(code: "Order.InvalidUnitPriceDecimalPlaces",
+                                                                                             description: "O preço unitário do item deve ter no máximo duas casas decimais.",
+                                                                                             field: ItemField(itemIndex, nameof(OrderItem.UnitPrice)));
 
         private static string ItemField(int itemIndex, string propertyName) =>
             $"{nameof(Order.Items)}[{itemIndex}].{propertyName}";

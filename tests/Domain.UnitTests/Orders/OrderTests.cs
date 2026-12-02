@@ -1,3 +1,4 @@
+using System.Globalization;
 using FluentAssertions;
 using ResilientOrders.Domain.Common.DomainErrors;
 using ResilientOrders.Domain.Common.Results;
@@ -95,6 +96,61 @@ public class OrderTests
         result.Errors.Select(error => error.Field).Should().Equal("Items[1].ProductId",
                                                                   "Items[1].Quantity",
                                                                   "Items[1].UnitPrice");
+    }
+
+    [Theory]
+    [Trait("Category", "Domain")]
+    [InlineData("10.555")]
+    [InlineData("0.001")]
+    [InlineData("80.5001")]
+    public void Create_Should_Reject_Unit_Price_With_More_Than_Two_Decimal_Places(string unitPrice)
+    {
+        // Arrange: o segundo item tem centavos de centavo
+        List<OrderItem> items =
+        [
+            new(KeyboardId, Quantity: 1, UnitPrice: 150.00m),
+            new(MouseId, Quantity: 1, UnitPrice: decimal.Parse(unitPrice, CultureInfo.InvariantCulture))
+        ];
+
+        // Act
+        Result<Order> result = Order.Create(CustomerId, items);
+
+        // Assert: recusado, nunca arredondado
+        result.Errors.Should().ContainSingle().Which.Should().Be(Errors.Orders.InvalidUnitPriceDecimalPlaces(1));
+        result.Errors[0].Field.Should().Be("Items[1].UnitPrice");
+    }
+
+    [Theory]
+    [Trait("Category", "Domain")]
+    [InlineData("10")]
+    [InlineData("10.5")]
+    [InlineData("10.55")]
+    [InlineData("10.500")]
+    [InlineData("0.01")]
+    public void Create_Should_Accept_Unit_Price_With_Up_To_Two_Decimal_Places(string unitPrice)
+    {
+        // Arrange: zeros à direita não contam (10.500 é 10.50)
+        List<OrderItem> items = [new(KeyboardId, Quantity: 1, UnitPrice: decimal.Parse(unitPrice, CultureInfo.InvariantCulture))];
+
+        // Act
+        Result<Order> result = Order.Create(CustomerId, items);
+
+        // Assert
+        result.IsError.Should().BeFalse();
+    }
+
+    [Fact]
+    [Trait("Category", "Domain")]
+    public void Create_Should_Return_One_Error_For_A_Negative_Price_With_Too_Many_Decimal_Places()
+    {
+        // Arrange
+        List<OrderItem> items = [new(KeyboardId, Quantity: 1, UnitPrice: -1.555m)];
+
+        // Act
+        Result<Order> result = Order.Create(CustomerId, items);
+
+        // Assert: um erro por campo, o do preço não positivo
+        result.Errors.Should().ContainSingle().Which.Should().Be(Errors.Orders.InvalidUnitPrice(0));
     }
 
     [Fact]

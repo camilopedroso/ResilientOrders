@@ -80,9 +80,14 @@ public sealed class Order : AggregateRoot
                 errors.Add(Errors.Orders.InvalidQuantity(itemIndex));
             }
 
+            // Um erro por campo, como no validator: um preço negativo não é checado também pelas casas decimais.
             if (item.UnitPrice <= 0)
             {
                 errors.Add(Errors.Orders.InvalidUnitPrice(itemIndex));
+            }
+            else if (!OrderItem.HasAllowedDecimalPlaces(item.UnitPrice))
+            {
+                errors.Add(Errors.Orders.InvalidUnitPriceDecimalPlaces(itemIndex));
             }
         }
 

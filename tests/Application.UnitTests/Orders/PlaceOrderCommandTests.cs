@@ -99,6 +99,8 @@ public class PlaceOrderCommandTests
     [InlineData(false, 1, 10, "Order.ProductRequired", "Items[1].ProductId")]
     [InlineData(true, 0, 10, "Order.InvalidQuantity", "Items[1].Quantity")]
     [InlineData(true, 1, 0, "Order.InvalidUnitPrice", "Items[1].UnitPrice")]
+    [InlineData(true, 1, -1.555, "Order.InvalidUnitPrice", "Items[1].UnitPrice")]
+    [InlineData(true, 1, 10.555, "Order.InvalidUnitPriceDecimalPlaces", "Items[1].UnitPrice")]
     public void PlaceOrderCommandValidator_Should_Return_Item_Errors_With_The_Same_Code_And_Field_As_The_Domain(
         bool hasProduct,
         int quantity,

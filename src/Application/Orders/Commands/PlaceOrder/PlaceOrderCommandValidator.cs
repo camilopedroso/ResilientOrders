@@ -1,6 +1,7 @@
 using FluentValidation;
 using ResilientOrders.Domain.Common.DomainErrors;
 using ResilientOrders.Domain.Common.Results;
+using ResilientOrders.Domain.OrderAggregate;
 
 namespace ResilientOrders.Application.Orders.Commands.PlaceOrder;
 
@@ -29,6 +30,7 @@ public sealed class PlaceOrderCommandValidator : AbstractValidator<PlaceOrderCom
     private static readonly Error ProductRequired = Errors.Orders.ProductRequired(itemIndex: 0);
     private static readonly Error InvalidQuantity = Errors.Orders.InvalidQuantity(itemIndex: 0);
     private static readonly Error InvalidUnitPrice = Errors.Orders.InvalidUnitPrice(itemIndex: 0);
+    private static readonly Error InvalidUnitPriceDecimalPlaces = Errors.Orders.InvalidUnitPriceDecimalPlaces(itemIndex: 0);
 
     public PlaceOrderCommandValidator()
     {
@@ -52,9 +54,14 @@ public sealed class PlaceOrderCommandValidator : AbstractValidator<PlaceOrderCom
                 .GreaterThan(0).WithErrorCode(InvalidQuantity.Code)
                 .WithMessage(InvalidQuantity.Description);
 
+            // Um erro por campo, como em Order.Create: um preço negativo não é checado também
+            // pelas casas decimais. A regra das casas é a do próprio domínio, não uma cópia.
             item.RuleFor(x => x.UnitPrice)
+                .Cascade(CascadeMode.Stop)
                 .GreaterThan(0).WithErrorCode(InvalidUnitPrice.Code)
-                .WithMessage(InvalidUnitPrice.Description);
+                .WithMessage(InvalidUnitPrice.Description)
+                .Must(OrderItem.HasAllowedDecimalPlaces).WithErrorCode(InvalidUnitPriceDecimalPlaces.Code)
+                .WithMessage(InvalidUnitPriceDecimalPlaces.Description);
         });
     }
 }
