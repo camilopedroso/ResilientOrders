@@ -6,7 +6,7 @@ Resiliência é a resposta para essa pergunta. E eu quero estudá-la do jeito qu
 
 ## A série
 
-Vou construir, passo a passo e em público, um microsserviço de **Pedidos**. Ele começa sem nenhuma proteção. A cada passo, entra um padrão de resiliência (timeout, retry, circuit breaker, idempotência, outbox...), sempre no mesmo ciclo:
+Vou construir, passo a passo, um microsserviço de **Pedidos**. Ele começa sem nenhuma proteção. A cada passo, entra um padrão de resiliência (timeout, retry, circuit breaker, idempotência, outbox...), sempre no mesmo ciclo:
 
 1. **Mostrar o problema**, com uma falha real: um teste ou uma requisição que quebra *antes* da mudança.
 2. **Implementar o padrão**, com testes que provam o comportamento novo.
