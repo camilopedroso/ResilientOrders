@@ -14,6 +14,13 @@ O serviço começa sem nenhuma proteção. A cada passo, um padrão de resiliên
   - `ResilientOrders.Contracts`: os modelos de requisição e resposta da API.
   - `ResilientOrders.Api`: a API HTTP.
 
+## Fora do escopo
+
+Só entra o que serve ao estudo de resiliência:
+
+- **Cadastro de produtos:** o `productId` é só uma referência, e o preço vem na requisição.
+- **Autenticação:** a API não pede token.
+
 ## Stack
 
 .NET 10, ASP.NET Core, ADO.NET (Npgsql) + PostgreSQL, Docker Compose, xUnit + Testcontainers. Polly / `Microsoft.Extensions.Http.Resilience` e OpenTelemetry entram quando chegar a vez deles.
