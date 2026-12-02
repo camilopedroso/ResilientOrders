@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="NetArchTest.eNhancedEdition" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Api\ResilientOrders.Api.csproj" />
+    <ProjectReference Include="..\..\src\Application\ResilientOrders.Application.csproj" />
+    <ProjectReference Include="..\..\src\Contracts\ResilientOrders.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Domain\ResilientOrders.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Infrastructure\ResilientOrders.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

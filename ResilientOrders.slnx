@@ -17,6 +17,7 @@
     <File Path="tests/Directory.Build.props" />
     <Project Path="tests/Api.IntegrationTests/ResilientOrders.Api.IntegrationTests.csproj" />
     <Project Path="tests/Application.UnitTests/ResilientOrders.Application.UnitTests.csproj" />
+    <Project Path="tests/Architecture.Tests/ResilientOrders.Architecture.Tests.csproj" />
     <Project Path="tests/Domain.UnitTests/ResilientOrders.Domain.UnitTests.csproj" />
     <Project Path="tests/Infrastructure.IntegrationTests/ResilientOrders.Infrastructure.IntegrationTests.csproj" />
   </Folder>
