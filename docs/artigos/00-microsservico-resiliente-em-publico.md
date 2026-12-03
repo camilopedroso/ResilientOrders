@@ -16,6 +16,8 @@ Todo o código fica num repositório público. Você pode ler cada mudança no c
 
 ## O domínio
 
+![O domínio: o serviço de Pedidos, o PostgreSQL e, nos próximos passos, o Pagamento simulado e a mensageria com fila](imagens/00-dominio.png)
+
 O serviço registra pedidos: um cliente, uma lista de itens, quantidade e preço unitário de cada um, e um total calculado pelo próprio pedido. No próximo passo, ele vai passar a chamar um serviço de **Pagamento simulado**, em que eu controlo a latência, a taxa de erro e a indisponibilidade. É esse vizinho instável que vai motivar quase tudo o que vem depois.
 
 Duas simplificações conscientes, porque não ensinam nada de resiliência:
@@ -24,6 +26,8 @@ Duas simplificações conscientes, porque não ensinam nada de resiliência:
 - **Não há autenticação.** É importante num sistema real, mas desviaria o foco da série.
 
 ## A arquitetura
+
+![A arquitetura: as camadas com as dependências apontando para dentro e o caminho de um comando pelos decorators](imagens/00-arquitetura.png)
 
 O passo 0 foi montar o esqueleto, e ele já tem mais decisões do que parece:
 
