@@ -1,0 +1,84 @@
+<!doctype html>
+<!--
+  Source of docs/artigos/en/images/00-domain.png (rendered at 2x scale).
+  To render it again, from the repository root:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/en/images/00-domain.png docs/artigos/en/images/sources/00-domain.html
+  (on Windows, Chrome lives at "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:34px;font-weight:700;fill:#17202a}
+  .s{font-size:19px;fill:#5d6875}
+  .h{font-size:22px;font-weight:700;fill:#17202a}
+  .b{font-size:17px;fill:#33404d}
+  .m{font-size:15px;fill:#5d6875}
+  .w{font-size:22px;font-weight:700;fill:#fff}
+  .wm{font-size:16px;fill:#dbe6ff}
+  .tag{font-size:14px;font-weight:700;fill:#b25e09}
+  .code{font-family:Consolas,monospace;font-size:16px;fill:#33404d}
+</style></head>
+<body>
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f5bd3"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b25e09"/></marker>
+  </defs>
+
+  <text x="60" y="72" class="t">The domain: an Orders service</text>
+  <text x="60" y="106" class="s">It starts with no protection at all. The unstable neighbor arrives in step 1.</text>
+
+  <!-- cliente -->
+  <rect x="40" y="250" width="150" height="110" rx="14" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+  <text x="115" y="296" text-anchor="middle" class="h">Client</text>
+  <text x="115" y="324" text-anchor="middle" class="m">HTTP</text>
+
+  <line x1="192" y1="290" x2="408" y2="290" stroke="#2f5bd3" stroke-width="3" marker-end="url(#a)"/>
+  <text x="300" y="278" text-anchor="middle" class="code">POST /api/orders</text>
+  <line x1="192" y1="322" x2="408" y2="322" stroke="#2f5bd3" stroke-width="3" marker-end="url(#a)"/>
+  <text x="300" y="350" text-anchor="middle" class="code">GET /api/orders/{id}</text>
+
+  <!-- pedidos -->
+  <rect x="410" y="200" width="330" height="210" rx="16" fill="#2f5bd3"/>
+  <text x="575" y="242" text-anchor="middle" class="w">ResilientOrders</text>
+  <text x="575" y="268" text-anchor="middle" class="wm">Orders API (.NET 10)</text>
+  <rect x="434" y="288" width="282" height="104" rx="10" fill="#fff" opacity="0.96"/>
+  <text x="452" y="314" class="code" style="font-weight:700">Order</text>
+  <text x="452" y="337" class="code">customer · items (product,</text>
+  <text x="452" y="358" class="code">quantity, unit price)</text>
+  <text x="452" y="381" class="code">total computed by the order</text>
+
+  <!-- banco -->
+  <line x1="575" y1="412" x2="575" y2="490" stroke="#2f5bd3" stroke-width="3" marker-end="url(#a)"/>
+  <text x="590" y="458" class="m">ADO.NET</text>
+  <path d="M490 505 a85 18 0 0 0 170 0 v70 a85 18 0 0 1 -170 0z" fill="#fff" stroke="#2f5bd3" stroke-width="2.5"/>
+  <ellipse cx="575" cy="505" rx="85" ry="18" fill="#e8eefc" stroke="#2f5bd3" stroke-width="2.5"/>
+  <text x="575" y="555" text-anchor="middle" class="h">PostgreSQL</text>
+
+  <!-- pagamento (futuro) -->
+  <line x1="742" y1="262" x2="868" y2="200" stroke="#b25e09" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#ag)"/>
+  <rect x="870" y="140" width="290" height="160" rx="16" fill="#fff6ec" stroke="#b25e09" stroke-width="2.5" stroke-dasharray="10 7"/>
+  <text x="890" y="170" class="tag">STEP 1</text>
+  <text x="890" y="200" class="h">Simulated Payment</text>
+  <text x="890" y="228" class="b">configurable latency</text>
+  <text x="890" y="252" class="b">configurable error rate</text>
+  <text x="890" y="276" class="b">outages on demand</text>
+
+  <!-- fila (futuro) -->
+  <line x1="742" y1="360" x2="868" y2="425" stroke="#b25e09" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#ag)"/>
+  <rect x="870" y="360" width="290" height="164" rx="16" fill="#fff6ec" stroke="#b25e09" stroke-width="2.5" stroke-dasharray="10 7"/>
+  <text x="890" y="390" class="tag">STEPS 9 TO 11</text>
+  <text x="890" y="420" class="h">Messaging</text>
+  <text x="890" y="448" class="b">outbox, dead letter and saga</text>
+  <text x="890" y="472" class="b">with compensation, on top</text>
+  <text x="890" y="496" class="b">of a queue (RabbitMQ)</text>
+
+  <!-- legenda -->
+  <line x1="60" y1="620" x2="110" y2="620" stroke="#2f5bd3" stroke-width="3"/>
+  <text x="120" y="626" class="m">already built (step 0)</text>
+  <line x1="290" y1="620" x2="340" y2="620" stroke="#b25e09" stroke-width="3" stroke-dasharray="9 7"/>
+  <text x="350" y="626" class="m">next steps</text>
+  <text x="1140" y="626" text-anchor="end" class="m">Out of scope: product catalog and authentication</text>
+</svg>
+</body></html>

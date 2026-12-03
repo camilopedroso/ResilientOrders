@@ -1,0 +1,74 @@
+<!doctype html>
+<!--
+  Source of docs/artigos/en/images/00-cover.png (rendered at 2x scale).
+  To render it again, from the repository root:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1280,720 --screenshot=docs/artigos/en/images/00-cover.png docs/artigos/en/images/sources/00-cover.html
+  (on Windows, Chrome lives at "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#0f1b3d}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .kicker{font-size:20px;font-weight:700;letter-spacing:3px;fill:#f0a24a}
+  .title{font-size:58px;font-weight:700;fill:#ffffff}
+  .sub{font-size:24px;fill:#b9c6e8}
+  .foot{font-size:18px;fill:#8796bf}
+  .node{font-size:20px;font-weight:700;fill:#ffffff}
+  .nodeS{font-size:14px;fill:#b9c6e8}
+  .bad{font-size:14px;font-weight:700;fill:#f0a24a}
+</style></head>
+<body>
+<svg width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2f5bd3" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#2f5bd3" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#1c2c5c" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#grid)"/>
+
+  <!-- texto -->
+  <text x="80" y="200" class="kicker">BUILT IN PUBLIC · STEP 0</text>
+  <text x="80" y="275" class="title">Building a</text>
+  <text x="80" y="345" class="title">resilient</text>
+  <text x="80" y="415" class="title">microservice</text>
+  <text x="80" y="475" class="sub">What does my service do when</text>
+  <text x="80" y="507" class="sub">a dependency fails?</text>
+  <text x="80" y="640" class="foot">.NET 10 · Clean Architecture · CQRS · PostgreSQL · one pattern at a time</text>
+
+  <!-- rede de serviços -->
+  <circle cx="960" cy="360" r="190" fill="url(#glow)"/>
+
+  <!-- ligações saudáveis -->
+  <line x1="960" y1="360" x2="960" y2="580" stroke="#5b83f0" stroke-width="4"/>
+  <line x1="960" y1="360" x2="1170" y2="400" stroke="#5b83f0" stroke-width="4"/>
+  <line x1="960" y1="360" x2="760" y2="470" stroke="#5b83f0" stroke-width="4"/>
+
+  <!-- ligação com falha: Pagamento -->
+  <line x1="960" y1="360" x2="1005" y2="260" stroke="#f0a24a" stroke-width="4"/>
+  <line x1="1030" y1="205" x2="1080" y2="140" stroke="#f0a24a" stroke-width="4" stroke-dasharray="10 9"/>
+  <path d="M1012 252 L1032 226 L1018 224 L1036 196" fill="none" stroke="#f0a24a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+
+  <!-- nós -->
+  <circle cx="960" cy="360" r="78" fill="#2f5bd3" stroke="#8fb0ff" stroke-width="3"/>
+  <text x="960" y="356" text-anchor="middle" class="node">Orders</text>
+  <text x="960" y="380" text-anchor="middle" class="nodeS">ResilientOrders</text>
+
+  <circle cx="1100" cy="115" r="60" fill="#2a1f12" stroke="#f0a24a" stroke-width="3" stroke-dasharray="9 7"/>
+  <text x="1100" y="112" text-anchor="middle" class="node" style="font-size:16px">Payment</text>
+  <text x="1100" y="133" text-anchor="middle" class="bad">slow · down</text>
+
+  <circle cx="960" cy="600" r="46" fill="#16264f" stroke="#5b83f0" stroke-width="3"/>
+  <text x="960" y="606" text-anchor="middle" class="node" style="font-size:16px">Database</text>
+
+  <circle cx="1190" cy="405" r="46" fill="#16264f" stroke="#5b83f0" stroke-width="3"/>
+  <text x="1190" y="411" text-anchor="middle" class="node" style="font-size:16px">Queue</text>
+
+  <circle cx="740" cy="480" r="46" fill="#16264f" stroke="#5b83f0" stroke-width="3"/>
+  <text x="740" y="486" text-anchor="middle" class="node" style="font-size:16px">Client</text>
+</svg>
+</body></html>
