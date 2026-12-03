@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ResilientOrders.Application.Common.Interfaces.Payments;
 using ResilientOrders.Application.Common.Interfaces.Persistence;
 using ResilientOrders.Tests.Shared;
 
@@ -27,6 +28,7 @@ public sealed class DependencyInjectionTests(PostgreSqlFixture postgreSql)
         applied.Should().NotBeEmpty();
         scope.ServiceProvider.GetRequiredService<IOrderRepository>().Should().NotBeNull();
         scope.ServiceProvider.GetRequiredService<IUnitOfWork>().Should().NotBeNull();
+        scope.ServiceProvider.GetRequiredService<IPaymentGateway>().Should().NotBeNull();
         order.Should().BeNull();
     }
 
@@ -44,10 +46,28 @@ public sealed class DependencyInjectionTests(PostgreSqlFixture postgreSql)
         await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*'Database'*");
     }
 
-    private static ServiceProvider BuildProvider(string? connectionString)
+    [Fact]
+    [Trait("Category", "Payments")]
+    public void AddInfrastructure_Should_Fail_Clearly_Without_The_Payment_Address()
+    {
+        // Arrange
+        using var provider = BuildProvider(connectionString: null, paymentBaseAddress: null);
+
+        // Act: o endereço só é lido quando o cliente HTTP é criado
+        var act = () => provider.GetRequiredService<IPaymentGateway>();
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>().WithMessage("*'PaymentService:BaseAddress'*");
+    }
+
+    private static ServiceProvider BuildProvider(string? connectionString, string? paymentBaseAddress = "http://payment.test/")
     {
         var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:Database"] = connectionString })
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:Database"] = connectionString,
+                ["PaymentService:BaseAddress"] = paymentBaseAddress
+            })
             .Build();
 
         var services = new ServiceCollection();

@@ -38,6 +38,8 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Database: "Host=db;Port=5432;Database=resilient_orders;Username=resilient_orders;Password=${POSTGRES_PASSWORD:-ResilientOrders_Dev_2026}"
+      # Dentro da rede do compose, o Pagamento é alcançado pelo nome do serviço, na porta do container.
+      PaymentService__BaseAddress: "http://payment:8080/"
     ports:
       # A mesma porta do perfil "http" do launchSettings.json: a URL é a mesma com compose ou dotnet run.
       - "127.0.0.1:5139:8080"
@@ -46,6 +48,10 @@ services:
       # conectar antes de o PostgreSQL aceitar conexões, e não subiria.
       db:
         condition: service_healthy
+      # Só espera o container do Pagamento subir: a API não chama o Pagamento ao iniciar, e o passo 1
+      # quer mesmo mostrar o que acontece quando ele não responde. O health check entra no passo 4.
+      payment:
+        condition: service_started
 
   payment:
     # O Pagamento simulado (src/PaymentService). Começa saudável, e o comportamento muda com o

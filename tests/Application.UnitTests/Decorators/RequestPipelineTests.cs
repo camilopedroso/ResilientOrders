@@ -2,6 +2,7 @@ using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ResilientOrders.Application.Common.Decorators;
+using ResilientOrders.Application.Common.Interfaces.Payments;
 using ResilientOrders.Application.Common.Interfaces.Persistence;
 using ResilientOrders.Application.Common.Messaging;
 using ResilientOrders.Application.Orders;
@@ -86,6 +87,7 @@ public class RequestPipelineTests
         services.AddSingleton(_orderRepository.Object);
         services.AddSingleton(_unitOfWork.Object);
         services.AddSingleton(Mock.Of<IOrderQueries>());
+        services.AddSingleton(Mock.Of<IPaymentGateway>());
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }
 

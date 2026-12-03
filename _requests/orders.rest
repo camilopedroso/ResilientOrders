@@ -6,8 +6,11 @@
 #  reaproveitam valores das anteriores (marcadas com "precisa de: <nome>").
 #
 #  Suba a API antes, de qualquer um dos jeitos, na mesma URL:
-#    docker compose up --build                    (PostgreSQL + API no Docker)
-#    docker compose up db  +  dotnet run --project src/Api
+#    docker compose up --build                            (PostgreSQL + Pagamento + API no Docker)
+#    docker compose up db payment  +  dotnet run --project src/Api
+#
+#  Registrar um pedido chama o Pagamento simulado: para vê-lo lento ou fora do ar,
+#  troque a simulação em _requests/payments.rest e registre um pedido de novo.
 #
 #  Os ids de cliente e de produto são gerados com {{$guid}}, então o arquivo pode
 #  rodar quantas vezes for preciso.
@@ -28,7 +31,8 @@
 
 ### 1.1 Registra um pedido
 #   201 Created, com o pedido no corpo e um header Location apontando para ele.
-#   O status começa "Pending": o pedido ainda não passou pelo Pagamento.
+#   Com o Pagamento saudável, o status vem "Paid". Com ele fora do ar, a resposta
+#   é um 500 cru, e o pedido fica gravado como "Pending" (o problema do passo 1).
 #   O total é calculado pelo agregado (2 x 10.50 + 1 x 5.25 = 26.25), nunca informado.
 #   Nos logs da API: "PlaceOrderCommand concluído em ... ms".
 # @name placeOrder

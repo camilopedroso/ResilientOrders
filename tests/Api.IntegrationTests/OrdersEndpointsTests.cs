@@ -14,9 +14,11 @@ namespace ResilientOrders.Api.IntegrationTests;
 ///     cada um cria os próprios pedidos.
 /// </summary>
 [Collection(ApiCollection.Name)]
-public sealed class OrdersEndpointsTests(ApiFixture api)
+public sealed class OrdersEndpointsTests(ApiFixture api) : IDisposable
 {
     private readonly HttpClient _client = api.Factory.CreateClient();
+
+    public void Dispose() => api.Payment.Reset();
 
     [Fact]
     [Trait("Category", "Integration")]
@@ -36,7 +38,7 @@ public sealed class OrdersEndpointsTests(ApiFixture api)
         response.StatusCode.Should().Be(HttpStatusCode.Created);
         var created = await response.Content.ReadFromJsonAsync<OrderResponse>();
         created!.CustomerId.Should().Be(request.CustomerId);
-        created.Status.Should().Be("Pending", "o pedido nasce esperando a autorização do pagamento");
+        created.Status.Should().Be("Paid", "o Pagamento (falso) autorizou a cobrança");
         created.Total.Should().Be(25.50m);
         created.Items.Select(item => (item.ProductId, item.Quantity, item.UnitPrice))
                .Should().Equal(request.Items.Select(item => (item.ProductId, item.Quantity, item.UnitPrice)));
@@ -44,6 +46,24 @@ public sealed class OrdersEndpointsTests(ApiFixture api)
 
         var fetched = await _client.GetFromJsonAsync<OrderResponse>(response.Headers.Location);
         fetched.Should().BeEquivalentTo(created, options => options.WithStrictOrdering());
+    }
+
+    [Theory]
+    [Trait("Category", "Integration")]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    public async Task PlaceOrder_Returns_A_Raw_500_When_The_Payment_Fails(HttpStatusCode paymentStatus)
+    {
+        // Arrange: sem proteção nenhuma (passo 1), qualquer erro do Pagamento vira exceção na API
+        api.Payment.StatusCode = paymentStatus;
+        var request = new PlaceOrderRequest(Guid.NewGuid(), [new PlaceOrderItemRequest(Guid.NewGuid(), 1, 10.00m)]);
+
+        // Act
+        var response = await _client.PostAsJsonAsync("/api/orders", request);
+
+        // Assert: um 500 genérico, mesmo quando o Pagamento disse 503 (indisponível, tente depois).
+        // A informação útil se perde no caminho; o passo 2 (falha controlada) trata isso.
+        response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
     }
 
     [Fact]

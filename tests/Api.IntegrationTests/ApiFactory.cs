@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using ResilientOrders.Tests.Shared;
 
 namespace ResilientOrders.Api.IntegrationTests;
@@ -14,11 +16,13 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public ApiFactory Factory { get; private set; } = null!;
 
+    public FakePaymentHandler Payment { get; } = new();
+
     public async Task InitializeAsync()
     {
         await _postgreSql.InitializeAsync();
         string connectionString = await _postgreSql.CreateDatabaseAsync();
-        Factory = new ApiFactory(connectionString);
+        Factory = new ApiFactory(connectionString, Payment);
     }
 
     public async Task DisposeAsync()
@@ -34,8 +38,8 @@ public sealed class ApiCollection : ICollectionFixture<ApiFixture>
     public const string Name = "API";
 }
 
-/// <summary>Roda a API real, em memória, contra o banco de teste.</summary>
-public sealed class ApiFactory(string connectionString) : WebApplicationFactory<Program>
+/// <summary>Roda a API real, em memória, contra o banco de teste e um Pagamento falso.</summary>
+public sealed class ApiFactory(string connectionString, FakePaymentHandler payment) : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -43,5 +47,10 @@ public sealed class ApiFactory(string connectionString) : WebApplicationFactory<
         // Troca a connection string do appsettings.Development.json (o container do compose) pelo banco de teste.
         builder.UseSetting("ConnectionStrings:Database", connectionString);
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
+
+        // Todo HttpClient da fábrica (hoje, só o do Pagamento) passa a responder pelo handler falso,
+        // em vez de sair para a rede. O endereço do appsettings.Development.json fica, mas nunca é chamado.
+        builder.ConfigureTestServices(services =>
+            services.ConfigureHttpClientDefaults(client => client.ConfigurePrimaryHttpMessageHandler(() => payment)));
     }
 }

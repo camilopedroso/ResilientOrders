@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Moq;
+using ResilientOrders.Application.Common.Interfaces.Payments;
 using ResilientOrders.Application.Common.Interfaces.Persistence;
 using ResilientOrders.Application.Orders.Commands.PlaceOrder;
 using ResilientOrders.Domain.Common.DomainErrors;
@@ -12,6 +13,7 @@ public class PlaceOrderCommandTests
 {
     private readonly Mock<IOrderRepository> _orderRepository = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
+    private readonly Mock<IPaymentGateway> _paymentGateway = new();
     private readonly PlaceOrderCommandHandler _handler;
     private readonly PlaceOrderCommandValidator _validator = new();
     private readonly PlaceOrderCommand _command = new(Guid.NewGuid(),
@@ -22,12 +24,12 @@ public class PlaceOrderCommandTests
 
     public PlaceOrderCommandTests()
     {
-        _handler = new PlaceOrderCommandHandler(_orderRepository.Object, _unitOfWork.Object);
+        _handler = new PlaceOrderCommandHandler(_orderRepository.Object, _unitOfWork.Object, _paymentGateway.Object);
     }
 
     [Fact]
     [Trait("Category", "Command")]
-    public async Task Handle_Should_Place_Order()
+    public async Task Handle_Should_Place_The_Order_And_Mark_It_As_Paid()
     {
         // Act
         var result = await _handler.Handle(_command, default);
@@ -38,11 +40,35 @@ public class PlaceOrderCommandTests
         result.Value.Items.Select(item => (item.ProductId, item.Quantity, item.UnitPrice))
               .Should().Equal(_command.Items.Select(item => (item.ProductId, item.Quantity, item.UnitPrice)));
         result.Value.Total.Should().Be(25.5m);
+        result.Value.Status.Should().Be(nameof(OrderStatus.Paid), "o Pagamento autorizou a cobrança");
+        _paymentGateway.Verify(x => x.AuthorizeAsync(result.Value.Id, 25.5m, It.IsAny<CancellationToken>()), Times.Once);
         // O evento viaja com o agregado; a persistência decide o que fazer com ele.
         _orderRepository.Verify(x => x.Add(It.Is<Order>(o => o.Id == result.Value.Id
                                                           && o.GetDomainEvents().OfType<OrderPlacedDomainEvent>().Any())),
                                 Times.Once);
+        _orderRepository.Verify(x => x.Update(It.Is<Order>(o => o.Id == result.Value.Id && o.Status == OrderStatus.Paid)), Times.Once);
+        // Dois commits: o pedido Pending antes da chamada, e o Paid depois dela.
+        _unitOfWork.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Exactly(2));
+    }
+
+    [Fact]
+    [Trait("Category", "Command")]
+    public async Task Handle_Should_Leave_The_Order_Pending_When_The_Payment_Fails()
+    {
+        // Arrange: o Pagamento fora do ar, sem nenhuma proteção no caminho (passo 1)
+        Order? addedOrder = null;
+        _orderRepository.Setup(x => x.Add(It.IsAny<Order>())).Callback<Order>(order => addedOrder = order);
+        _paymentGateway.Setup(x => x.AuthorizeAsync(It.IsAny<Guid>(), It.IsAny<decimal>(), It.IsAny<CancellationToken>()))
+                       .ThrowsAsync(new HttpRequestException("Pagamento indisponível."));
+
+        // Act
+        var act = () => _handler.Handle(_command, default);
+
+        // Assert: a exceção sobe crua, e o pedido gravado no primeiro commit fica preso em Pending
+        await act.Should().ThrowAsync<HttpRequestException>();
+        addedOrder!.Status.Should().Be(OrderStatus.Pending, "o pagamento nunca foi confirmado");
         _unitOfWork.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _orderRepository.Verify(x => x.Update(It.IsAny<Order>()), Times.Never);
     }
 
     [Fact]
@@ -57,6 +83,7 @@ public class PlaceOrderCommandTests
         result.Errors.Should().ContainSingle().Which.Should().Be(Errors.Orders.CustomerRequired);
         _orderRepository.VerifyNoOtherCalls();
         _unitOfWork.VerifyNoOtherCalls();
+        _paymentGateway.VerifyNoOtherCalls();
     }
 
     [Fact]
