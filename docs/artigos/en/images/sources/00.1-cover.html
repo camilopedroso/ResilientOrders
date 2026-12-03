@@ -1,0 +1,68 @@
+<!doctype html>
+<!--
+  Source of docs/artigos/en/images/00.1-cover.png (1280x720, rendered at 2x scale): the header of post 00.1.
+  To render it again, from the repository root:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1280,720 --screenshot=docs/artigos/en/images/00.1-cover.png docs/artigos/en/images/sources/00.1-cover.html
+  (on Windows, Chrome lives at "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#0f1b3d}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .kicker{font-size:20px;font-weight:700;letter-spacing:3px;fill:#f0a24a}
+  .title{font-size:54px;font-weight:700;fill:#ffffff}
+  .sub{font-size:24px;fill:#b9c6e8}
+  .foot{font-size:18px;fill:#8796bf}
+  .who{font-size:20px;font-weight:700;fill:#ffffff}
+  .role{font-size:15px;fill:#b9c6e8}
+  .stage{font-size:16px;font-weight:700;fill:#ffffff}
+  .center{font-size:15px;fill:#b9c6e8}
+</style></head>
+<body>
+<svg width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1c2c5c" stroke-width="1"/></pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#2f5bd3" stop-opacity="0.45"/><stop offset="1" stop-color="#2f5bd3" stop-opacity="0"/></radialGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b83f0"/></marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+
+  <text x="80" y="200" class="kicker">BUILT IN PUBLIC · BEHIND THE SCENES</text>
+  <text x="80" y="285" class="title">Coding with an AI</text>
+  <text x="80" y="353" class="title">for the first time</text>
+  <text x="80" y="420" class="sub">What worked in the partnership</text>
+  <text x="80" y="640" class="foot">A written plan · one step at a time · review before every commit</text>
+
+  <circle cx="985" cy="380" r="240" fill="url(#glow)"/>
+
+  <!-- humano -->
+  <circle cx="830" cy="190" r="66" fill="#16264f" stroke="#f0a24a" stroke-width="3"/>
+  <circle cx="830" cy="172" r="18" fill="#f0a24a"/>
+  <path d="M800 222 a30 26 0 0 1 60 0 z" fill="#f0a24a"/>
+  <text x="830" y="290" text-anchor="middle" class="who">Human</text>
+  <text x="830" y="313" text-anchor="middle" class="role">decides · reviews</text>
+
+  <!-- IA -->
+  <circle cx="1140" cy="190" r="66" fill="#16264f" stroke="#8fb0ff" stroke-width="3"/>
+  <path d="M1140 152 Q1146 184 1178 190 Q1146 196 1140 228 Q1134 196 1102 190 Q1134 184 1140 152 Z" fill="#8fb0ff"/>
+  <text x="1140" y="290" text-anchor="middle" class="who">AI</text>
+  <text x="1140" y="313" text-anchor="middle" class="role">proposes · codes</text>
+
+  <!-- ligação -->
+  <line x1="900" y1="190" x2="1070" y2="190" stroke="#5b83f0" stroke-width="3" stroke-dasharray="4 8" stroke-linecap="round"/>
+
+  <!-- ciclo -->
+  <circle cx="985" cy="500" r="105" fill="none" stroke="#2a3f7a" stroke-width="2"/>
+  <path d="M1030 405 A105 105 0 0 1 1080 455" fill="none" stroke="#5b83f0" stroke-width="4" marker-end="url(#a)"/>
+  <path d="M1080 545 A105 105 0 0 1 1030 595" fill="none" stroke="#5b83f0" stroke-width="4" marker-end="url(#a)"/>
+  <path d="M940 595 A105 105 0 0 1 890 545" fill="none" stroke="#5b83f0" stroke-width="4" marker-end="url(#a)"/>
+  <path d="M890 455 A105 105 0 0 1 940 405" fill="none" stroke="#5b83f0" stroke-width="4" marker-end="url(#a)"/>
+
+  <rect x="935" y="378" width="100" height="40" rx="20" fill="#2f5bd3"/><text x="985" y="404" text-anchor="middle" class="stage">Plan</text>
+  <rect x="1050" y="480" width="100" height="40" rx="20" fill="#2f5bd3"/><text x="1100" y="506" text-anchor="middle" class="stage">Step</text>
+  <rect x="935" y="582" width="100" height="40" rx="20" fill="#b25e09"/><text x="985" y="608" text-anchor="middle" class="stage">Review</text>
+  <rect x="820" y="480" width="100" height="40" rx="20" fill="#2f5bd3"/><text x="870" y="506" text-anchor="middle" class="stage">Commit</text>
+  <text x="985" y="496" text-anchor="middle" class="center">one step</text>
+  <text x="985" y="516" text-anchor="middle" class="center">at a time</text>
+</svg>
+</body></html>
