@@ -13,6 +13,8 @@ O serviço começa sem nenhuma proteção. A cada passo, um padrão de resiliên
   - `ResilientOrders.Infrastructure`: persistência com ADO.NET e PostgreSQL.
   - `ResilientOrders.Contracts`: os modelos de requisição e resposta da API.
   - `ResilientOrders.Api`: a API HTTP.
+- **Pagamento simulado** (`src/PaymentService`): um serviço à parte, que o Pedidos chama por HTTP. Latência, taxa de
+  erro e indisponibilidade são configuráveis com ele no ar, para cada passo provocar a falha que quer mostrar.
 
 ## Fora do escopo
 
@@ -55,7 +57,7 @@ dotnet build
 
 ## Como rodar
 
-Requer o Docker. Sobe o PostgreSQL e a API; a API cria as tabelas sozinha ao subir.
+Requer o Docker. Sobe o PostgreSQL, a API e o Pagamento simulado; a API cria as tabelas sozinha ao subir.
 
 ```bash
 docker compose up --build
@@ -65,6 +67,9 @@ A API fica em `http://localhost:5139`. Para chamá-la, [`_requests/orders.rest`]
 guiado pelos endpoints, do caminho feliz aos erros, para a extensão
 [REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) do VS Code: basta clicar em
 "Send Request" acima de cada requisição.
+
+O Pagamento simulado fica em `http://localhost:5140`. Ele responde com a latência, a taxa de erro e a
+indisponibilidade que você configurar com ele no ar: [`_requests/payments.rest`](_requests/payments.rest) mostra como.
 
 ## Como testar
 

@@ -3,7 +3,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# Restore from the project files only, so this layer stays cached until a dependency changes.
+# Restaura só a partir dos .csproj, para esta camada ficar em cache até uma dependência mudar.
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
 COPY src/Domain/ResilientOrders.Domain.csproj src/Domain/
 COPY src/Application/ResilientOrders.Application.csproj src/Application/
@@ -18,7 +18,7 @@ RUN dotnet publish src/Api/ResilientOrders.Api.csproj \
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
-# Non-root user provided by the .NET images.
+# Usuário sem privilégios de root, que as imagens do .NET já trazem.
 USER $APP_UID
 EXPOSE 8080
 COPY --from=build /app/publish .

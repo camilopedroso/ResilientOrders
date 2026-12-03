@@ -1,0 +1,106 @@
+# =============================================================================
+#  ResilientOrders: o Pagamento simulado
+# =============================================================================
+#  Requer a extensão "REST Client" do VS Code (humao.rest-client).
+#
+#  Suba o Pagamento antes, de qualquer um dos jeitos, na mesma URL:
+#    docker compose up --build payment
+#    dotnet run --project src/PaymentService
+#
+#  O comportamento muda com o serviço no ar: troque a simulação na seção 1 e
+#  autorize um pagamento na seção 2 para ver o efeito. O PUT troca tudo de uma
+#  vez; o que não for enviado volta ao padrão (0 ou false).
+# =============================================================================
+
+@baseUrl = http://localhost:5140
+@api = {{baseUrl}}/api
+
+
+###
+# =============================================================================
+#  1. A simulação
+# =============================================================================
+
+### 1.1 Mostra o comportamento atual
+GET {{api}}/simulation
+
+
+### 1.2 Saudável: responde na hora e nunca falha
+PUT {{api}}/simulation
+Content-Type: application/json
+
+{
+  "latencyMs": 0,
+  "errorRate": 0,
+  "isUnavailable": false
+}
+
+
+### 1.3 Lento: cada autorização demora 5 segundos
+PUT {{api}}/simulation
+Content-Type: application/json
+
+{
+  "latencyMs": 5000,
+  "errorRate": 0,
+  "isUnavailable": false
+}
+
+
+### 1.4 Instável: cerca de metade das autorizações falha com 500
+PUT {{api}}/simulation
+Content-Type: application/json
+
+{
+  "latencyMs": 0,
+  "errorRate": 0.5,
+  "isUnavailable": false
+}
+
+
+### 1.5 Fora do ar: toda autorização recebe 503 na hora
+PUT {{api}}/simulation
+Content-Type: application/json
+
+{
+  "latencyMs": 0,
+  "errorRate": 0,
+  "isUnavailable": true
+}
+
+
+### 1.6 Configuração inválida: 400, e a simulação não muda
+PUT {{api}}/simulation
+Content-Type: application/json
+
+{
+  "latencyMs": -1,
+  "errorRate": 1.5,
+  "isUnavailable": false
+}
+
+
+###
+# =============================================================================
+#  2. Autorizações
+# =============================================================================
+
+### 2.1 Autoriza um pagamento
+#   200 com o pagamento; ou 500 e 503, conforme a simulação.
+POST {{api}}/payments
+Content-Type: application/json
+
+{
+  "orderId": "{{$guid}}",
+  "amount": 25.50
+}
+
+
+### 2.2 Pedido inválido: 400 agrupado por campo
+POST {{api}}/payments
+Content-Type: application/json
+
+{
+  "orderId": "00000000-0000-0000-0000-000000000000",
+  "amount": 0
+}

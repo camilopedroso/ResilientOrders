@@ -1,7 +1,8 @@
-# Ambiente local: PostgreSQL + a API (ambiente Development; a API aplica os scripts SQL ao subir).
+# Ambiente local: PostgreSQL + a API + o Pagamento simulado (ambiente Development; a API aplica os
+# scripts SQL ao subir).
 #
 #   docker compose up --build        # tudo
-#   docker compose up db             # só o PostgreSQL, e a API com `dotnet run` (usa a porta 15432)
+#   docker compose up db payment     # só as dependências, e a API com `dotnet run` (portas 15432 e 5140)
 #
 # A senha é só para uso local, a mesma do appsettings.Development.json; troque-a com
 # POSTGRES_PASSWORD (ambiente ou arquivo .env). As portas ficam presas ao 127.0.0.1.
@@ -45,6 +46,20 @@ services:
       # conectar antes de o PostgreSQL aceitar conexões, e não subiria.
       db:
         condition: service_healthy
+
+  payment:
+    # O Pagamento simulado (src/PaymentService). Começa saudável, e o comportamento muda com o
+    # serviço no ar, por PUT /api/simulation (ver _requests/payments.rest). Para já subir lento ou
+    # instável, use as variáveis Simulation__LatencyMs, Simulation__ErrorRate e Simulation__IsUnavailable.
+    build:
+      context: .
+      dockerfile: src/PaymentService/Dockerfile
+    container_name: resilient-orders-payment
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    ports:
+      # A mesma porta do launchSettings.json do PaymentService.
+      - "127.0.0.1:5140:8080"
 
 volumes:
   postgres-data:
