@@ -1,5 +1,7 @@
 # Construindo um microsserviço resiliente
 
+![Construindo um microsserviço resiliente: o serviço de Pedidos ligado ao cliente, ao banco e à fila, com o Pagamento lento ou fora](imagens/00-capa.png)
+
 Todo sistema distribuído tem um dia ruim. O serviço de pagamento fica lento, o banco demora a responder, a fila acumula mensagens, alguém faz deploy no meio da tarde. A pergunta não é *se* uma dependência vai falhar, e sim *o que o meu serviço faz quando ela falhar*: espera para sempre, derruba quem o chama, cobra o cliente duas vezes?
 
 Resiliência é a resposta para essa pergunta. E eu quero estudá-la do jeito que mais ensina: construindo.
