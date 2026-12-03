@@ -18,11 +18,14 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public FakePaymentHandler Payment { get; } = new();
 
+    /// <summary>O banco da API, para os testes que conferem o que ficou gravado por trás de uma resposta.</summary>
+    public string ConnectionString { get; private set; } = null!;
+
     public async Task InitializeAsync()
     {
         await _postgreSql.InitializeAsync();
-        string connectionString = await _postgreSql.CreateDatabaseAsync();
-        Factory = new ApiFactory(connectionString, Payment);
+        ConnectionString = await _postgreSql.CreateDatabaseAsync();
+        Factory = new ApiFactory(ConnectionString, Payment);
     }
 
     public async Task DisposeAsync()

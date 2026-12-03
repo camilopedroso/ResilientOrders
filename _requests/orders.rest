@@ -22,6 +22,7 @@
 
 @baseUrl = http://localhost:5139
 @api = {{baseUrl}}/api
+@paymentApi = http://localhost:5140/api
 
 
 ###
@@ -126,3 +127,63 @@ GET {{api}}/orders/00000000-0000-0000-0000-000000000000
 #   404 sem corpo: a rota só aceita GUIDs ({id:guid}), então nenhum endpoint é encontrado
 #   e a requisição nem chega ao controller.
 GET {{api}}/orders/not-a-guid
+
+
+###
+# =============================================================================
+#  4. O problema do passo 1: o Pagamento sem nenhuma proteção
+# =============================================================================
+#  Rode na ordem. As seções 4.1 e 4.3 mudam o Pagamento (a mesma simulação de
+#  payments.rest); a 4.5 devolve tudo ao normal.
+
+### 4.1 O Pagamento fica lento: cada autorização demora 5 segundos
+PUT {{paymentApi}}/simulation
+Content-Type: application/json
+
+{
+  "latencyMs": 5000
+}
+
+### 4.2 Registra um pedido com o Pagamento lento
+#   201 e "Paid", mas só depois de uns 5 segundos (veja o tempo no canto da resposta):
+#   o Pedidos fica tão lento quanto o Pagamento. Sem timeout próprio, ele esperaria até
+#   100 segundos, o padrão do HttpClient, antes de desistir (o passo 5 resolve isso).
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+    "customerId": "{{$guid}}",
+    "items": [ { "productId": "{{$guid}}", "quantity": 1, "unitPrice": 10.00 } ]
+}
+
+### 4.3 O Pagamento sai do ar: toda autorização recebe 503 na hora
+PUT {{paymentApi}}/simulation
+Content-Type: application/json
+
+{
+  "isUnavailable": true
+}
+
+### 4.4 Registra um pedido com o Pagamento fora do ar
+#   500, com o stack trace inteiro no corpo: no ambiente Development, a página de exceção
+#   do ASP.NET Core mostra os detalhes internos para quem chamou. Em produção viria um 500
+#   vazio, que também não diz nada útil. O 503 do Pagamento ("tente depois") se perdeu
+#   no caminho (o passo 2, falha controlada, trata isso).
+#   E o pedido? Foi gravado como "Pending" antes da chamada, e ficou assim. Para ver:
+#     docker compose exec db psql -U resilient_orders -c "SELECT status, count(*) FROM orders.orders GROUP BY status"
+#   Se o cliente tentar de novo quando o Pagamento voltar (4.5 e de novo a 4.4), nasce um
+#   segundo pedido, e o primeiro fica em "Pending" para sempre (idempotência no passo 8,
+#   saga no passo 11).
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+    "customerId": "{{$guid}}",
+    "items": [ { "productId": "{{$guid}}", "quantity": 1, "unitPrice": 10.00 } ]
+}
+
+### 4.5 O Pagamento volta ao normal
+PUT {{paymentApi}}/simulation
+Content-Type: application/json
+
+{}
