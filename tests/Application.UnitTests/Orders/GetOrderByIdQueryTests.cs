@@ -4,6 +4,7 @@ using ResilientOrders.Application.Common.Interfaces.Persistence;
 using ResilientOrders.Application.Orders;
 using ResilientOrders.Application.Orders.Queries.GetOrderById;
 using ResilientOrders.Domain.Common.DomainErrors;
+using ResilientOrders.Domain.OrderAggregate;
 
 namespace ResilientOrders.Application.UnitTests.Orders;
 
@@ -12,6 +13,7 @@ public class GetOrderByIdQueryTests
     private readonly Mock<IOrderQueries> _orderQueries = new();
     private readonly OrderDto _order = new(Guid.NewGuid(),
                                            Guid.NewGuid(),
+                                           nameof(OrderStatus.Pending),
                                            [new OrderItemDto(Guid.NewGuid(), 2, 10m, 20m)],
                                            20m);
 

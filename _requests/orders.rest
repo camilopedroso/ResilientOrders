@@ -28,6 +28,7 @@
 
 ### 1.1 Registra um pedido
 #   201 Created, com o pedido no corpo e um header Location apontando para ele.
+#   O status começa "Pending": o pedido ainda não passou pelo Pagamento.
 #   O total é calculado pelo agregado (2 x 10.50 + 1 x 5.25 = 26.25), nunca informado.
 #   Nos logs da API: "PlaceOrderCommand concluído em ... ms".
 # @name placeOrder

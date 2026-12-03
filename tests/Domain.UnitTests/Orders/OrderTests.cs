@@ -205,4 +205,45 @@ public class OrderTests
         (order == sameOrder).Should().BeTrue();
         order.GetHashCode().Should().Be(order.Id.GetHashCode());
     }
+
+    [Fact]
+    [Trait("Category", "Domain")]
+    public void Create_Should_Start_Pending()
+    {
+        // Act
+        Order order = Order.Create(CustomerId, ValidItems).Value;
+
+        // Assert
+        order.Status.Should().Be(OrderStatus.Pending, "o pedido nasce esperando a autorização do pagamento");
+    }
+
+    [Fact]
+    [Trait("Category", "Domain")]
+    public void MarkAsPaid_Should_Change_A_Pending_Order_To_Paid()
+    {
+        // Arrange
+        Order order = Order.Create(CustomerId, ValidItems).Value;
+
+        // Act
+        order.MarkAsPaid();
+
+        // Assert
+        order.Status.Should().Be(OrderStatus.Paid);
+    }
+
+    [Fact]
+    [Trait("Category", "Domain")]
+    public void MarkAsPaid_Should_Throw_When_The_Order_Is_Not_Pending()
+    {
+        // Arrange
+        Order order = Order.Create(CustomerId, ValidItems).Value;
+        order.MarkAsPaid();
+
+        // Act
+        Action act = order.MarkAsPaid;
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>("só um pedido pendente pode ser pago");
+        order.Status.Should().Be(OrderStatus.Paid, "a chamada recusada não muda o status");
+    }
 }

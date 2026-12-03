@@ -6,6 +6,7 @@ using ResilientOrders.Application.Orders;
 using ResilientOrders.Application.Orders.Queries.GetOrderById;
 using ResilientOrders.Domain.Common.DomainErrors;
 using ResilientOrders.Domain.Common.Results;
+using ResilientOrders.Domain.OrderAggregate;
 
 namespace ResilientOrders.Application.UnitTests.Decorators;
 
@@ -19,7 +20,7 @@ public class LoggingDecoratorTests
     public async Task Handle_Should_Log_Information_When_Request_Succeeds()
     {
         // Arrange
-        var order = new OrderDto(_query.Id, Guid.NewGuid(), [], 0m);
+        var order = new OrderDto(_query.Id, Guid.NewGuid(), nameof(OrderStatus.Pending), [], 0m);
         var decorator = CreateDecorator(order);
 
         // Act

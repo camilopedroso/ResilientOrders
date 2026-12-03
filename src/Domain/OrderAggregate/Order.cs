@@ -12,8 +12,9 @@ namespace ResilientOrders.Domain.OrderAggregate;
 /// </summary>
 /// <remarks>
 ///     A classe não sabe nada de persistência, e os campos de auditoria (<c>CreatedAt</c>/<c>ModifiedAt</c>)
-///     são preenchidos pela infraestrutura quando o pedido é salvo. O estado do pedido
-///     (pendente, pago, cancelado) entra no passo 1, junto com o pagamento.
+///     são preenchidos pela infraestrutura quando o pedido é salvo. O pedido nasce
+///     <see cref="OrderStatus.Pending"/> e passa a <see cref="OrderStatus.Paid"/> quando o
+///     Pagamento autoriza a cobrança (<see cref="MarkAsPaid"/>).
 /// </remarks>
 public sealed class Order : AggregateRoot
 {
@@ -23,9 +24,13 @@ public sealed class Order : AggregateRoot
     private Order(Guid customerId)
     {
         CustomerId = customerId;
+        Status = OrderStatus.Pending;
     }
 
     public Guid CustomerId { get; private set; }
+
+    /// <summary>O estado do pedido; só muda pelos métodos do agregado, como <see cref="MarkAsPaid"/>.</summary>
+    public OrderStatus Status { get; private set; }
 
     /// <summary>Os itens do pedido, somente leitura: só o agregado altera a lista.</summary>
     public IReadOnlyList<OrderItem> Items => _items.AsReadOnly();
@@ -107,5 +112,22 @@ public sealed class Order : AggregateRoot
         order.RaiseDomainEvent(domainEvent);
 
         return order;
+    }
+
+    /// <summary>Registra que o Pagamento autorizou a cobrança: o pedido passa de pendente a pago.</summary>
+    /// <exception cref="InvalidOperationException">
+    ///     O pedido não está pendente. Hoje isso é um bug de quem chama: o único caminho é o handler que
+    ///     acabou de criar o pedido. Quando a confirmação do pagamento chegar pela fila (passo 11), uma
+    ///     mensagem repetida pode tentar pagar de novo, e isso deixa de ser bug: aí este método passa a
+    ///     devolver um erro (ou a ignorar a repetição) em vez de lançar.
+    /// </exception>
+    public void MarkAsPaid()
+    {
+        if (Status != OrderStatus.Pending)
+        {
+            throw new InvalidOperationException($"Só um pedido pendente pode ser pago; o pedido {Id} está {Status}.");
+        }
+
+        Status = OrderStatus.Paid;
     }
 }

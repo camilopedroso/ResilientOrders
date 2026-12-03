@@ -149,6 +149,71 @@ public sealed class PersistenceTests(PostgreSqlFixture postgreSql) : IAsyncLifet
 
     [Fact]
     [Trait("Category", "Persistence")]
+    public async Task SaveChanges_Should_Update_The_Status_And_Fill_ModifiedAt()
+    {
+        // Arrange: o pedido gravado como pendente, como o handler fará antes de chamar o Pagamento
+        var order = CreateOrder((1, 10m));
+        var scope = _database.CreateScope();
+        scope.Repository.Add(order);
+        await scope.UnitOfWork.SaveChangesAsync(default);
+        _database.Clock.Advance(TimeSpan.FromSeconds(3));
+
+        // Act: no mesmo escopo, como no handler
+        order.MarkAsPaid();
+        scope.Repository.Update(order);
+        await scope.UnitOfWork.SaveChangesAsync(default);
+
+        // Assert
+        var saved = await _database.CreateScope().Queries.GetByIdAsync(order.Id, default);
+        saved!.Status.Should().Be(nameof(OrderStatus.Paid));
+        order.CreatedAt.Should().Be(TestDatabase.Start.UtcDateTime, "o update não mexe na criação");
+        order.ModifiedAt.Should().Be(TestDatabase.Start.AddSeconds(3).UtcDateTime);
+        (await ReadAuditAsync(order.Id)).Should().Be((TestDatabase.Start.UtcDateTime, TestDatabase.Start.AddSeconds(3).UtcDateTime));
+    }
+
+    [Fact]
+    [Trait("Category", "Persistence")]
+    public async Task SaveChanges_Should_Insert_Once_With_The_Current_Status_When_Updated_Before_The_Insert()
+    {
+        // Arrange: Add e Update no mesmo escopo, sem SaveChanges no meio
+        var order = CreateOrder((1, 10m));
+        var scope = _database.CreateScope();
+        scope.Repository.Add(order);
+        order.MarkAsPaid();
+        scope.Repository.Update(order);
+
+        // Act
+        await scope.UnitOfWork.SaveChangesAsync(default);
+
+        // Assert: um insert só, já com o status pago, e sem data de alteração
+        var saved = await _database.CreateScope().Queries.GetByIdAsync(order.Id, default);
+        saved!.Status.Should().Be(nameof(OrderStatus.Paid));
+        (await _database.CountAsync("orders.orders")).Should().Be(1);
+        (await ReadAuditAsync(order.Id)).ModifiedAt.Should().BeNull("o pedido só foi inserido");
+    }
+
+    [Fact]
+    [Trait("Category", "Persistence")]
+    public async Task SaveChanges_Should_Throw_And_Roll_Back_When_The_Updated_Order_Is_Not_Saved()
+    {
+        // Arrange: um pedido novo, que entra no mesmo commit que o update de um pedido que nunca foi gravado
+        var newOrder = CreateOrder((2, 20m));
+        var neverSaved = CreateOrder((1, 10m));
+        neverSaved.MarkAsPaid();
+        var scope = _database.CreateScope();
+        scope.Repository.Add(newOrder);
+        scope.Repository.Update(neverSaved);
+
+        // Act
+        var act = () => scope.UnitOfWork.SaveChangesAsync(default);
+
+        // Assert: o update que não achou a linha desfaz a transação inteira, o insert inclusive
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        (await _database.CountAsync("orders.orders")).Should().Be(0, "o insert do pedido novo foi desfeito");
+    }
+
+    [Fact]
+    [Trait("Category", "Persistence")]
     public async Task GetByIdAsync_Should_Return_Null_When_The_Order_Does_Not_Exist()
     {
         // Act
@@ -156,6 +221,20 @@ public sealed class PersistenceTests(PostgreSqlFixture postgreSql) : IAsyncLifet
 
         // Assert
         order.Should().BeNull();
+    }
+
+    private async Task<(DateTime CreatedAt, DateTime? ModifiedAt)> ReadAuditAsync(Guid orderId)
+    {
+        await using NpgsqlCommand command = _database.DataSource.CreateCommand(
+            "SELECT created_at, modified_at FROM orders.orders WHERE id = $1");
+        command.Parameters.Add(new NpgsqlParameter<Guid> { TypedValue = orderId });
+        await using var reader = await command.ExecuteReaderAsync();
+        (await reader.ReadAsync()).Should().BeTrue("o pedido precisa estar gravado");
+
+        DateTime createdAt = reader.GetDateTime(0);
+        DateTime? modifiedAt = reader.IsDBNull(1) ? null : reader.GetDateTime(1);
+
+        return (createdAt, modifiedAt);
     }
 
     private static Order CreateOrder(params (int Quantity, decimal UnitPrice)[] items)

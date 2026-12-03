@@ -6,14 +6,14 @@ using ResilientOrders.Domain.OrderAggregate;
 namespace ResilientOrders.Infrastructure.Persistence;
 
 /// <summary>
-///     Insere, numa só transação, os agregados que os repositórios adicionaram ao
-///     <see cref="ChangeSet"/> deste escopo.
+///     Insere e atualiza, numa só transação, os agregados que os repositórios adicionaram ou
+///     marcaram como alterados no <see cref="ChangeSet"/> deste escopo.
 /// </summary>
 /// <remarks>
 ///     <para>
 ///         Scoped, como o <see cref="ChangeSet"/> que ela divide com os repositórios: o repositório só
-///         adiciona, e esta classe grava. Hoje só há inserts; um novo tipo de agregado precisa de um caso
-///         em <see cref="AddInserts"/>. O SQL precisa acompanhar os scripts em <c>Persistence/Scripts</c>.
+///         adiciona, e esta classe grava. Um novo tipo de agregado precisa de um caso em
+///         <see cref="AddInserts"/> e, se puder mudar, em <see cref="AddUpdates"/>. O SQL precisa acompanhar os scripts em <c>Persistence/Scripts</c>.
 ///     </para>
 ///     <para>
 ///         Os eventos de domínio continuam no agregado depois do commit: quem vai gravá-los, na mesma
@@ -30,8 +30,16 @@ internal sealed class UnitOfWork(
     // trocar cada nome por uma posição. No SQL Server os parâmetros são sempre nomeados (@id).
     private const string InsertOrderSql =
         """
-        INSERT INTO orders.orders (id, customer_id, created_at, modified_at)
-        VALUES ($1, $2, $3, NULL)
+        INSERT INTO orders.orders (id, customer_id, status, created_at, modified_at)
+        VALUES ($1, $2, $3, $4, NULL)
+        """;
+
+    // Só o que pode mudar depois do insert: o status (os itens são fixos) e a auditoria.
+    private const string UpdateOrderSql =
+        """
+        UPDATE orders.orders
+        SET status = $2, modified_at = $3
+        WHERE id = $1
         """;
 
     private const string InsertOrderItemSql =
@@ -42,16 +50,18 @@ internal sealed class UnitOfWork(
 
     public async Task SaveChangesAsync(CancellationToken cancellationToken)
     {
-        List<AggregateRoot> aggregates = [.. changes.Added];
+        List<AggregateRoot> added = [.. changes.Added];
+        List<AggregateRoot> modified = [.. changes.Modified];
 
-        if (aggregates.Count == 0)
+        if (added.Count == 0 && modified.Count == 0)
         {
             return;
         }
 
         // Lido uma vez, para todos os agregados desta unit of work terem o mesmo horário.
         DateTime now = timeProvider.GetUtcNow().UtcDateTime;
-        aggregates.ForEach(aggregate => AuditFields.SetCreated(aggregate, now));
+        added.ForEach(aggregate => AuditFields.SetCreated(aggregate, now));
+        modified.ForEach(aggregate => AuditFields.SetModified(aggregate, now));
 
         // Uma conexão do pool, devolvida no fim do método.
         await using NpgsqlConnection connection = await dataSource.OpenConnectionAsync(cancellationToken);
@@ -66,12 +76,33 @@ internal sealed class UnitOfWork(
         // falha encerra só aquele comando, e o COMMIT gravaria o resto.
         await using NpgsqlBatch batch = new(connection, transaction);
 
-        foreach (AggregateRoot aggregate in aggregates)
+        foreach (AggregateRoot aggregate in added)
         {
             AddInserts(batch, aggregate);
         }
 
+        // Os updates vêm depois dos inserts, e cada um é guardado para conferir, abaixo, quantas linhas mudou.
+        List<(NpgsqlBatchCommand Command, AggregateRoot Aggregate)> updates = [];
+
+        foreach (AggregateRoot aggregate in modified)
+        {
+            NpgsqlBatchCommand update = AddUpdates(batch, aggregate);
+            updates.Add((update, aggregate));
+        }
+
         await batch.ExecuteNonQueryAsync(cancellationToken);
+
+        // Um UPDATE que não acha a linha não dá erro no banco: só muda zero linhas. Sem esta checagem,
+        // a mudança se perderia em silêncio. Lançar aqui, antes do commit, desfaz a transação inteira.
+        foreach ((NpgsqlBatchCommand command, AggregateRoot aggregate) in updates)
+        {
+            if (command.RecordsAffected == 0)
+            {
+                string typeName = aggregate.GetType().Name;
+                throw new InvalidOperationException($"Nenhuma linha atualizada para {typeName} {aggregate.Id}: ele não está gravado.");
+            }
+        }
+
         await transaction.CommitAsync(cancellationToken);
 
         // Só depois de um commit bem-sucedido; se a gravação falhou, os agregados continuam no change set.
@@ -92,6 +123,35 @@ internal sealed class UnitOfWork(
         throw new NotSupportedException($"A unit of work ainda não sabe inserir '{typeName}'.");
     }
 
+    // Como AddInserts: um caso por tipo de agregado que pode mudar, e falha explícita para os outros.
+    private static NpgsqlBatchCommand AddUpdates(NpgsqlBatch batch, AggregateRoot aggregate)
+    {
+        if (aggregate is Order order)
+        {
+            return AddOrderUpdate(batch, order);
+        }
+
+        string typeName = aggregate.GetType().Name;
+        throw new NotSupportedException($"A unit of work ainda não sabe atualizar '{typeName}'.");
+    }
+
+    private static NpgsqlBatchCommand AddOrderUpdate(NpgsqlBatch batch, Order order)
+    {
+        // ModifiedAt já foi preenchido em SaveChangesAsync; o null-forgiving é seguro aqui.
+        NpgsqlBatchCommand updateOrder = new(UpdateOrderSql)
+        {
+            Parameters =
+            {
+                new NpgsqlParameter<Guid> { TypedValue = order.Id },
+                new NpgsqlParameter<string> { TypedValue = order.Status.ToString() },
+                new NpgsqlParameter<DateTime> { TypedValue = order.ModifiedAt!.Value }
+            }
+        };
+        batch.BatchCommands.Add(updateOrder);
+
+        return updateOrder;
+    }
+
     private static void AddOrderInserts(NpgsqlBatch batch, Order order)
     {
         // NpgsqlParameter<T>: o tipo do valor é conhecido em tempo de compilação, então o valor não
@@ -103,6 +163,7 @@ internal sealed class UnitOfWork(
             {
                 new NpgsqlParameter<Guid> { TypedValue = order.Id },
                 new NpgsqlParameter<Guid> { TypedValue = order.CustomerId },
+                new NpgsqlParameter<string> { TypedValue = order.Status.ToString() },
                 new NpgsqlParameter<DateTime> { TypedValue = order.CreatedAt }
             }
         };

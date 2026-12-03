@@ -8,11 +8,17 @@ namespace ResilientOrders.Application.Orders;
 /// </summary>
 /// <param name="Id">O id do pedido.</param>
 /// <param name="CustomerId">O cliente que fez o pedido.</param>
+/// <param name="Status">
+///     Em que ponto do ciclo de vida o pedido está, pelo nome de <see cref="OrderStatus"/> (<c>Pending</c>,
+///     <c>Paid</c>). Texto, e não o enum: o read model sai da Application para a API, e a API não pode
+///     depender do agregado (o teste de arquitetura <c>Api_Should_Not_Use_Domain_Entities_Or_Data_Access</c> recusa).
+/// </param>
 /// <param name="Items">Os itens, na ordem em que foram enviados.</param>
 /// <param name="Total">A soma dos itens.</param>
 public sealed record OrderDto(
     Guid Id,
     Guid CustomerId,
+    string Status,
     IReadOnlyList<OrderItemDto> Items,
     decimal Total)
 {
@@ -20,7 +26,7 @@ public sealed record OrderDto(
     {
         List<OrderItemDto> items = [.. order.Items.Select(OrderItemDto.From)];
 
-        return new OrderDto(order.Id, order.CustomerId, items, order.Total);
+        return new OrderDto(order.Id, order.CustomerId, order.Status.ToString(), items, order.Total);
     }
 }
 

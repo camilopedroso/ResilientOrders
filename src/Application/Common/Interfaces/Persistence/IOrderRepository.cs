@@ -27,4 +27,15 @@ public interface IOrderRepository
     /// </summary>
     /// <param name="order">Um pedido criado por <c>Order.Create</c>, então as suas invariantes já valem.</param>
     void Add(Order order);
+
+    /// <summary>
+    ///     Rastreia uma mudança de estado num pedido já gravado, para ser atualizada no próximo
+    ///     <see cref="IUnitOfWork.SaveChangesAsync"/>. Explícito, como o <c>Update</c> do EF Core: o
+    ///     ADO.NET não percebe sozinho que o objeto mudou. Hoje só o status muda; os itens são fixos.
+    /// </summary>
+    /// <param name="order">
+    ///     Um pedido que já está no banco. Se ele ainda espera o insert neste mesmo escopo, nada muda:
+    ///     o insert já leva o estado atual.
+    /// </param>
+    void Update(Order order);
 }

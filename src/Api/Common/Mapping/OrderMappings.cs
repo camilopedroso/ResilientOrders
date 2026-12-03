@@ -25,7 +25,7 @@ public static class OrderMappings
     {
         List<OrderItemResponse> items = [.. order.Items.Select(ToItemResponse)];
 
-        return new OrderResponse(order.Id, order.CustomerId, items, order.Total);
+        return new OrderResponse(order.Id, order.CustomerId, order.Status, items, order.Total);
 
         static OrderItemResponse ToItemResponse(OrderItemDto item) =>
             new(item.ProductId, item.Quantity, item.UnitPrice, item.Total);

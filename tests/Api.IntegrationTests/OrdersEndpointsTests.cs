@@ -36,6 +36,7 @@ public sealed class OrdersEndpointsTests(ApiFixture api)
         response.StatusCode.Should().Be(HttpStatusCode.Created);
         var created = await response.Content.ReadFromJsonAsync<OrderResponse>();
         created!.CustomerId.Should().Be(request.CustomerId);
+        created.Status.Should().Be("Pending", "o pedido nasce esperando a autorização do pagamento");
         created.Total.Should().Be(25.50m);
         created.Items.Select(item => (item.ProductId, item.Quantity, item.UnitPrice))
                .Should().Equal(request.Items.Select(item => (item.ProductId, item.Quantity, item.UnitPrice)));

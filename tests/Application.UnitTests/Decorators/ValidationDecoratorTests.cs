@@ -3,12 +3,13 @@ using ResilientOrders.Application.Common.Decorators;
 using ResilientOrders.Application.Orders;
 using ResilientOrders.Application.Orders.Commands.PlaceOrder;
 using ResilientOrders.Domain.Common.Results;
+using ResilientOrders.Domain.OrderAggregate;
 
 namespace ResilientOrders.Application.UnitTests.Decorators;
 
 public class ValidationDecoratorTests
 {
-    private readonly OrderDto _order = new(Guid.NewGuid(), Guid.NewGuid(), [], 10m);
+    private readonly OrderDto _order = new(Guid.NewGuid(), Guid.NewGuid(), nameof(OrderStatus.Pending), [], 10m);
 
     [Fact]
     [Trait("Category", "Decorator")]

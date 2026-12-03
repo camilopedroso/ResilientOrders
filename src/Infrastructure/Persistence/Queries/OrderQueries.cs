@@ -16,7 +16,7 @@ internal sealed class OrderQueries(NpgsqlDataSource dataSource) : IOrderQueries
     // gravação (line_number), a mesma em que o cliente os enviou.
     private const string GetByIdSql =
         """
-        SELECT o.id, o.customer_id, i.product_id, i.quantity, i.unit_price
+        SELECT o.id, o.customer_id, o.status, i.product_id, i.quantity, i.unit_price
         FROM orders.orders AS o
         JOIN orders.order_items AS i ON i.order_id = o.id
         WHERE o.id = $1
@@ -27,9 +27,10 @@ internal sealed class OrderQueries(NpgsqlDataSource dataSource) : IOrderQueries
     // então estas precisam acompanhar a lista do SELECT.
     private const int IdOrdinal = 0;
     private const int CustomerIdOrdinal = 1;
-    private const int ProductIdOrdinal = 2;
-    private const int QuantityOrdinal = 3;
-    private const int UnitPriceOrdinal = 4;
+    private const int StatusOrdinal = 2;
+    private const int ProductIdOrdinal = 3;
+    private const int QuantityOrdinal = 4;
+    private const int UnitPriceOrdinal = 5;
 
     public async Task<OrderDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
@@ -45,6 +46,7 @@ internal sealed class OrderQueries(NpgsqlDataSource dataSource) : IOrderQueries
 
         Guid? orderId = null;
         Guid customerId = Guid.Empty;
+        string status = string.Empty;
         List<OrderItemDto> items = [];
 
         while (await reader.ReadAsync(cancellationToken))
@@ -53,6 +55,9 @@ internal sealed class OrderQueries(NpgsqlDataSource dataSource) : IOrderQueries
             // lidas antes das colunas do item, mesmo que só a primeira linha as use.
             orderId = reader.GetGuid(IdOrdinal);
             customerId = reader.GetGuid(CustomerIdOrdinal);
+
+            // Gravado pelo nome de OrderStatus (ver o script 0002), o mesmo texto que o read model leva.
+            status = reader.GetString(StatusOrdinal);
 
             OrderItemDto item = ReadItem(reader);
             items.Add(item);
@@ -67,7 +72,7 @@ internal sealed class OrderQueries(NpgsqlDataSource dataSource) : IOrderQueries
         // Calculado como no agregado (Order.Total): o total não é gravado.
         decimal total = items.Sum(item => item.Total);
 
-        OrderDto order = new(orderId.Value, customerId, items, total);
+        OrderDto order = new(orderId.Value, customerId, status, items, total);
 
         return order;
     }
