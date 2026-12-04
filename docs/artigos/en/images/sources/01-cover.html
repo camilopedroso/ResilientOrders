@@ -1,0 +1,64 @@
+<!doctype html>
+<!--
+  Source of docs/artigos/en/images/01-cover.png (1280x720, rendered at 2x scale): the header of article 01.
+  To render it again, from the repository root:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1280,720 --screenshot=docs/artigos/en/images/01-cover.png docs/artigos/en/images/sources/01-cover.html
+  (on Windows, Chrome lives at "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#0f1b3d}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .kicker{font-size:20px;font-weight:700;letter-spacing:3px;fill:#f0a24a}
+  .title{font-size:54px;font-weight:700;fill:#ffffff}
+  .sub{font-size:24px;fill:#b9c6e8}
+  .foot{font-size:18px;fill:#8796bf}
+  .node{font-size:18px;font-weight:700;fill:#ffffff}
+  .nodeS{font-size:14px;fill:#b9c6e8}
+  .bad{font-size:14px;font-weight:700;fill:#f0a24a}
+  .big{font-size:44px;font-weight:700;fill:#f0a24a}
+  .lbl{font-size:15px;fill:#b9c6e8}
+</style></head>
+<body>
+<svg width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1c2c5c" stroke-width="1"/></pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#2f5bd3" stop-opacity="0.45"/><stop offset="1" stop-color="#2f5bd3" stop-opacity="0"/></radialGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b83f0"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a24a"/></marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+
+  <text x="80" y="200" class="kicker">BUILDING IN PUBLIC · STEP 1</text>
+  <text x="80" y="280" class="title">Payment got slow,</text>
+  <text x="80" y="348" class="title">and Orders got slow</text>
+  <text x="80" y="416" class="title">right along with it</text>
+  <text x="80" y="480" class="sub">An HTTP call with no protection at all</text>
+  <text x="80" y="640" class="foot">No timeout of its own · no retry · no error handling</text>
+
+  <circle cx="1010" cy="380" r="230" fill="url(#glow)"/>
+
+  <!-- chain: Client → Orders → Payment -->
+  <circle cx="1010" cy="140" r="46" fill="#16264f" stroke="#5b83f0" stroke-width="3"/>
+  <text x="1010" y="146" text-anchor="middle" class="node" style="font-size:16px">Client</text>
+
+  <line x1="1010" y1="190" x2="1010" y2="262" stroke="#5b83f0" stroke-width="4" marker-end="url(#a)"/>
+
+  <circle cx="1010" cy="340" r="72" fill="#2f5bd3" stroke="#8fb0ff" stroke-width="3"/>
+  <text x="1010" y="336" text-anchor="middle" class="node">Orders</text>
+  <text x="1010" y="360" text-anchor="middle" class="nodeS">waiting...</text>
+
+  <line x1="1010" y1="416" x2="1010" y2="474" stroke="#f0a24a" stroke-width="4" stroke-dasharray="10 9" marker-end="url(#o)"/>
+
+  <circle cx="1010" cy="566" r="84" fill="#2a1f12" stroke="#f0a24a" stroke-width="3" stroke-dasharray="9 7"/>
+  <text x="1010" y="560" text-anchor="middle" class="node" style="font-size:17px">Payment</text>
+  <text x="1010" y="584" text-anchor="middle" class="bad">slow · down · hung</text>
+
+  <!-- clock -->
+  <circle cx="1170" cy="340" r="38" fill="none" stroke="#f0a24a" stroke-width="4"/>
+  <line x1="1170" y1="340" x2="1170" y2="314" stroke="#f0a24a" stroke-width="4" stroke-linecap="round"/>
+  <line x1="1170" y1="340" x2="1188" y2="350" stroke="#f0a24a" stroke-width="4" stroke-linecap="round"/>
+  <text x="1170" y="420" text-anchor="middle" class="big">100 s</text>
+  <text x="1170" y="444" text-anchor="middle" class="lbl">default timeout</text>
+</svg>
+</body></html>
