@@ -33,12 +33,12 @@ Two deliberate simplifications, because they teach nothing about resilience:
 
 Step 0 was building the skeleton, and it already holds more decisions than it seems:
 
-- **Clean Architecture with CQRS, without a mediator.** Commands and queries have their own handlers, and cross-cutting behavior (logging and validation, for now) comes in through *decorators* that wrap the handlers: `LoggingDecorator → ValidationDecorator → handler`. No mediator library: there are only a few interfaces, and you can read the whole chain.
-- **Expected failures are values, not exceptions.** The handler returns a `Result<T>`: either the order, or a list of errors with stable codes (`Order.NoItems`, `Order.InvalidUnitPriceDecimalPlaces`). Exceptions are left for what is truly unexpected.
+- **Clean Architecture with CQRS, without a mediator.** Commands and queries have their own handlers, and cross-cutting behavior (logging and validation, for now) comes in through *decorators* that wrap the handlers: **LoggingDecorator → ValidationDecorator → handler**. No mediator library: there are only a few interfaces, and you can read the whole chain.
+- **Expected failures are values, not exceptions.** The handler returns a **Result<T>**: either the order, or a list of errors with stable codes (**Order.NoItems**, **Order.InvalidUnitPriceDecimalPlaces**). Exceptions are left for what is truly unexpected.
 - **ADO.NET with PostgreSQL**, instead of Entity Framework with SQL Server. In my tests, ADO.NET used less memory, and the PostgreSQL container is much lighter than the SQL Server one. Those savings will pay the bill of the observability step, when Elasticsearch, Kibana and the APM Server join the same Docker Compose. As a bonus, the SQL is explicit, which will help show the outbox transaction and the database retry. Wherever PostgreSQL differs from SQL Server, the code has a comment showing how it would look in T-SQL.
 - **Tests against a real database.** The integration tests start a PostgreSQL in a container (Testcontainers), instead of an in-memory database that behaves differently from the real one.
 
-To run it, all you need is Docker: `docker compose up --build` starts PostgreSQL and the API, and the API creates its own tables. The repository has a `.rest` file with a tour of the endpoints, from the happy path to the errors.
+To run it, all you need is Docker: **docker compose up --build** starts PostgreSQL and the API, and the API creates its own tables. The repository has a **.rest** file with a tour of the endpoints, from the happy path to the errors.
 
 ## A rule the compiler can't see
 

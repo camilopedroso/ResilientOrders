@@ -33,12 +33,12 @@ Duas simplificações conscientes, porque não ensinam nada de resiliência:
 
 O passo 0 foi montar o esqueleto, e ele já tem mais decisões do que parece:
 
-- **Clean Architecture com CQRS sem mediator.** Os comandos e as queries têm handlers próprios, e o comportamento transversal (log e validação, por enquanto) entra por *decorators* que envolvem os handlers: `LoggingDecorator → ValidationDecorator → handler`. Sem biblioteca de mediator: são poucas interfaces, e dá para ler a cadeia inteira.
-- **Falhas esperadas são valores, não exceções.** O handler devolve um `Result<T>`: ou o pedido, ou uma lista de erros com códigos estáveis (`Order.NoItems`, `Order.InvalidUnitPriceDecimalPlaces`). A exceção fica para o que é de fato inesperado.
+- **Clean Architecture com CQRS sem mediator.** Os comandos e as queries têm handlers próprios, e o comportamento transversal (log e validação, por enquanto) entra por *decorators* que envolvem os handlers: **LoggingDecorator → ValidationDecorator → handler**. Sem biblioteca de mediator: são poucas interfaces, e dá para ler a cadeia inteira.
+- **Falhas esperadas são valores, não exceções.** O handler devolve um **Result<T>**: ou o pedido, ou uma lista de erros com códigos estáveis (**Order.NoItems**, **Order.InvalidUnitPriceDecimalPlaces**). A exceção fica para o que é de fato inesperado.
 - **ADO.NET com PostgreSQL**, no lugar de Entity Framework com SQL Server. Nos testes que fiz, o ADO.NET gastou menos memória, e o container do PostgreSQL é bem mais leve que o do SQL Server. Essa economia vai pagar a conta do passo de observabilidade, quando o Elasticsearch, o Kibana e o APM Server subirem no mesmo Docker Compose. De quebra, o SQL fica explícito, o que vai ajudar a mostrar a transação do outbox e o retry do banco. Onde o PostgreSQL difere do SQL Server, o código tem um comentário dizendo como seria em T-SQL.
 - **Testes com banco de verdade.** Os testes de integração sobem um PostgreSQL num container (Testcontainers), em vez de um banco em memória que se comporta diferente do real.
 
-Para rodar, basta o Docker: `docker compose up --build` sobe o PostgreSQL e a API, e a API cria as tabelas sozinha. O repositório tem um arquivo `.rest` com um tour pelos endpoints, do caminho feliz aos erros.
+Para rodar, basta o Docker: **docker compose up --build** sobe o PostgreSQL e a API, e a API cria as tabelas sozinha. O repositório tem um arquivo **.rest** com um tour pelos endpoints, do caminho feliz aos erros.
 
 ## Uma regra que o compilador não vê
 
@@ -65,7 +65,7 @@ As decisões de fundo são minhas, e muitas das medidas de resiliência da séri
 
 ## O que vem pela frente
 
-O próximo passo é provocar o problema: o Pedidos vai chamar o Pagamento sem nenhuma proteção, e eu vou mostrar o que acontece quando o Pagamento fica lento ou cai. Depois disso, um padrão por vez:
+O próximo passo é provocar o problema: os Pedidos vão chamar o Pagamento sem nenhuma proteção, e eu vou mostrar o que acontece quando o Pagamento fica lento ou cai. Depois disso, um padrão por vez:
 
 - **Falha controlada:** respostas de erro padronizadas e um handler global de exceções.
 - **Observabilidade:** OpenTelemetry e Elastic Stack, com logs estruturados para dashboards no Kibana e histórico de latência, para cada passo seguinte mostrar o seu efeito nos traces.

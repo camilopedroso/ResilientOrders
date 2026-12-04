@@ -1,9 +1,9 @@
 <!doctype html>
 <!--
-  Source of docs/artigos/en/images/00-domain.png (rendered at 2x scale).
-  To render it again, from the repository root:
-    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/en/images/00-domain.png docs/artigos/en/images/sources/00-domain.html
-  (on Windows, Chrome lives at "C:\Program Files\Google\Chrome\Application\chrome.exe")
+  Fonte da imagem docs/artigos/pt-br/00/imagens/00-dominio.png (1200x675, gerada em escala 2).
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/pt-br/00/imagens/00-dominio.png docs/artigos/pt-br/00/imagens/fontes/00-dominio.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
 -->
 <html><head><meta charset="utf-8">
 <style>
@@ -26,12 +26,12 @@
     <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b25e09"/></marker>
   </defs>
 
-  <text x="60" y="72" class="t">The domain: an Orders service</text>
-  <text x="60" y="106" class="s">It starts with no protection at all. The unstable neighbor arrives in step 1.</text>
+  <text x="60" y="72" class="t">O domínio: um serviço de Pedidos</text>
+  <text x="60" y="106" class="s">Começa sem nenhuma proteção. O vizinho instável chega no passo 1.</text>
 
   <!-- cliente -->
   <rect x="40" y="250" width="150" height="110" rx="14" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
-  <text x="115" y="296" text-anchor="middle" class="h">Client</text>
+  <text x="115" y="296" text-anchor="middle" class="h">Cliente</text>
   <text x="115" y="324" text-anchor="middle" class="m">HTTP</text>
 
   <line x1="192" y1="290" x2="408" y2="290" stroke="#2f5bd3" stroke-width="3" marker-end="url(#a)"/>
@@ -42,12 +42,12 @@
   <!-- pedidos -->
   <rect x="410" y="200" width="330" height="210" rx="16" fill="#2f5bd3"/>
   <text x="575" y="242" text-anchor="middle" class="w">ResilientOrders</text>
-  <text x="575" y="268" text-anchor="middle" class="wm">Orders API (.NET 10)</text>
+  <text x="575" y="268" text-anchor="middle" class="wm">API de Pedidos (.NET 10)</text>
   <rect x="434" y="288" width="282" height="104" rx="10" fill="#fff" opacity="0.96"/>
-  <text x="452" y="314" class="code" style="font-weight:700">Order</text>
-  <text x="452" y="337" class="code">customer · items (product,</text>
-  <text x="452" y="358" class="code">quantity, unit price)</text>
-  <text x="452" y="381" class="code">total computed by the order</text>
+  <text x="452" y="314" class="code" style="font-weight:700">Pedido</text>
+  <text x="452" y="337" class="code">cliente · itens (produto,</text>
+  <text x="452" y="358" class="code">quantidade, preço unitário)</text>
+  <text x="452" y="381" class="code">total calculado pelo pedido</text>
 
   <!-- banco -->
   <line x1="575" y1="412" x2="575" y2="490" stroke="#2f5bd3" stroke-width="3" marker-end="url(#a)"/>
@@ -59,26 +59,26 @@
   <!-- pagamento (futuro) -->
   <line x1="742" y1="262" x2="868" y2="200" stroke="#b25e09" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#ag)"/>
   <rect x="870" y="140" width="290" height="160" rx="16" fill="#fff6ec" stroke="#b25e09" stroke-width="2.5" stroke-dasharray="10 7"/>
-  <text x="890" y="170" class="tag">STEP 1</text>
-  <text x="890" y="200" class="h">Simulated Payment</text>
-  <text x="890" y="228" class="b">configurable latency</text>
-  <text x="890" y="252" class="b">configurable error rate</text>
-  <text x="890" y="276" class="b">outages on demand</text>
+  <text x="890" y="170" class="tag">PASSO 1</text>
+  <text x="890" y="200" class="h">Pagamento simulado</text>
+  <text x="890" y="228" class="b">latência configurável</text>
+  <text x="890" y="252" class="b">taxa de erro configurável</text>
+  <text x="890" y="276" class="b">indisponibilidade sob demanda</text>
 
   <!-- fila (futuro) -->
   <line x1="742" y1="360" x2="868" y2="425" stroke="#b25e09" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#ag)"/>
   <rect x="870" y="360" width="290" height="164" rx="16" fill="#fff6ec" stroke="#b25e09" stroke-width="2.5" stroke-dasharray="10 7"/>
-  <text x="890" y="390" class="tag">STEPS 9 TO 11</text>
-  <text x="890" y="420" class="h">Messaging</text>
-  <text x="890" y="448" class="b">outbox, dead letter and saga</text>
-  <text x="890" y="472" class="b">with compensation, on top</text>
-  <text x="890" y="496" class="b">of a queue (RabbitMQ)</text>
+  <text x="890" y="390" class="tag">PASSOS 9 A 11</text>
+  <text x="890" y="420" class="h">Mensageria</text>
+  <text x="890" y="448" class="b">outbox, dead letter e saga</text>
+  <text x="890" y="472" class="b">com compensação, usando</text>
+  <text x="890" y="496" class="b">uma fila (RabbitMQ)</text>
 
   <!-- legenda -->
   <line x1="60" y1="620" x2="110" y2="620" stroke="#2f5bd3" stroke-width="3"/>
-  <text x="120" y="626" class="m">already built (step 0)</text>
+  <text x="120" y="626" class="m">já existe (passo 0)</text>
   <line x1="290" y1="620" x2="340" y2="620" stroke="#b25e09" stroke-width="3" stroke-dasharray="9 7"/>
-  <text x="350" y="626" class="m">next steps</text>
-  <text x="1140" y="626" text-anchor="end" class="m">Out of scope: product catalog and authentication</text>
+  <text x="350" y="626" class="m">próximos passos</text>
+  <text x="1140" y="626" text-anchor="end" class="m">Fora do escopo: cadastro de produtos e autenticação</text>
 </svg>
 </body></html>

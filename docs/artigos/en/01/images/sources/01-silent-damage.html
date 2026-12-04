@@ -1,9 +1,9 @@
 <!doctype html>
 <!--
-  Fonte da imagem docs/artigos/pt-br/imagens/01-estrago.png (1200x675, gerada em escala 2).
-  Para gerar de novo, a partir da raiz do repositório:
-    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/pt-br/imagens/01-estrago.png docs/artigos/pt-br/imagens/fontes/01-estrago.html
-  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+  Source of docs/artigos/en/01/images/01-silent-damage.png (1200x675, rendered at 2x scale).
+  To render it again, from the repository root:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/en/01/images/01-silent-damage.png docs/artigos/en/01/images/sources/01-silent-damage.html
+  (on Windows, Chrome lives at "C:\Program Files\Google\Chrome\Application\chrome.exe")
 -->
 <html><head><meta charset="utf-8">
 <style>
@@ -27,48 +27,48 @@
     <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b25e09"/></marker>
   </defs>
 
-  <text x="60" y="72" class="t">O estrago silencioso: o pedido órfão</text>
-  <text x="60" y="106" class="s">O pedido é gravado antes da chamada ao Pagamento, e nada o tira de Pending se a chamada falhar.</text>
+  <text x="60" y="72" class="t">The silent damage: the orphan order</text>
+  <text x="60" y="106" class="s">The order is saved before the call to Payment, and nothing moves it out of Pending if the call fails.</text>
 
-  <!-- tentativa 1 -->
-  <text x="60" y="160" class="p">1ª tentativa: o Pagamento está fora</text>
+  <!-- attempt 1 -->
+  <text x="60" y="160" class="p">1st attempt: Payment is down</text>
   <rect x="60" y="178" width="700" height="190" rx="18" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
   <rect x="85" y="200" width="200" height="66" rx="10" fill="#eef1f5"/>
-  <text x="185" y="228" text-anchor="middle" class="h">grava o pedido A</text>
+  <text x="185" y="228" text-anchor="middle" class="h">saves order A</text>
   <text x="185" y="252" text-anchor="middle" class="code">Pending</text>
   <line x1="287" y1="233" x2="318" y2="233" stroke="#2f5bd3" stroke-width="2.5" marker-end="url(#a)"/>
   <rect x="322" y="200" width="200" height="66" rx="10" fill="#fbeee0" stroke="#b25e09" stroke-width="2" stroke-dasharray="7 5"/>
-  <text x="422" y="228" text-anchor="middle" class="h">chama o Pagamento</text>
+  <text x="422" y="228" text-anchor="middle" class="h">calls Payment</text>
   <text x="422" y="252" text-anchor="middle" class="bad">503</text>
   <line x1="524" y1="233" x2="555" y2="233" stroke="#b25e09" stroke-width="2.5" marker-end="url(#o)"/>
   <rect x="559" y="200" width="180" height="66" rx="10" fill="#b25e09"/>
-  <text x="649" y="228" text-anchor="middle" class="hw">cliente recebe</text>
+  <text x="649" y="228" text-anchor="middle" class="hw">client gets</text>
   <text x="649" y="252" text-anchor="middle" class="codew">500</text>
-  <text x="85" y="310" class="m">O 503 ("tente depois") vira um 500 genérico.</text>
-  <text x="85" y="336" class="m">O pedido A nunca chega ao passo que o marcaria como Paid.</text>
+  <text x="85" y="310" class="m">The 503 ("try again later") becomes a generic 500.</text>
+  <text x="85" y="336" class="m">Order A never reaches the step that would mark it as Paid.</text>
 
-  <!-- tentativa 2 -->
-  <text x="60" y="420" class="p">2ª tentativa: o Pagamento voltou, e o cliente tenta de novo</text>
+  <!-- attempt 2 -->
+  <text x="60" y="420" class="p">2nd attempt: Payment is back, and the client tries again</text>
   <rect x="60" y="438" width="700" height="190" rx="18" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
   <rect x="85" y="460" width="200" height="66" rx="10" fill="#eef1f5"/>
-  <text x="185" y="488" text-anchor="middle" class="h">grava o pedido B</text>
+  <text x="185" y="488" text-anchor="middle" class="h">saves order B</text>
   <text x="185" y="512" text-anchor="middle" class="code">Pending</text>
   <line x1="287" y1="493" x2="318" y2="493" stroke="#2f5bd3" stroke-width="2.5" marker-end="url(#a)"/>
   <rect x="322" y="460" width="200" height="66" rx="10" fill="#e8eefc"/>
-  <text x="422" y="488" text-anchor="middle" class="h">chama o Pagamento</text>
+  <text x="422" y="488" text-anchor="middle" class="h">calls Payment</text>
   <text x="422" y="512" text-anchor="middle" class="ok">200</text>
   <line x1="524" y1="493" x2="555" y2="493" stroke="#2f5bd3" stroke-width="2.5" marker-end="url(#a)"/>
   <rect x="559" y="460" width="180" height="66" rx="10" fill="#2f5bd3"/>
-  <text x="649" y="488" text-anchor="middle" class="hw">marca B como</text>
+  <text x="649" y="488" text-anchor="middle" class="hw">marks B as</text>
   <text x="649" y="512" text-anchor="middle" class="codew">Paid · 201</text>
-  <text x="85" y="570" class="m">Para o cliente, deu tudo certo.</text>
-  <text x="85" y="596" class="m">Mas é um pedido novo: ninguém volta ao pedido A.</text>
+  <text x="85" y="570" class="m">For the client, everything worked.</text>
+  <text x="85" y="596" class="m">But it is a new order: nobody goes back to order A.</text>
 
-  <!-- banco -->
-  <text x="810" y="160" class="p">O que ficou no banco</text>
+  <!-- database -->
+  <text x="810" y="160" class="p">What is left in the database</text>
   <rect x="810" y="178" width="330" height="450" rx="18" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
   <rect x="830" y="200" width="290" height="40" rx="8" fill="#eef1f5"/>
-  <text x="850" y="226" class="h">pedido</text>
+  <text x="850" y="226" class="h">order</text>
   <text x="1100" y="226" text-anchor="end" class="h">status</text>
   <rect x="830" y="252" width="290" height="58" rx="8" fill="#fbeee0" stroke="#b25e09" stroke-width="2"/>
   <text x="850" y="287" class="code">A</text>
@@ -76,11 +76,11 @@
   <rect x="830" y="320" width="290" height="58" rx="8" fill="#e8eefc"/>
   <text x="850" y="355" class="code">B</text>
   <text x="1100" y="355" text-anchor="end" class="code">Paid</text>
-  <text x="850" y="420" class="bad">O pedido A fica em Pending</text>
-  <text x="850" y="444" class="bad">para sempre.</text>
-  <text x="850" y="490" class="m">Nada no código volta a ele:</text>
-  <text x="850" y="512" class="m">ninguém o paga e ninguém</text>
-  <text x="850" y="534" class="m">o cancela.</text>
-  <text x="850" y="590" class="m">Um teste confere exatamente isso.</text>
+  <text x="850" y="420" class="bad">Order A stays Pending</text>
+  <text x="850" y="444" class="bad">forever.</text>
+  <text x="850" y="490" class="m">Nothing in the code goes back</text>
+  <text x="850" y="512" class="m">to it: it is never paid</text>
+  <text x="850" y="534" class="m">and never canceled.</text>
+  <text x="850" y="590" class="m">A test checks exactly that.</text>
 </svg>
 </body></html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<!--
+  Source of docs/artigos/en/01/images/01-measurements.png (1200x675, rendered at 2x scale).
+  To render it again, from the repository root:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/en/01/images/01-measurements.png docs/artigos/en/01/images/sources/01-measurements.html
+  (on Windows, Chrome lives at "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:34px;font-weight:700;fill:#17202a}
+  .s{font-size:19px;fill:#5d6875}
+  .h{font-size:18px;font-weight:700;fill:#5d6875}
+  .p{font-size:24px;font-weight:700;fill:#17202a}
+  .r{font-size:22px;fill:#33404d}
+  .code{font-family:Consolas,monospace;font-size:22px;fill:#33404d}
+  .codew{font-family:Consolas,monospace;font-size:22px;font-weight:700;fill:#fff}
+  .bad{font-weight:700;fill:#b25e09}
+  .m{font-size:17px;fill:#5d6875}
+</style></head>
+<body>
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <text x="60" y="72" class="t">The damage: what POST /api/orders did</text>
+  <text x="60" y="106" class="s">With everything running in Docker Compose, I changed the Payment simulation and placed orders.</text>
+
+  <rect x="60" y="140" width="1080" height="462" rx="18" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+
+  <!-- header -->
+  <rect x="80" y="160" width="1040" height="48" rx="8" fill="#eef1f5"/>
+  <text x="110" y="191" class="h">PAYMENT</text>
+  <text x="475" y="191" text-anchor="middle" class="h">RESPONSE</text>
+  <text x="580" y="191" class="h">WHAT HAPPENED</text>
+
+  <!-- healthy -->
+  <rect x="80" y="220" width="1040" height="82" rx="10" fill="#e8eefc"/>
+  <text x="110" y="269" class="p">Healthy</text>
+  <rect x="430" y="241" width="90" height="40" rx="20" fill="#2f5bd3"/>
+  <text x="475" y="269" text-anchor="middle" class="codew">201</text>
+  <text x="580" y="269" class="r">order <tspan class="code">Paid</tspan></text>
+
+  <!-- slow -->
+  <rect x="80" y="314" width="1040" height="82" rx="10" fill="#fbeee0"/>
+  <text x="110" y="363" class="p">Slow (5 s)</text>
+  <rect x="430" y="335" width="90" height="40" rx="20" fill="#2f5bd3"/>
+  <text x="475" y="363" text-anchor="middle" class="codew">201</text>
+  <text x="580" y="363" class="r">but in <tspan class="bad">5.25 s</tspan></text>
+
+  <!-- down -->
+  <rect x="80" y="408" width="1040" height="82" rx="10" fill="#fbeee0" stroke="#b25e09" stroke-width="2"/>
+  <text x="110" y="457" class="p">Down</text>
+  <rect x="430" y="429" width="90" height="40" rx="20" fill="#b25e09"/>
+  <text x="475" y="457" text-anchor="middle" class="codew">500</text>
+  <text x="580" y="457" class="r">and the order <tspan class="bad">stuck in </tspan><tspan class="code bad">Pending</tspan></text>
+
+  <!-- hung -->
+  <rect x="80" y="502" width="1040" height="82" rx="10" fill="#fbeee0" stroke="#b25e09" stroke-width="2"/>
+  <text x="110" y="551" class="p">Hung</text>
+  <rect x="430" y="523" width="90" height="40" rx="20" fill="#b25e09"/>
+  <text x="475" y="551" text-anchor="middle" class="codew">500</text>
+  <text x="580" y="551" class="r">after <tspan class="bad">exactly 100 s</tspan></text>
+
+  <text x="60" y="640" class="m">Step 1 of the series: Orders calls Payment with no protection at all.</text>
+</svg>
+</body></html>
