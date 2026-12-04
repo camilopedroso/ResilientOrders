@@ -3,22 +3,26 @@ using ResilientOrders.PaymentService.Simulation;
 namespace ResilientOrders.PaymentService.Payments;
 
 /// <summary>
-///     <c>POST /api/payments</c>: o endpoint que o Pedidos chama para autorizar o pagamento.
+///     <c>POST /api/payments</c>: o endpoint que o Pedidos chama para autorizar
+///     o pagamento.
 /// </summary>
 /// <remarks>
 ///     <para>
-///         Não há cobrança de verdade nem nada gravado: o resultado depende só do
-///         <see cref="PaymentSimulator"/>. Respostas possíveis: 200 (aprovado), 400 (pedido inválido),
-///         500 (falha sorteada pela taxa de erro) e 503 (serviço "fora do ar").
+///         Não há cobrança de verdade nem nada gravado: o resultado depende só
+///         do <see cref="PaymentSimulator"/>. Respostas possíveis: 200
+///         (aprovado), 400 (pedido inválido), 500 (falha sorteada pela taxa de
+///         erro) e 503 (serviço "fora do ar").
 ///     </para>
 ///     <para>
-///         Pagamento recusado por regra de negócio (saldo insuficiente, por exemplo) fica de fora de
-///         propósito: ele entra na saga (passo 11), onde a compensação precisa dele.
+///         Pagamento recusado por regra de negócio (saldo insuficiente, por
+///         exemplo) fica de fora de propósito: ele entra na saga (passo 11),
+///         onde a compensação precisa dele.
 ///     </para>
 /// </remarks>
 public static class PaymentEndpoints
 {
-    public static IEndpointRouteBuilder MapPaymentEndpoints(this IEndpointRouteBuilder endpoints)
+    public static IEndpointRouteBuilder MapPaymentEndpoints(
+        this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapPost("/api/payments", AuthorizeAsync);
 
@@ -40,23 +44,35 @@ public static class PaymentEndpoints
             return TypedResults.ValidationProblem(errors);
         }
 
-        SimulatedOutcome outcome = await simulator.SimulateAsync(cancellationToken);
+        SimulatedOutcome outcome =
+            await simulator.SimulateAsync(cancellationToken);
 
-        logger.LogInformation("Autorização do pedido {OrderId} ({Amount}): {Outcome}",
-                              request.OrderId, request.Amount, outcome);
+        logger.LogInformation(
+            "Autorização do pedido {OrderId} ({Amount}): {Outcome}",
+            request.OrderId,
+            request.Amount,
+            outcome);
 
         return outcome switch
         {
-            SimulatedOutcome.Approved => TypedResults.Ok(new AuthorizePaymentResponse(Guid.CreateVersion7(), request.OrderId, request.Amount)),
-            SimulatedOutcome.Failed => TypedResults.Problem(title: "Falha simulada no Pagamento.",
-                                                            statusCode: StatusCodes.Status500InternalServerError),
-            SimulatedOutcome.Unavailable => TypedResults.Problem(title: "Pagamento indisponível (simulado).",
-                                                                 statusCode: StatusCodes.Status503ServiceUnavailable),
-            _ => throw new InvalidOperationException($"Resultado de simulação desconhecido: {outcome}.")
+            SimulatedOutcome.Approved => TypedResults.Ok(
+                new AuthorizePaymentResponse(
+                    Guid.CreateVersion7(),
+                    request.OrderId,
+                    request.Amount)),
+            SimulatedOutcome.Failed => TypedResults.Problem(
+                title: "Falha simulada no Pagamento.",
+                statusCode: StatusCodes.Status500InternalServerError),
+            SimulatedOutcome.Unavailable => TypedResults.Problem(
+                title: "Pagamento indisponível (simulado).",
+                statusCode: StatusCodes.Status503ServiceUnavailable),
+            _ => throw new InvalidOperationException(
+                $"Resultado de simulação desconhecido: {outcome}.")
         };
     }
 
-    private static Dictionary<string, string[]> Validate(AuthorizePaymentRequest request)
+    private static Dictionary<string, string[]> Validate(
+        AuthorizePaymentRequest request)
     {
         Dictionary<string, string[]> errors = [];
 
@@ -67,7 +83,8 @@ public static class PaymentEndpoints
 
         if (request.Amount <= 0)
         {
-            errors[nameof(request.Amount)] = ["O valor deve ser maior que zero."];
+            errors[nameof(request.Amount)] =
+                ["O valor deve ser maior que zero."];
         }
 
         return errors;

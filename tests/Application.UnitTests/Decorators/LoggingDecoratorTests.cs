@@ -12,7 +12,9 @@ namespace ResilientOrders.Application.UnitTests.Decorators;
 
 public class LoggingDecoratorTests
 {
-    private readonly FakeLogger<LoggingDecorator<GetOrderByIdQuery, Result<OrderDto>>> _logger = new();
+    private readonly
+        FakeLogger<LoggingDecorator<GetOrderByIdQuery, Result<OrderDto>>>
+        _logger = new();
     private readonly GetOrderByIdQuery _query = new(Guid.NewGuid());
 
     [Fact]
@@ -20,7 +22,12 @@ public class LoggingDecoratorTests
     public async Task Handle_Should_Log_Information_When_Request_Succeeds()
     {
         // Arrange
-        var order = new OrderDto(_query.Id, Guid.NewGuid(), nameof(OrderStatus.Pending), [], 0m);
+        var order = new OrderDto(
+            _query.Id,
+            Guid.NewGuid(),
+            nameof(OrderStatus.Pending),
+            [],
+            0m);
         var decorator = CreateDecorator(order);
 
         // Act
@@ -46,7 +53,8 @@ public class LoggingDecoratorTests
         // Assert
         var record = _logger.Collector.LatestRecord;
         record.Level.Should().Be(LogLevel.Warning);
-        record.Message.Should().Contain("GetOrderByIdQuery falhou").And.Contain(Errors.Orders.NotFound.Code);
+        record.Message.Should().Contain("GetOrderByIdQuery falhou")
+              .And.Contain(Errors.Orders.NotFound.Code);
     }
 
     [Fact]
@@ -61,10 +69,12 @@ public class LoggingDecoratorTests
 
         // Assert
         _logger.Collector.GetSnapshot()
-               .Should().OnlyContain(record => !record.Message.Contains(_query.Id.ToString()));
+               .Should().OnlyContain(
+                   record => !record.Message.Contains(_query.Id.ToString()));
     }
 
-    private LoggingDecorator<GetOrderByIdQuery, Result<OrderDto>> CreateDecorator(Result<OrderDto> innerResult)
+    private LoggingDecorator<GetOrderByIdQuery, Result<OrderDto>>
+        CreateDecorator(Result<OrderDto> innerResult)
     {
         return new LoggingDecorator<GetOrderByIdQuery, Result<OrderDto>>(
             new StubHandler<GetOrderByIdQuery, Result<OrderDto>>(innerResult),

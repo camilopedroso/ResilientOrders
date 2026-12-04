@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <!--
-    O Pagamento simulado: um serviço à parte, sem referência a nenhum projeto do Pedidos.
-    Os dois só conversam por HTTP, como dois microsserviços de verdade.
+    O Pagamento simulado: um serviço à parte, sem referência a nenhum projeto
+    do Pedidos. Os dois só conversam por HTTP, como dois microsserviços de
+    verdade.
   -->
 
 </Project>

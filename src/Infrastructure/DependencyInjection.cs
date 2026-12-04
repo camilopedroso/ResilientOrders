@@ -11,34 +11,40 @@ using ResilientOrders.Infrastructure.Persistence.Repositories;
 namespace ResilientOrders.Infrastructure;
 
 /// <summary>
-///     Registra a camada Infrastructure: o relógio, as implementações de persistência
-///     (ADO.NET com Npgsql) e o cliente HTTP do Pagamento, por trás das abstrações da Application.
+///     Registra a camada Infrastructure: o relógio, as implementações de
+///     persistência (ADO.NET com Npgsql) e o cliente HTTP do Pagamento, por
+///     trás das abstrações da Application.
 /// </summary>
 /// <remarks>
-///     Chamado pelo <c>Program.cs</c> da API. As implementações são <c>internal</c>: as outras camadas
-///     só enxergam as interfaces registradas aqui.
+///     Chamado pelo <c>Program.cs</c> da API. As implementações são
+///     <c>internal</c>: as outras camadas só enxergam as interfaces registradas
+///     aqui.
 /// </remarks>
 public static class DependencyInjection
 {
     private const string ConnectionStringName = "Database";
 
-    // O endereço do Pagamento: http://localhost:5140 no appsettings.Development.json (dotnet run) e
-    // http://payment:8080 no compose (o nome do serviço na rede do Docker).
+    // O endereço do Pagamento: http://localhost:5140 no
+    // appsettings.Development.json (dotnet run) e http://payment:8080 no
+    // compose (o nome do serviço na rede do Docker).
     private const string PaymentBaseAddressKey = "PaymentService:BaseAddress";
 
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services,
-                                                       IConfiguration configuration)
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
         // O relógio de CreatedAt; os testes o trocam por um controlável.
         services.AddSingleton(TimeProvider.System);
 
-        // Um data source para a aplicação inteira: ele é dono do pool de conexões e da configuração do
-        // Npgsql. O container o descarta ao desligar, o que fecha as conexões do pool.
-        // O SqlClient não tem um equivalente: lá cada new SqlConnection(connectionString) usa o pool
+        // Um data source para a aplicação inteira: ele é dono do pool de
+        // conexões e da configuração do Npgsql. O container o descarta ao
+        // desligar, o que fecha as conexões do pool. O SqlClient não tem um
+        // equivalente: lá cada new SqlConnection(connectionString) usa o pool
         // daquela connection string, guardado de forma global.
         services.AddSingleton(CreateDataSource);
 
-        // O change tracker mínimo: o repositório adiciona nele, a unit of work o grava.
+        // O change tracker mínimo: o repositório adiciona nele, a unit of work
+        // o grava.
         services.AddScoped<ChangeSet>();
 
         services.AddScoped<IOrderRepository, OrderRepository>();
@@ -47,45 +53,55 @@ public static class DependencyInjection
 
         services.AddTransient<SchemaMigrator>();
 
-        // Typed client: o IHttpClientFactory entrega ao PaymentGateway um HttpClient já com o endereço do
-        // Pagamento e reaproveita as conexões entre as requisições. Nenhuma proteção (timeout próprio,
-        // retry, circuit breaker) por enquanto: é o passo 1, que mostra o problema.
-        services.AddHttpClient<IPaymentGateway, PaymentGateway>(ConfigurePaymentClient);
+        // Typed client: o IHttpClientFactory entrega ao PaymentGateway um
+        // HttpClient já com o endereço do Pagamento e reaproveita as conexões
+        // entre as requisições. Nenhuma proteção (timeout próprio, retry,
+        // circuit breaker) por enquanto: é o passo 1, que mostra o problema.
+        services.AddHttpClient<IPaymentGateway, PaymentGateway>(
+            ConfigurePaymentClient);
 
         return services;
 
-        // Como a connection string, lido no primeiro uso, para os testes poderem trocar o endereço depois.
+        // Como a connection string, lido no primeiro uso, para os testes
+        // poderem trocar o endereço depois.
         void ConfigurePaymentClient(HttpClient client)
         {
             string baseAddress = configuration[PaymentBaseAddressKey]
-                                 ?? throw new InvalidOperationException($"Configuração '{PaymentBaseAddressKey}' não encontrada.");
+                ?? throw new InvalidOperationException(
+                    $"Configuração '{PaymentBaseAddressKey}' não encontrada.");
 
             client.BaseAddress = new Uri(baseAddress);
         }
 
-        // Lida no primeiro uso, e não quando AddInfrastructure roda, para os testes poderem definir a
-        // connection string depois.
+        // Lida no primeiro uso, e não quando AddInfrastructure roda, para os
+        // testes poderem definir a connection string depois.
         NpgsqlDataSource CreateDataSource(IServiceProvider _)
         {
-            // O appsettings.json não tem connection string de propósito: cada ambiente informa a sua.
-            string connectionString = configuration.GetConnectionString(ConnectionStringName)
-                                      ?? throw new InvalidOperationException($"Connection string '{ConnectionStringName}' não encontrada.");
+            // O appsettings.json não tem connection string de propósito: cada
+            // ambiente informa a sua.
+            string connectionString =
+                configuration.GetConnectionString(ConnectionStringName)
+                ?? throw new InvalidOperationException(
+                    $"Connection string '{ConnectionStringName}' "
+                    + "não encontrada.");
 
             return NpgsqlDataSource.Create(connectionString);
         }
     }
 
     /// <summary>
-    ///     Aplica os scripts SQL pendentes. Chamado pelo <c>Program.cs</c> antes de a API começar a
-    ///     receber requisições.
+    ///     Aplica os scripts SQL pendentes. Chamado pelo <c>Program.cs</c>
+    ///     antes de a API começar a receber requisições.
     /// </summary>
     /// <returns>Os nomes dos scripts aplicados agora.</returns>
-    public static async Task<IReadOnlyList<string>> MigrateDatabaseAsync(this IServiceProvider services,
-                                                                         CancellationToken cancellationToken = default)
+    public static async Task<IReadOnlyList<string>> MigrateDatabaseAsync(
+        this IServiceProvider services,
+        CancellationToken cancellationToken = default)
     {
         SchemaMigrator migrator = services.GetRequiredService<SchemaMigrator>();
 
-        IReadOnlyList<string> applied = await migrator.MigrateAsync(cancellationToken);
+        IReadOnlyList<string> applied =
+            await migrator.MigrateAsync(cancellationToken);
 
         return applied;
     }

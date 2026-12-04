@@ -78,7 +78,8 @@ public class OrderTests
     [Trait("Category", "Domain")]
     public void Create_Should_Return_All_Item_Errors_With_The_Item_Index()
     {
-        // Arrange: o primeiro item é válido; o segundo quebra as três regras de item
+        // Arrange: o primeiro item é válido; o segundo quebra as três regras de
+        // item
         List<OrderItem> items =
         [
             new(KeyboardId, Quantity: 1, UnitPrice: 150.00m),
@@ -90,12 +91,16 @@ public class OrderTests
 
         // Assert
         result.IsError.Should().BeTrue();
-        result.Errors.Should().BeEquivalentTo([Errors.Orders.ProductRequired(1),
-                                               Errors.Orders.InvalidQuantity(1),
-                                               Errors.Orders.InvalidUnitPrice(1)]);
-        result.Errors.Select(error => error.Field).Should().Equal("Items[1].ProductId",
-                                                                  "Items[1].Quantity",
-                                                                  "Items[1].UnitPrice");
+        result.Errors.Should().BeEquivalentTo(
+        [
+            Errors.Orders.ProductRequired(1),
+            Errors.Orders.InvalidQuantity(1),
+            Errors.Orders.InvalidUnitPrice(1)
+        ]);
+        result.Errors.Select(error => error.Field).Should().Equal(
+            "Items[1].ProductId",
+            "Items[1].Quantity",
+            "Items[1].UnitPrice");
     }
 
     [Theory]
@@ -103,20 +108,23 @@ public class OrderTests
     [InlineData("10.555")]
     [InlineData("0.001")]
     [InlineData("80.5001")]
-    public void Create_Should_Reject_Unit_Price_With_More_Than_Two_Decimal_Places(string unitPrice)
+    public void Create_Should_Reject_Unit_Price_With_More_Than_Two_Decimal_Places(
+        string unitPrice)
     {
         // Arrange: o segundo item tem centavos de centavo
+        decimal price = decimal.Parse(unitPrice, CultureInfo.InvariantCulture);
         List<OrderItem> items =
         [
             new(KeyboardId, Quantity: 1, UnitPrice: 150.00m),
-            new(MouseId, Quantity: 1, UnitPrice: decimal.Parse(unitPrice, CultureInfo.InvariantCulture))
+            new(MouseId, Quantity: 1, UnitPrice: price)
         ];
 
         // Act
         Result<Order> result = Order.Create(CustomerId, items);
 
         // Assert: recusado, nunca arredondado
-        result.Errors.Should().ContainSingle().Which.Should().Be(Errors.Orders.InvalidUnitPriceDecimalPlaces(1));
+        result.Errors.Should().ContainSingle().Which.Should().Be(
+            Errors.Orders.InvalidUnitPriceDecimalPlaces(1));
         result.Errors[0].Field.Should().Be("Items[1].UnitPrice");
     }
 
@@ -127,10 +135,13 @@ public class OrderTests
     [InlineData("10.55")]
     [InlineData("10.500")]
     [InlineData("0.01")]
-    public void Create_Should_Accept_Unit_Price_With_Up_To_Two_Decimal_Places(string unitPrice)
+    public void Create_Should_Accept_Unit_Price_With_Up_To_Two_Decimal_Places(
+        string unitPrice)
     {
         // Arrange: zeros à direita não contam (10.500 é 10.50)
-        List<OrderItem> items = [new(KeyboardId, Quantity: 1, UnitPrice: decimal.Parse(unitPrice, CultureInfo.InvariantCulture))];
+        decimal price = decimal.Parse(unitPrice, CultureInfo.InvariantCulture);
+        List<OrderItem> items =
+            [new(KeyboardId, Quantity: 1, UnitPrice: price)];
 
         // Act
         Result<Order> result = Order.Create(CustomerId, items);
@@ -144,13 +155,15 @@ public class OrderTests
     public void Create_Should_Return_One_Error_For_A_Negative_Price_With_Too_Many_Decimal_Places()
     {
         // Arrange
-        List<OrderItem> items = [new(KeyboardId, Quantity: 1, UnitPrice: -1.555m)];
+        List<OrderItem> items =
+            [new(KeyboardId, Quantity: 1, UnitPrice: -1.555m)];
 
         // Act
         Result<Order> result = Order.Create(CustomerId, items);
 
         // Assert: um erro por campo, o do preço não positivo
-        result.Errors.Should().ContainSingle().Which.Should().Be(Errors.Orders.InvalidUnitPrice(0));
+        result.Errors.Should().ContainSingle()
+              .Which.Should().Be(Errors.Orders.InvalidUnitPrice(0));
     }
 
     [Fact]
@@ -169,7 +182,8 @@ public class OrderTests
     public void Items_Should_Not_Change_When_The_Original_List_Changes()
     {
         // Arrange
-        List<OrderItem> items = [new(KeyboardId, Quantity: 1, UnitPrice: 150.00m)];
+        List<OrderItem> items =
+            [new(KeyboardId, Quantity: 1, UnitPrice: 150.00m)];
         Order order = Order.Create(CustomerId, items).Value;
 
         // Act
@@ -214,7 +228,9 @@ public class OrderTests
         Order order = Order.Create(CustomerId, ValidItems).Value;
 
         // Assert
-        order.Status.Should().Be(OrderStatus.Pending, "o pedido nasce esperando a autorização do pagamento");
+        order.Status.Should().Be(
+            OrderStatus.Pending,
+            "o pedido nasce esperando a autorização do pagamento");
     }
 
     [Fact]
@@ -243,7 +259,10 @@ public class OrderTests
         Action act = order.MarkAsPaid;
 
         // Assert
-        act.Should().Throw<InvalidOperationException>("só um pedido pendente pode ser pago");
-        order.Status.Should().Be(OrderStatus.Paid, "a chamada recusada não muda o status");
+        act.Should().Throw<InvalidOperationException>(
+            "só um pedido pendente pode ser pago");
+        order.Status.Should().Be(
+            OrderStatus.Paid,
+            "a chamada recusada não muda o status");
     }
 }

@@ -9,8 +9,9 @@ using ResilientOrders.PaymentService.Simulation;
 namespace ResilientOrders.PaymentService.IntegrationTests;
 
 /// <summary>
-///     Trava o comportamento do Pagamento simulado: cada configuração da simulação produz a resposta
-///     esperada. Os próximos passos da série dependem disso para provocar as falhas no Pedidos.
+///     Trava o comportamento do Pagamento simulado: cada configuração da
+///     simulação produz a resposta esperada. Os próximos passos da série
+///     dependem disso para provocar as falhas no Pedidos.
 /// </summary>
 public sealed class PaymentEndpointsTests : IDisposable
 {
@@ -39,8 +40,11 @@ public sealed class PaymentEndpointsTests : IDisposable
         var response = await _client.PostAsJsonAsync("/api/payments", request);
 
         // Assert
-        response.StatusCode.Should().Be(HttpStatusCode.OK, "a simulação começa saudável");
-        var payment = await response.Content.ReadFromJsonAsync<AuthorizePaymentResponse>();
+        response.StatusCode.Should().Be(
+            HttpStatusCode.OK,
+            "a simulação começa saudável");
+        var payment = await response.Content
+            .ReadFromJsonAsync<AuthorizePaymentResponse>();
         payment!.PaymentId.Should().NotBeEmpty();
         payment.OrderId.Should().Be(request.OrderId);
         payment.Amount.Should().Be(request.Amount);
@@ -52,16 +56,20 @@ public sealed class PaymentEndpointsTests : IDisposable
     {
         // Arrange
         const int latencyMs = 300;
-        await ChangeSimulationAsync(new SimulationSettings(latencyMs, 0.0, false));
+        await ChangeSimulationAsync(
+            new SimulationSettings(latencyMs, 0.0, false));
+        var request = new AuthorizePaymentRequest(Guid.NewGuid(), 10m);
 
         // Act
         Stopwatch stopwatch = Stopwatch.StartNew();
-        var response = await _client.PostAsJsonAsync("/api/payments", new AuthorizePaymentRequest(Guid.NewGuid(), 10m));
+        var response = await _client.PostAsJsonAsync("/api/payments", request);
         stopwatch.Stop();
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        stopwatch.ElapsedMilliseconds.Should().BeGreaterThanOrEqualTo(latencyMs, "a resposta só sai depois da latência configurada");
+        stopwatch.ElapsedMilliseconds.Should().BeGreaterThanOrEqualTo(
+            latencyMs,
+            "a resposta só sai depois da latência configurada");
     }
 
     [Fact]
@@ -70,9 +78,10 @@ public sealed class PaymentEndpointsTests : IDisposable
     {
         // Arrange: taxa de erro 1, então o sorteio sempre falha
         await ChangeSimulationAsync(new SimulationSettings(0, 1.0, false));
+        var request = new AuthorizePaymentRequest(Guid.NewGuid(), 10m);
 
         // Act
-        var response = await _client.PostAsJsonAsync("/api/payments", new AuthorizePaymentRequest(Guid.NewGuid(), 10m));
+        var response = await _client.PostAsJsonAsync("/api/payments", request);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
@@ -82,30 +91,39 @@ public sealed class PaymentEndpointsTests : IDisposable
     [Trait("Category", "Integration")]
     public async Task Authorize_Returns_503_At_Once_When_Unavailable()
     {
-        // Arrange: uma latência longa, que não deve ser esperada com o serviço "fora do ar"
+        // Arrange: uma latência longa, que não deve ser esperada com o serviço
+        // "fora do ar"
         await ChangeSimulationAsync(new SimulationSettings(5_000, 0.0, true));
+        var request = new AuthorizePaymentRequest(Guid.NewGuid(), 10m);
 
         // Act
         Stopwatch stopwatch = Stopwatch.StartNew();
-        var response = await _client.PostAsJsonAsync("/api/payments", new AuthorizePaymentRequest(Guid.NewGuid(), 10m));
+        var response = await _client.PostAsJsonAsync("/api/payments", request);
         stopwatch.Stop();
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
-        stopwatch.ElapsedMilliseconds.Should().BeLessThan(5_000, "indisponível responde na hora, sem esperar a latência");
+        stopwatch.ElapsedMilliseconds.Should().BeLessThan(
+            5_000,
+            "indisponível responde na hora, sem esperar a latência");
     }
 
     [Fact]
     [Trait("Category", "Integration")]
     public async Task Authorize_Returns_400_Grouped_By_Field()
     {
+        // Arrange
+        var request = new AuthorizePaymentRequest(Guid.Empty, 0m);
+
         // Act
-        var response = await _client.PostAsJsonAsync("/api/payments", new AuthorizePaymentRequest(Guid.Empty, 0m));
+        var response = await _client.PostAsJsonAsync("/api/payments", request);
 
         // Assert
         var errors = await ShouldBeValidationProblemAsync(response);
-        errors.TryGetProperty("OrderId", out _).Should().BeTrue("o pedido é obrigatório");
-        errors.TryGetProperty("Amount", out _).Should().BeTrue("o valor deve ser maior que zero");
+        errors.TryGetProperty("OrderId", out _)
+            .Should().BeTrue("o pedido é obrigatório");
+        errors.TryGetProperty("Amount", out _)
+            .Should().BeTrue("o valor deve ser maior que zero");
     }
 
     [Fact]
@@ -117,7 +135,8 @@ public sealed class PaymentEndpointsTests : IDisposable
 
         // Act
         await ChangeSimulationAsync(settings);
-        var current = await _client.GetFromJsonAsync<SimulationSettings>("/api/simulation");
+        var current = await _client
+            .GetFromJsonAsync<SimulationSettings>("/api/simulation");
 
         // Assert
         current.Should().Be(settings);
@@ -129,31 +148,48 @@ public sealed class PaymentEndpointsTests : IDisposable
     [InlineData(SimulationSettings.MaxLatencyMs + 1, 0.0, "LatencyMs")]
     [InlineData(0, -0.1, "ErrorRate")]
     [InlineData(0, 1.5, "ErrorRate")]
-    public async Task Simulation_Rejects_Invalid_Settings(int latencyMs, double errorRate, string expectedField)
+    public async Task Simulation_Rejects_Invalid_Settings(
+        int latencyMs,
+        double errorRate,
+        string expectedField)
     {
+        // Arrange
+        var settings = new SimulationSettings(latencyMs, errorRate, false);
+
         // Act
-        var response = await _client.PutAsJsonAsync("/api/simulation", new SimulationSettings(latencyMs, errorRate, false));
+        var response =
+            await _client.PutAsJsonAsync("/api/simulation", settings);
 
         // Assert
         var errors = await ShouldBeValidationProblemAsync(response);
-        errors.TryGetProperty(expectedField, out _).Should().BeTrue($"o campo {expectedField} é inválido");
+        errors.TryGetProperty(expectedField, out _)
+            .Should().BeTrue($"o campo {expectedField} é inválido");
 
-        var current = await _client.GetFromJsonAsync<SimulationSettings>("/api/simulation");
-        current.Should().Be(SimulationSettings.Healthy, "uma configuração recusada não muda a simulação");
+        var current = await _client
+            .GetFromJsonAsync<SimulationSettings>("/api/simulation");
+        current.Should().Be(
+            SimulationSettings.Healthy,
+            "uma configuração recusada não muda a simulação");
     }
 
     private async Task ChangeSimulationAsync(SimulationSettings settings)
     {
-        var response = await _client.PutAsJsonAsync("/api/simulation", settings);
-        response.StatusCode.Should().Be(HttpStatusCode.OK, "a configuração da simulação é válida");
+        var response =
+            await _client.PutAsJsonAsync("/api/simulation", settings);
+        response.StatusCode.Should().Be(
+            HttpStatusCode.OK,
+            "a configuração da simulação é válida");
     }
 
-    private static async Task<JsonElement> ShouldBeValidationProblemAsync(HttpResponseMessage response)
+    private static async Task<JsonElement> ShouldBeValidationProblemAsync(
+        HttpResponseMessage response)
     {
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        response.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
+        response.Content.Headers.ContentType!.MediaType
+            .Should().Be("application/problem+json");
 
-        using JsonDocument problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        string body = await response.Content.ReadAsStringAsync();
+        using JsonDocument problem = JsonDocument.Parse(body);
 
         // Clone: o JsonElement sobrevive ao Dispose do documento.
         return problem.RootElement.GetProperty("errors").Clone();

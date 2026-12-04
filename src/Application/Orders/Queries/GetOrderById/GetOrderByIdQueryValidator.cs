@@ -4,7 +4,8 @@ using ResilientOrders.Domain.Common.DomainErrors;
 namespace ResilientOrders.Application.Orders.Queries.GetOrderById;
 
 /// <summary>Recusa o id vazio antes de ir ao banco.</summary>
-public sealed class GetOrderByIdQueryValidator : AbstractValidator<GetOrderByIdQuery>
+public sealed class GetOrderByIdQueryValidator
+    : AbstractValidator<GetOrderByIdQuery>
 {
     public GetOrderByIdQueryValidator()
     {

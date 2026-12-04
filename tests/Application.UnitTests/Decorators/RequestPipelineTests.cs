@@ -12,7 +12,10 @@ using ResilientOrders.Domain.OrderAggregate;
 
 namespace ResilientOrders.Application.UnitTests.Decorators;
 
-/// <summary>O registro dos handlers no AddApplication: todos os handlers, envolvidos na ordem certa.</summary>
+/// <summary>
+///     O registro dos handlers no AddApplication: todos os handlers, envolvidos
+///     na ordem certa.
+/// </summary>
 public class RequestPipelineTests
 {
     private readonly Mock<IOrderRepository> _orderRepository = new();
@@ -26,22 +29,31 @@ public class RequestPipelineTests
         using var provider = BuildProvider();
         using var scope = provider.CreateScope();
         var handlerInterfaces = typeof(DependencyInjection).Assembly.GetTypes()
-            .Where(type => type is { IsClass: true, IsGenericTypeDefinition: false })
+            .Where(type => type is
+            {
+                IsClass: true,
+                IsGenericTypeDefinition: false
+            })
             .SelectMany(type => type.GetInterfaces())
             .Where(@interface => @interface.IsGenericType
-                                 && @interface.GetGenericTypeDefinition() == typeof(IRequestHandler<,>))
+                                 && @interface.GetGenericTypeDefinition()
+                                    == typeof(IRequestHandler<,>))
             .ToList();
 
         // Assert
         handlerInterfaces.Should().HaveCount(2, "PlaceOrder and GetOrderById");
         foreach (var handlerInterface in handlerInterfaces)
         {
-            var outer = scope.ServiceProvider.GetRequiredService(handlerInterface);
-            outer.GetType().GetGenericTypeDefinition().Should().Be(typeof(LoggingDecorator<,>));
+            var outer =
+                scope.ServiceProvider.GetRequiredService(handlerInterface);
+            outer.GetType().GetGenericTypeDefinition()
+                 .Should().Be(typeof(LoggingDecorator<,>));
 
             var validation = InnerHandlerOf(outer);
-            validation.GetType().GetGenericTypeDefinition().Should().Be(typeof(ValidationDecorator<,>));
-            InnerHandlerOf(validation).GetType().Name.Should().EndWith("Handler");
+            validation.GetType().GetGenericTypeDefinition()
+                      .Should().Be(typeof(ValidationDecorator<,>));
+            InnerHandlerOf(validation).GetType().Name
+                                      .Should().EndWith("Handler");
         }
     }
 
@@ -52,13 +64,16 @@ public class RequestPipelineTests
         // Arrange
         using var provider = BuildProvider();
         using var scope = provider.CreateScope();
-        var handler = scope.ServiceProvider.GetRequiredService<IRequestHandler<PlaceOrderCommand, Result<OrderDto>>>();
+        var handler = scope.ServiceProvider.GetRequiredService<
+            IRequestHandler<PlaceOrderCommand, Result<OrderDto>>>();
+        var command = new PlaceOrderCommand(Guid.NewGuid(), []);
 
         // Act
-        var result = await handler.Handle(new PlaceOrderCommand(Guid.NewGuid(), []), default);
+        var result = await handler.Handle(command, default);
 
         // Assert
-        result.Errors.Should().ContainSingle().Which.Code.Should().Be("Order.NoItems");
+        result.Errors.Should().ContainSingle()
+              .Which.Code.Should().Be("Order.NoItems");
         _orderRepository.VerifyNoOtherCalls();
     }
 
@@ -69,10 +84,14 @@ public class RequestPipelineTests
         // Arrange
         using var provider = BuildProvider();
         using var scope = provider.CreateScope();
-        var handler = scope.ServiceProvider.GetRequiredService<IRequestHandler<PlaceOrderCommand, Result<OrderDto>>>();
+        var handler = scope.ServiceProvider.GetRequiredService<
+            IRequestHandler<PlaceOrderCommand, Result<OrderDto>>>();
+        var command = new PlaceOrderCommand(
+            Guid.NewGuid(),
+            [new PlaceOrderItem(Guid.NewGuid(), 1, 10m)]);
 
         // Act
-        var result = await handler.Handle(new PlaceOrderCommand(Guid.NewGuid(), [new PlaceOrderItem(Guid.NewGuid(), 1, 10m)]), default);
+        var result = await handler.Handle(command, default);
 
         // Assert
         result.IsError.Should().BeFalse();
@@ -88,14 +107,21 @@ public class RequestPipelineTests
         services.AddSingleton(_unitOfWork.Object);
         services.AddSingleton(Mock.Of<IOrderQueries>());
         services.AddSingleton(Mock.Of<IPaymentGateway>());
-        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+        return services.BuildServiceProvider(new ServiceProviderOptions
+        {
+            ValidateOnBuild = true,
+            ValidateScopes = true
+        });
     }
 
-    // Os decorators guardam o handler envolvido no parâmetro "inner" do construtor primário.
+    // Os decorators guardam o handler envolvido no parâmetro "inner" do
+    // construtor primário.
     private static object InnerHandlerOf(object decorator)
     {
         var field = decorator.GetType()
-                             .GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                             .GetFields(
+                                 System.Reflection.BindingFlags.Instance
+                                 | System.Reflection.BindingFlags.NonPublic)
                              .Single(field => field.Name.Contains("inner"));
         return field.GetValue(decorator)!;
     }

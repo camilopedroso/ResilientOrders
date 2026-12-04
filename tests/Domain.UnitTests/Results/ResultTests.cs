@@ -5,7 +5,8 @@ namespace ResilientOrders.Domain.UnitTests.Results;
 
 public class ResultTests
 {
-    private static readonly Error SomeError = Error.Validation("Some.Code", "Some description.");
+    private static readonly Error SomeError =
+        Error.Validation("Some.Code", "Some description.");
 
     [Fact]
     [Trait("Category", "Result")]
@@ -30,7 +31,8 @@ public class ResultTests
         // Assert
         result.IsError.Should().BeTrue();
         result.Errors.Should().ContainSingle().Which.Should().Be(SomeError);
-        result.Invoking(r => r.Value).Should().Throw<InvalidOperationException>();
+        result.Invoking(r => r.Value)
+              .Should().Throw<InvalidOperationException>();
     }
 
     [Fact]
@@ -68,8 +70,10 @@ public class ResultTests
         Result<int> failure = SomeError;
 
         // Act
-        string successOutcome = success.Match(value => $"value {value}", _ => "error");
-        string failureOutcome = failure.Match(_ => "value", errors => errors[0].Code);
+        string successOutcome =
+            success.Match(value => $"value {value}", _ => "error");
+        string failureOutcome =
+            failure.Match(_ => "value", errors => errors[0].Code);
 
         // Assert
         successOutcome.Should().Be("value 1");

@@ -12,7 +12,8 @@ public sealed class SchemaMigratorTests(PostgreSqlFixture postgreSql)
     public async Task MigrateAsync_Should_Apply_Every_Script_Once_And_Create_The_Tables()
     {
         // Arrange
-        await using var database = await TestDatabase.CreateAsync(postgreSql, migrate: false);
+        await using var database =
+            await TestDatabase.CreateAsync(postgreSql, migrate: false);
         var migrator = database.CreateMigrator();
 
         // Act
@@ -20,9 +21,11 @@ public sealed class SchemaMigratorTests(PostgreSqlFixture postgreSql)
         var secondRun = await migrator.MigrateAsync(default);
 
         // Assert: a segunda execução não tem nada a fazer, e as tabelas existem
-        firstRun.Should().Equal(SchemaMigrator.ScriptNames()).And.Contain("0001_create_orders.sql");
+        firstRun.Should().Equal(SchemaMigrator.ScriptNames())
+                .And.Contain("0001_create_orders.sql");
         secondRun.Should().BeEmpty();
-        (await database.CountAsync("migrations.applied_scripts")).Should().Be(firstRun.Count);
+        (await database.CountAsync("migrations.applied_scripts"))
+            .Should().Be(firstRun.Count);
         (await database.CountAsync("orders.orders")).Should().Be(0);
         (await database.CountAsync("orders.order_items")).Should().Be(0);
     }
@@ -35,7 +38,9 @@ public sealed class SchemaMigratorTests(PostgreSqlFixture postgreSql)
         var names = SchemaMigrator.ScriptNames();
 
         // Assert
-        names.Should().NotBeEmpty().And.BeInAscendingOrder(StringComparer.Ordinal);
-        names.Should().OnlyContain(name => name.EndsWith(".sql") && char.IsDigit(name[0]));
+        names.Should().NotBeEmpty()
+             .And.BeInAscendingOrder(StringComparer.Ordinal);
+        names.Should().OnlyContain(
+            name => name.EndsWith(".sql") && char.IsDigit(name[0]));
     }
 }

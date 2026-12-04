@@ -1,11 +1,13 @@
-# Ambiente local: PostgreSQL + a API + o Pagamento simulado (ambiente Development; a API aplica os
-# scripts SQL ao subir).
+# Ambiente local: PostgreSQL + a API + o Pagamento simulado (ambiente
+# Development; a API aplica os scripts SQL ao subir).
 #
 #   docker compose up --build        # tudo
-#   docker compose up db payment     # só as dependências, e a API com `dotnet run` (portas 15432 e 5140)
+#   docker compose up db payment     # só as dependências, e a API com
+#                                    # `dotnet run` (portas 15432 e 5140)
 #
-# A senha é só para uso local, a mesma do appsettings.Development.json; troque-a com
-# POSTGRES_PASSWORD (ambiente ou arquivo .env). As portas ficam presas ao 127.0.0.1.
+# A senha é só para uso local, a mesma do appsettings.Development.json; troque-a
+# com POSTGRES_PASSWORD (ambiente ou arquivo .env). As portas ficam presas ao
+# 127.0.0.1.
 name: resilient-orders
 
 services:
@@ -20,12 +22,14 @@ services:
       # 15432, não 5432: não briga com um PostgreSQL já instalado na máquina.
       - "127.0.0.1:${POSTGRES_HOST_PORT:-15432}:5432"
     volumes:
-      # A partir da versão 18, a imagem guarda os dados em /var/lib/postgresql/<versão>/docker,
-      # então o volume é montado em /var/lib/postgresql (e não mais em .../data).
+      # A partir da versão 18, a imagem guarda os dados em
+      # /var/lib/postgresql/<versão>/docker, então o volume é montado em
+      # /var/lib/postgresql (e não mais em .../data).
       - postgres-data:/var/lib/postgresql
     healthcheck:
-      # pg_isready diz se o servidor já aceita conexões. No SQL Server, o equivalente é um
-      # sqlcmd com "SELECT 1", porque a imagem dele não traz uma ferramenta própria para isso.
+      # pg_isready diz se o servidor já aceita conexões. No SQL Server, o
+      # equivalente é um sqlcmd com "SELECT 1", porque a imagem dele não traz
+      # uma ferramenta própria para isso.
       test: ["CMD-SHELL", "pg_isready -U resilient_orders -d resilient_orders"]
       interval: 5s
       timeout: 3s
@@ -38,25 +42,31 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Database: "Host=db;Port=5432;Database=resilient_orders;Username=resilient_orders;Password=${POSTGRES_PASSWORD:-ResilientOrders_Dev_2026}"
-      # Dentro da rede do compose, o Pagamento é alcançado pelo nome do serviço, na porta do container.
+      # Dentro da rede do compose, o Pagamento é alcançado pelo nome do serviço,
+      # na porta do container.
       PaymentService__BaseAddress: "http://payment:8080/"
     ports:
-      # A mesma porta do perfil "http" do launchSettings.json: a URL é a mesma com compose ou dotnet run.
+      # A mesma porta do perfil "http" do launchSettings.json: a URL é a mesma
+      # com compose ou dotnet run.
       - "127.0.0.1:5139:8080"
     depends_on:
-      # A API aplica os scripts ao subir; sem esperar o health check, ela poderia tentar
-      # conectar antes de o PostgreSQL aceitar conexões, e não subiria.
+      # A API aplica os scripts ao subir; sem esperar o health check, ela
+      # poderia tentar conectar antes de o PostgreSQL aceitar conexões, e não
+      # subiria.
       db:
         condition: service_healthy
-      # Só espera o container do Pagamento subir: a API não chama o Pagamento ao iniciar, e o passo 1
-      # quer mesmo mostrar o que acontece quando ele não responde. O health check entra no passo 4.
+      # Só espera o container do Pagamento subir: a API não chama o Pagamento ao
+      # iniciar, e o passo 1 quer mesmo mostrar o que acontece quando ele não
+      # responde. O health check entra no passo 4.
       payment:
         condition: service_started
 
   payment:
-    # O Pagamento simulado (src/PaymentService). Começa saudável, e o comportamento muda com o
-    # serviço no ar, por PUT /api/simulation (ver _requests/payments.rest). Para já subir lento ou
-    # instável, use as variáveis Simulation__LatencyMs, Simulation__ErrorRate e Simulation__IsUnavailable.
+    # O Pagamento simulado (src/PaymentService). Começa saudável, e o
+    # comportamento muda com o serviço no ar, por PUT /api/simulation (ver
+    # _requests/payments.rest). Para já subir lento ou instável, use as
+    # variáveis Simulation__LatencyMs, Simulation__ErrorRate e
+    # Simulation__IsUnavailable.
     build:
       context: .
       dockerfile: src/PaymentService/Dockerfile

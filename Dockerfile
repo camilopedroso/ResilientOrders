@@ -3,7 +3,8 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# Restaura só a partir dos .csproj, para esta camada ficar em cache até uma dependência mudar.
+# Restaura só a partir dos .csproj, para esta camada ficar em cache até uma
+# dependência mudar.
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
 COPY src/Domain/ResilientOrders.Domain.csproj src/Domain/
 COPY src/Application/ResilientOrders.Application.csproj src/Application/
@@ -14,7 +15,8 @@ RUN dotnet restore src/Api/ResilientOrders.Api.csproj
 
 COPY src/ src/
 RUN dotnet publish src/Api/ResilientOrders.Api.csproj \
-    --configuration Release --no-restore --output /app/publish /p:UseAppHost=false
+    --configuration Release --no-restore \
+    --output /app/publish /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app

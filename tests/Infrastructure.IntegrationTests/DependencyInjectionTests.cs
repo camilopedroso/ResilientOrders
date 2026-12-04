@@ -26,9 +26,10 @@ public sealed class DependencyInjectionTests(PostgreSqlFixture postgreSql)
 
         // Assert
         applied.Should().NotBeEmpty();
-        scope.ServiceProvider.GetRequiredService<IOrderRepository>().Should().NotBeNull();
-        scope.ServiceProvider.GetRequiredService<IUnitOfWork>().Should().NotBeNull();
-        scope.ServiceProvider.GetRequiredService<IPaymentGateway>().Should().NotBeNull();
+        IServiceProvider services = scope.ServiceProvider;
+        services.GetRequiredService<IOrderRepository>().Should().NotBeNull();
+        services.GetRequiredService<IUnitOfWork>().Should().NotBeNull();
+        services.GetRequiredService<IPaymentGateway>().Should().NotBeNull();
         order.Should().BeNull();
     }
 
@@ -43,7 +44,8 @@ public sealed class DependencyInjectionTests(PostgreSqlFixture postgreSql)
         var act = () => provider.MigrateDatabaseAsync();
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*'Database'*");
+        await act.Should().ThrowAsync<InvalidOperationException>()
+                 .WithMessage("*'Database'*");
     }
 
     [Fact]
@@ -51,16 +53,20 @@ public sealed class DependencyInjectionTests(PostgreSqlFixture postgreSql)
     public void AddInfrastructure_Should_Fail_Clearly_Without_The_Payment_Address()
     {
         // Arrange
-        using var provider = BuildProvider(connectionString: null, paymentBaseAddress: null);
+        using var provider =
+            BuildProvider(connectionString: null, paymentBaseAddress: null);
 
         // Act: o endereço só é lido quando o cliente HTTP é criado
         var act = () => provider.GetRequiredService<IPaymentGateway>();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>().WithMessage("*'PaymentService:BaseAddress'*");
+        act.Should().Throw<InvalidOperationException>()
+           .WithMessage("*'PaymentService:BaseAddress'*");
     }
 
-    private static ServiceProvider BuildProvider(string? connectionString, string? paymentBaseAddress = "http://payment.test/")
+    private static ServiceProvider BuildProvider(
+        string? connectionString,
+        string? paymentBaseAddress = "http://payment.test/")
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
@@ -73,6 +79,10 @@ public sealed class DependencyInjectionTests(PostgreSqlFixture postgreSql)
         var services = new ServiceCollection();
         services.AddInfrastructure(configuration);
 
-        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+        return services.BuildServiceProvider(new ServiceProviderOptions
+        {
+            ValidateOnBuild = true,
+            ValidateScopes = true
+        });
     }
 }

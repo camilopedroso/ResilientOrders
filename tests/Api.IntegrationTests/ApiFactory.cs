@@ -7,8 +7,9 @@ using ResilientOrders.Tests.Shared;
 namespace ResilientOrders.Api.IntegrationTests;
 
 /// <summary>
-///     Um container PostgreSQL e uma API para o assembly inteiro. A API sobe como no compose
-///     (ambiente Development), então aplica os scripts SQL na inicialização, num banco só dela.
+///     Um container PostgreSQL e uma API para o assembly inteiro. A API sobe
+///     como no compose (ambiente Development), então aplica os scripts SQL na
+///     inicialização, num banco só dela.
 /// </summary>
 public sealed class ApiFixture : IAsyncLifetime
 {
@@ -18,7 +19,10 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public FakePaymentHandler Payment { get; } = new();
 
-    /// <summary>O banco da API, para os testes que conferem o que ficou gravado por trás de uma resposta.</summary>
+    /// <summary>
+    ///     O banco da API, para os testes que conferem o que ficou gravado por
+    ///     trás de uma resposta.
+    /// </summary>
     public string ConnectionString { get; private set; } = null!;
 
     public async Task InitializeAsync()
@@ -41,19 +45,28 @@ public sealed class ApiCollection : ICollectionFixture<ApiFixture>
     public const string Name = "API";
 }
 
-/// <summary>Roda a API real, em memória, contra o banco de teste e um Pagamento falso.</summary>
-public sealed class ApiFactory(string connectionString, FakePaymentHandler payment) : WebApplicationFactory<Program>
+/// <summary>
+///     Roda a API real, em memória, contra o banco de teste e um Pagamento
+///     falso.
+/// </summary>
+public sealed class ApiFactory(
+    string connectionString,
+    FakePaymentHandler payment)
+    : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
-        // Troca a connection string do appsettings.Development.json (o container do compose) pelo banco de teste.
+        // Troca a connection string do appsettings.Development.json (o
+        // container do compose) pelo banco de teste.
         builder.UseSetting("ConnectionStrings:Database", connectionString);
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
 
-        // Todo HttpClient da fábrica (hoje, só o do Pagamento) passa a responder pelo handler falso,
-        // em vez de sair para a rede. O endereço do appsettings.Development.json fica, mas nunca é chamado.
+        // Todo HttpClient da fábrica (hoje, só o do Pagamento) passa a
+        // responder pelo handler falso, em vez de sair para a rede. O endereço
+        // do appsettings.Development.json fica, mas nunca é chamado.
         builder.ConfigureTestServices(services =>
-            services.ConfigureHttpClientDefaults(client => client.ConfigurePrimaryHttpMessageHandler(() => payment)));
+            services.ConfigureHttpClientDefaults(client =>
+                client.ConfigurePrimaryHttpMessageHandler(() => payment)));
     }
 }

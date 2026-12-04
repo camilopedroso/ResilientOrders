@@ -8,7 +8,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The schema scripts travel inside the assembly, so the API and the tests apply the same files. -->
+    <!--
+      The schema scripts travel inside the assembly, so the API and the tests
+      apply the same files.
+    -->
     <EmbeddedResource Include="Persistence\Scripts\*.sql" />
   </ItemGroup>
 

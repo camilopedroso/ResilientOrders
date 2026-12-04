@@ -492,5 +492,6 @@ $RECYCLE.BIN/
 #sql dump files
 *.sql
 
-# Exceto os scripts do schema: fazem parte do código, a API os aplica na inicialização.
+# Exceto os scripts do schema: fazem parte do código, a API os aplica na
+# inicialização.
 !src/Infrastructure/Persistence/Scripts/*.sql
