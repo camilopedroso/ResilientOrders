@@ -4,6 +4,7 @@ using ResilientOrders.Application.Common.Interfaces.Payments;
 using ResilientOrders.Application.Common.Interfaces.Persistence;
 using ResilientOrders.Application.Orders.Commands.PlaceOrder;
 using ResilientOrders.Domain.Common.DomainErrors;
+using ResilientOrders.Domain.Common.Results;
 using ResilientOrders.Domain.OrderAggregate;
 using ResilientOrders.Domain.OrderAggregate.Events;
 
@@ -29,6 +30,14 @@ public class PlaceOrderCommandTests
             _orderRepository.Object,
             _unitOfWork.Object,
             _paymentGateway.Object);
+
+        // Por padrão, o Pagamento aprova. Sem isto, o Moq devolveria um
+        // resultado nulo.
+        _paymentGateway.Setup(x => x.AuthorizeAsync(
+                                  It.IsAny<Guid>(),
+                                  It.IsAny<decimal>(),
+                                  It.IsAny<CancellationToken>()))
+                       .ReturnsAsync(Result.Success);
     }
 
     [Fact]
@@ -79,10 +88,9 @@ public class PlaceOrderCommandTests
 
     [Fact]
     [Trait("Category", "Command")]
-    public async Task Handle_Should_Leave_The_Order_Pending_When_The_Payment_Fails()
+    public async Task Handle_Should_Return_Unavailable_And_Leave_The_Order_Pending_When_The_Payment_Is_Down()
     {
-        // Arrange: o Pagamento fora do ar, sem nenhuma proteção no caminho
-        // (passo 1)
+        // Arrange: o Pagamento fora do ar
         Order? addedOrder = null;
         _orderRepository.Setup(x => x.Add(It.IsAny<Order>()))
                         .Callback<Order>(order => addedOrder = order);
@@ -90,15 +98,15 @@ public class PlaceOrderCommandTests
                                   It.IsAny<Guid>(),
                                   It.IsAny<decimal>(),
                                   It.IsAny<CancellationToken>()))
-                       .ThrowsAsync(
-                           new HttpRequestException("Pagamento indisponível."));
+                       .ReturnsAsync(Errors.Payments.Unavailable);
 
         // Act
-        var act = () => _handler.Handle(_command, default);
+        var result = await _handler.Handle(_command, default);
 
-        // Assert: a exceção sobe crua, e o pedido gravado no primeiro commit
-        // fica preso em Pending
-        await act.Should().ThrowAsync<HttpRequestException>();
+        // Assert: o erro chega a quem chama como falha esperada, e o pedido
+        // gravado no primeiro commit fica preso em Pending (de propósito: a
+        // saga, no passo 11, resolve)
+        result.Errors.Should().Equal([Errors.Payments.Unavailable]);
         addedOrder!.Status.Should().Be(
             OrderStatus.Pending,
             "o pagamento nunca foi confirmado");

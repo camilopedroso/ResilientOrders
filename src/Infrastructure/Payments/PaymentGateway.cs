@@ -1,5 +1,7 @@
 using System.Net.Http.Json;
 using ResilientOrders.Application.Common.Interfaces.Payments;
+using ResilientOrders.Domain.Common.DomainErrors;
+using ResilientOrders.Domain.Common.Results;
 
 namespace ResilientOrders.Infrastructure.Payments;
 
@@ -11,8 +13,14 @@ namespace ResilientOrders.Infrastructure.Payments;
 /// </summary>
 /// <remarks>
 ///     <para>
-///         <b>Sem nenhuma proteção, de propósito (passo 1).</b> O que falta
-///         aqui, e o passo que traz cada coisa:
+///         <b>Falha controlada (passo 2):</b> o Pagamento fora do ar, um 5xx ou
+///         o timeout do <see cref="HttpClient"/> viram
+///         <c>Payment.Unavailable</c>, que a API responde como 503. Um 4xx
+///         continua sendo exceção: é o Pedidos mandando algo errado, um bug, e
+///         não o Pagamento indisponível.
+///     </para>
+///     <para>
+///         O que ainda falta aqui, e o passo que traz cada coisa:
 ///     </para>
 ///     <list type="bullet">
 ///         <item>
@@ -27,11 +35,6 @@ namespace ResilientOrders.Infrastructure.Payments;
 ///             <b>Circuit breaker:</b> com o Pagamento fora do ar, toda
 ///             requisição continua tentando e esperando, mesmo que a resposta
 ///             seja sempre a mesma (passo 7).
-///         </item>
-///         <item>
-///             <b>Erros crus:</b> um status de erro vira
-///             <see cref="HttpRequestException"/>, que sobe até a API e chega
-///             ao cliente como um 500 genérico (passo 2).
 ///         </item>
 ///     </list>
 ///     <para>
@@ -49,7 +52,7 @@ internal sealed class PaymentGateway(HttpClient httpClient) : IPaymentGateway
     // Pagamento.
     private const string AuthorizePath = "api/payments";
 
-    public async Task AuthorizeAsync(
+    public async Task<Result<Success>> AuthorizeAsync(
         Guid orderId,
         decimal amount,
         CancellationToken cancellationToken)
@@ -58,15 +61,73 @@ internal sealed class PaymentGateway(HttpClient httpClient) : IPaymentGateway
         // serviços não dividem código: só o formato do JSON precisa bater.
         AuthorizePaymentRequest request = new(orderId, amount);
 
-        using HttpResponseMessage response = await httpClient.PostAsJsonAsync(
-            AuthorizePath,
-            request,
-            cancellationToken);
+        // null quando o Pagamento nem respondeu (rede ou timeout).
+        using HttpResponseMessage? response =
+            await TrySendAsync(request, cancellationToken);
 
-        // 500, 503 ou qualquer outro status de erro vira HttpRequestException,
-        // sem tratamento nenhum. O corpo da resposta (o paymentId) não é lido:
-        // o pedido ainda não guarda o pagamento.
+        if (response is null)
+        {
+            return Errors.Payments.Unavailable;
+        }
+
+        // 500, 502, 503, 504...: o Pagamento respondeu, mas não conseguiu
+        // atender. A requisição estava certa e pode dar certo mais tarde.
+        bool isServerError = (int)response.StatusCode >= 500;
+
+        if (isServerError)
+        {
+            return Errors.Payments.Unavailable;
+        }
+
+        // Um 4xx sobra para cá e continua virando HttpRequestException: um
+        // 503 para o cliente diria "tente mais tarde", e tentar de novo não
+        // conserta um bug. O corpo da resposta (o paymentId) não é lido: o
+        // pedido ainda não guarda o pagamento.
         response.EnsureSuccessStatusCode();
+
+        return Result.Success;
+    }
+
+    /// <summary>
+    ///     Envia a autorização e devolve a resposta, ou <see langword="null"/>
+    ///     quando o Pagamento não respondeu.
+    /// </summary>
+    /// <remarks>
+    ///     Só a ida pela rede fica dentro do <c>try</c>. O
+    ///     <c>EnsureSuccessStatusCode</c> lança o mesmo
+    ///     <see cref="HttpRequestException"/>, e o 4xx que ele denuncia não
+    ///     pode ser confundido com o Pagamento fora do ar.
+    /// </remarks>
+    private async Task<HttpResponseMessage?> TrySendAsync(
+        AuthorizePaymentRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            HttpResponseMessage response = await httpClient.PostAsJsonAsync(
+                AuthorizePath,
+                request,
+                cancellationToken);
+
+            return response;
+        }
+        catch (HttpRequestException)
+        {
+            // Sem resposta nenhuma: conexão recusada, nome que não resolve,
+            // conexão derrubada no meio.
+            return null;
+        }
+        catch (TaskCanceledException)
+            when (!cancellationToken.IsCancellationRequested)
+        {
+            // Por quê: o timeout do HttpClient (100 s por padrão) chega como
+            // TaskCanceledException, a mesma exceção do cancelamento.
+            // Como separar: se o token de quem chama não foi cancelado, quem
+            // desistiu foi o HttpClient, esperando o Pagamento.
+            // O que acontece no outro caso: o cliente desistiu; a exceção
+            // sobe e vira 499 no ClientCancellationMiddleware da API.
+            return null;
+        }
     }
 
     private sealed record AuthorizePaymentRequest(Guid OrderId, decimal Amount);

@@ -64,11 +64,10 @@ public sealed class OrdersEndpointsTests(ApiFixture api) : IDisposable
     [Trait("Category", "Integration")]
     [InlineData(HttpStatusCode.InternalServerError)]
     [InlineData(HttpStatusCode.ServiceUnavailable)]
-    public async Task PlaceOrder_Returns_A_Raw_500_When_The_Payment_Fails(
+    public async Task PlaceOrder_Returns_503_When_The_Payment_Is_Unavailable(
         HttpStatusCode paymentStatus)
     {
-        // Arrange: sem proteção nenhuma (passo 1), qualquer erro do
-        // Pagamento vira exceção na API
+        // Arrange
         api.Payment.StatusCode = paymentStatus;
         var request = new PlaceOrderRequest(
             Guid.NewGuid(),
@@ -77,10 +76,16 @@ public sealed class OrdersEndpointsTests(ApiFixture api) : IDisposable
         // Act
         var response = await _client.PostAsJsonAsync("/api/orders", request);
 
-        // Assert: um 500 genérico, mesmo quando o Pagamento disse 503
-        // (indisponível, tente depois). A informação útil se perde no
-        // caminho; o passo 2 (falha controlada) trata isso.
-        response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
+        // Assert: 503 (tente mais tarde), com o código que diz quem falhou.
+        // No passo 1, qualquer erro do Pagamento virava um 500 genérico.
+        response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
+        response.Content.Headers.ContentType?.MediaType.Should()
+                .Be(ProblemJson);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        problem.GetProperty("title").GetString().Should()
+               .Be(Errors.Payments.Unavailable.Description);
+        ErrorCodesOf(problem).Should().Equal(
+            [Errors.Payments.Unavailable.Code]);
     }
 
     [Fact]

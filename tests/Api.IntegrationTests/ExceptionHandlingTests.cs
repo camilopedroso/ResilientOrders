@@ -119,7 +119,8 @@ public sealed class ExceptionHandlingTests : IDisposable
     {
         // Arrange: é assim que o HttpClient avisa que o timeout dele (100 s
         // por padrão) venceu. Também é um OperationCanceledException, mas
-        // quem desistiu foi a API, esperando o Pagamento.
+        // quem desistiu foi a API, esperando o Pagamento. O PaymentGateway o
+        // traduz em Payment.Unavailable, como o Pagamento fora do ar.
         _api.Payment.Exception = new TaskCanceledException(
             "The request was canceled due to the configured " +
             "HttpClient.Timeout of 100 seconds elapsing.",
@@ -130,12 +131,12 @@ public sealed class ExceptionHandlingTests : IDisposable
 
         // Assert
         response.StatusCode.Should().Be(
-            HttpStatusCode.InternalServerError,
+            HttpStatusCode.ServiceUnavailable,
             "o cliente continua esperando a resposta; só ele cancela um 499");
 
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
         ErrorCodesOf(problem).Should().Equal(
-            [Errors.General.Unexpected.Code]);
+            [Errors.Payments.Unavailable.Code]);
     }
 
     [Fact]

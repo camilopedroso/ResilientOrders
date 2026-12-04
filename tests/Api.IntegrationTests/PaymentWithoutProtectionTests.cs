@@ -68,7 +68,7 @@ public sealed class PaymentWithoutProtectionTests(ApiFixture api) : IDisposable
         // para concluir ou cancelar. A idempotência (passo 8) e a saga com
         // compensação (passo 11) tratam isso.
         failedResponse.StatusCode
-            .Should().Be(HttpStatusCode.InternalServerError);
+            .Should().Be(HttpStatusCode.ServiceUnavailable);
         retriedResponse.StatusCode.Should().Be(HttpStatusCode.Created);
 
         List<string> statuses =

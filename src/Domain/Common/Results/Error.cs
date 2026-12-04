@@ -15,7 +15,14 @@ public enum ErrorType
     Unauthorized,
 
     /// <summary>Quem chama é conhecido, mas não pode fazer isto: 403.</summary>
-    Forbidden
+    Forbidden,
+
+    /// <summary>
+    ///     Uma dependência (o Pagamento, por exemplo) não respondeu ou está
+    ///     fora do ar: 503. A requisição estava certa e pode dar certo mais
+    ///     tarde.
+    /// </summary>
+    Unavailable
 }
 
 /// <summary>
@@ -63,4 +70,7 @@ public sealed record Error(
 
     public static Error Forbidden(string code, string description) =>
         new(code, description, ErrorType.Forbidden);
+
+    public static Error Unavailable(string code, string description) =>
+        new(code, description, ErrorType.Unavailable);
 }

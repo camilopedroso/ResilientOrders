@@ -24,7 +24,9 @@ namespace ResilientOrders.Api.Common.Errors;
 ///         O filtro olha o <c>RequestAborted</c>, e não só o tipo da exceção:
 ///         o timeout do <c>HttpClient</c> (100 s por padrão) também lança
 ///         <see cref="OperationCanceledException"/>, mas quem desistiu foi a
-///         API, não o cliente. Esse continua sendo um 500, pelo
+///         API, não o cliente. Na chamada ao Pagamento, o
+///         <c>PaymentGateway</c> já o traduz em <c>Payment.Unavailable</c>
+///         (503); em qualquer outro lugar, continua sendo um 500, pelo
 ///         <see cref="GlobalExceptionHandler"/>.
 ///     </para>
 /// </remarks>

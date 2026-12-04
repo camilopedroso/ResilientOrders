@@ -106,7 +106,16 @@ public class RequestPipelineTests
         services.AddSingleton(_orderRepository.Object);
         services.AddSingleton(_unitOfWork.Object);
         services.AddSingleton(Mock.Of<IOrderQueries>());
-        services.AddSingleton(Mock.Of<IPaymentGateway>());
+
+        // O Pagamento aprova. Sem isto, o Moq devolveria um resultado nulo.
+        Mock<IPaymentGateway> paymentGateway = new();
+        paymentGateway.Setup(x => x.AuthorizeAsync(
+                                 It.IsAny<Guid>(),
+                                 It.IsAny<decimal>(),
+                                 It.IsAny<CancellationToken>()))
+                      .ReturnsAsync(Result.Success);
+        services.AddSingleton(paymentGateway.Object);
+
         return services.BuildServiceProvider(new ServiceProviderOptions
         {
             ValidateOnBuild = true,

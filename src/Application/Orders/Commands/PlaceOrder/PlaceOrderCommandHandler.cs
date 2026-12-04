@@ -31,12 +31,15 @@ namespace ResilientOrders.Application.Orders.Commands.PlaceOrder;
 ///         por um pedido que nunca chegou ao banco.
 ///     </para>
 ///     <para>
-///         <b>Os problemas que ficam, de propósito (passo 1):</b> se o
-///         Pagamento falhar, a exceção sobe até a API (um 500 genérico) e o
-///         pedido fica preso em <c>Pending</c>, sem ninguém para retomá-lo; se
+///         O Pagamento fora do ar volta como <c>Payment.Unavailable</c>, que
+///         este handler repassa (a API responde 503).
+///     </para>
+///     <para>
+///         <b>Os problemas que ficam, de propósito:</b> quando o Pagamento
+///         falha, o pedido fica preso em <c>Pending</c>, sem ninguém para
+///         retomá-lo (idempotência, outbox e saga, nos passos 8, 9 e 11); se
 ///         o Pagamento demorar, a requisição inteira espera junto, até o
-///         timeout padrão de 100 segundos do HttpClient. Os próximos passos da
-///         série tratam cada um desses problemas.
+///         timeout padrão de 100 segundos do HttpClient (passo 5).
 ///     </para>
 /// </remarks>
 public sealed class PlaceOrderCommandHandler(
@@ -79,13 +82,20 @@ public sealed class PlaceOrderCommandHandler(
         // cobrança.
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        // A chamada remota, sem proteção nenhuma. Uma falha aqui lança exceção,
-        // e o pedido gravado acima continua Pending: o segundo commit nunca
-        // acontece.
-        await paymentGateway.AuthorizeAsync(
+        // A chamada remota. O Pagamento fora do ar é uma falha esperada: volta
+        // no resultado, e não como exceção.
+        Result<Success> paymentResult = await paymentGateway.AuthorizeAsync(
             order.Id,
             order.Total,
             cancellationToken);
+
+        if (paymentResult.IsError)
+        {
+            // O pedido gravado acima continua Pending, de propósito: o segundo
+            // commit nunca acontece. Quem o leva a Paid ou Cancelled é a saga
+            // (passo 11).
+            return Result<OrderDto>.Failure(paymentResult.Errors);
+        }
 
         // Autorizado: muda o estado no agregado e avisa o repositório, porque o
         // ADO.NET não percebe sozinho que o objeto mudou.

@@ -55,10 +55,10 @@ public sealed class LoggingDecorator<TRequest, TResult>(
 
         if (result.IsError)
         {
-            // Uma falha esperada (validação, não encontrado) é Warning, não
-            // Error: a API respondeu corretamente com um 4xx. Só os códigos
-            // (Area.Name) são logados, porque as descrições podem repetir o que
-            // o cliente enviou.
+            // Uma falha esperada (validação, não encontrado, Pagamento fora)
+            // é Warning, não Error: a API respondeu corretamente com um 4xx
+            // ou um 503. Só os códigos (Area.Name) são logados, porque as
+            // descrições podem repetir o que o cliente enviou.
             string[] errorCodes =
                 [.. result.Errors.Select(error => error.Code)];
 

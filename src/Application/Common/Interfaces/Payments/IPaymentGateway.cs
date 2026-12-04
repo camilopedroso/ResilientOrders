@@ -1,3 +1,5 @@
+using ResilientOrders.Domain.Common.Results;
+
 namespace ResilientOrders.Application.Common.Interfaces.Payments;
 
 /// <summary>
@@ -12,17 +14,16 @@ namespace ResilientOrders.Application.Common.Interfaces.Payments;
 ///         Application trocam a chamada por um mock.
 ///     </para>
 ///     <para>
-///         Por enquanto, <b>sem nenhuma proteção</b>, de propósito (passo 1):
-///         qualquer falha do Pagamento (erro, indisponibilidade, demora) chega
-///         ao handler como exceção ou como espera. Cada passo seguinte da série
-///         trata uma parte disso.
+///         O Pagamento fora do ar é uma falha <b>esperada</b> (passo 2): volta
+///         como <c>Payment.Unavailable</c> dentro do resultado, e não como
+///         exceção. A demora continua sem proteção: o handler espera junto,
+///         até o timeout do <see cref="HttpClient"/> (passo 5).
 ///     </para>
 /// </remarks>
 public interface IPaymentGateway
 {
     /// <summary>
-    ///     Pede ao Pagamento a autorização da cobrança. Termina sem erro quando
-    ///     ela é aprovada.
+    ///     Pede ao Pagamento a autorização da cobrança.
     /// </summary>
     /// <param name="orderId">O pedido que está sendo pago.</param>
     /// <param name="amount">O valor a cobrar: o total do pedido.</param>
@@ -30,10 +31,16 @@ public interface IPaymentGateway
     ///     Cancela a espera pela resposta (o cliente desistiu da requisição,
     ///     por exemplo).
     /// </param>
+    /// <returns>
+    ///     Sucesso quando a cobrança é aprovada; <c>Payment.Unavailable</c>
+    ///     quando o Pagamento não pôde ser alcançado, respondeu com erro de
+    ///     servidor (5xx) ou demorou mais que o timeout.
+    /// </returns>
     /// <exception cref="HttpRequestException">
-    ///     O Pagamento respondeu com erro ou não pôde ser alcançado.
+    ///     O Pagamento recusou a requisição (4xx): um bug de quem chama, não
+    ///     uma indisponibilidade.
     /// </exception>
-    Task AuthorizeAsync(
+    Task<Result<Success>> AuthorizeAsync(
         Guid orderId,
         decimal amount,
         CancellationToken cancellationToken);
