@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using ResilientOrders.Tests.Shared;
 
 namespace ResilientOrders.Api.IntegrationTests;
@@ -61,6 +62,16 @@ public sealed class ApiFactory(
         // container do compose) pelo banco de teste.
         builder.UseSetting("ConnectionStrings:Database", connectionString);
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
+
+        // Os logs ficam guardados em memória, para os testes que conferem o
+        // que foi logado: os da própria API e o "Request finished" do
+        // ASP.NET Core, que traz o status code de cada resposta, inclusive
+        // as que o cliente não chegou a ler (o 499).
+        builder.UseSetting("Logging:LogLevel:ResilientOrders", "Information");
+        builder.UseSetting(
+            "Logging:LogLevel:Microsoft.AspNetCore.Hosting.Diagnostics",
+            "Information");
+        builder.ConfigureLogging(logging => logging.AddFakeLogging());
 
         // Todo HttpClient da fábrica (hoje, só o do Pagamento) passa a
         // responder pelo handler falso, em vez de sair para a rede. O endereço

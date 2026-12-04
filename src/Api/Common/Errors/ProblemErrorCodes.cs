@@ -22,7 +22,7 @@ namespace ResilientOrders.Api.Common.Errors;
 ///         montar o corpo, chama <see cref="AddTo"/> (registrado como
 ///         <c>CustomizeProblemDetails</c> em <c>AddPresentation</c>). O mesmo
 ///         gancho vale para os problemas escritos fora dos controllers, como
-///         os do handler global de exceções (sub-passo 2.2).
+///         os do <see cref="GlobalExceptionHandler"/>.
 ///     </para>
 /// </remarks>
 public static class ProblemErrorCodes
