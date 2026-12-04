@@ -1,0 +1,76 @@
+<!doctype html>
+<!--
+  Source of docs/artigos/en/02/images/02-before-and-after.png (1200x675, rendered at 2x scale).
+  To render it again, from the repository root:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/en/02/images/02-before-and-after.png docs/artigos/en/02/images/sources/02-before-and-after.html
+  (on Windows, Chrome lives at "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:34px;font-weight:700;fill:#17202a}
+  .s{font-size:19px;fill:#5d6875}
+  .h{font-size:18px;font-weight:700;fill:#5d6875}
+  .p{font-size:23px;font-weight:700;fill:#17202a}
+  .r{font-size:20px;fill:#33404d}
+  .code{font-family:Consolas,monospace;font-size:19px;fill:#33404d}
+  .codew{font-family:Consolas,monospace;font-size:22px;font-weight:700;fill:#fff}
+  .bad{font-weight:700;fill:#b25e09}
+  .good{font-weight:700;fill:#2f5bd3}
+  .m{font-size:17px;fill:#5d6875}
+</style></head>
+<body>
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <text x="60" y="72" class="t">Before and after step 2</text>
+  <text x="60" y="106" class="s">What POST /api/orders responds in each situation.</text>
+
+  <rect x="60" y="140" width="1080" height="462" rx="18" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+
+  <!-- header -->
+  <rect x="80" y="160" width="1040" height="48" rx="8" fill="#eef1f5"/>
+  <text x="110" y="191" class="h">SITUATION</text>
+  <text x="420" y="191" class="h">BEFORE</text>
+  <text x="760" y="191" class="h">AFTER</text>
+
+  <!-- down -->
+  <rect x="80" y="220" width="1040" height="82" rx="10" fill="#f7f8fa"/>
+  <text x="110" y="269" class="p">Payment down</text>
+  <rect x="420" y="241" width="76" height="40" rx="20" fill="#b25e09"/>
+  <text x="458" y="269" text-anchor="middle" class="codew">500</text>
+  <text x="510" y="269" class="r bad">stack trace</text>
+  <rect x="760" y="241" width="76" height="40" rx="20" fill="#2f5bd3"/>
+  <text x="798" y="269" text-anchor="middle" class="codew">503</text>
+  <text x="850" y="268" class="code">Payment.Unavailable</text>
+
+  <!-- hung -->
+  <rect x="80" y="314" width="1040" height="82" rx="10" fill="#f7f8fa"/>
+  <text x="110" y="363" class="p">Payment hung</text>
+  <rect x="420" y="335" width="76" height="40" rx="20" fill="#b25e09"/>
+  <text x="458" y="363" text-anchor="middle" class="codew">500</text>
+  <text x="510" y="363" class="r">after <tspan class="bad">100 s</tspan></text>
+  <rect x="760" y="335" width="76" height="40" rx="20" fill="#2f5bd3"/>
+  <text x="798" y="363" text-anchor="middle" class="codew">503</text>
+  <text x="850" y="363" class="r">still after <tspan class="bad">100 s</tspan></text>
+
+  <!-- unexpected exception -->
+  <rect x="80" y="408" width="1040" height="82" rx="10" fill="#f7f8fa"/>
+  <text x="110" y="457" class="p">Unexpected exception</text>
+  <rect x="420" y="429" width="76" height="40" rx="20" fill="#b25e09"/>
+  <text x="458" y="457" text-anchor="middle" class="codew">500</text>
+  <text x="510" y="457" class="r bad">stack trace</text>
+  <rect x="760" y="429" width="76" height="40" rx="20" fill="#2f5bd3"/>
+  <text x="798" y="457" text-anchor="middle" class="codew">500</text>
+  <text x="850" y="456" class="code">General.Unexpected</text>
+
+  <!-- client gives up -->
+  <rect x="80" y="502" width="1040" height="82" rx="10" fill="#f7f8fa"/>
+  <text x="110" y="551" class="p">Client gives up</text>
+  <text x="420" y="551" class="r" style="fill:#5d6875">(new in this step)</text>
+  <rect x="760" y="523" width="76" height="40" rx="20" fill="#2f5bd3"/>
+  <text x="798" y="551" text-anchor="middle" class="codew">499</text>
+  <text x="850" y="551" class="r">logged as Information</text>
+
+  <text x="60" y="640" class="m">Before: stack trace in the Development environment (in production, an empty 500). After: the same in every environment, with the traceId.</text>
+</svg>
+</body></html>

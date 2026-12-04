@@ -39,8 +39,8 @@
 ### 1.1 Registra um pedido
 #   201 Created, com o pedido no corpo e um header Location apontando para ele.
 #   Com o Pagamento saudável, o status vem "Paid". Com ele fora do ar, a
-#   resposta é um 500 cru, e o pedido fica gravado como "Pending" (o problema do
-#   passo 1).
+#   resposta é um 503 com errorCodes ["Payment.Unavailable"], e o pedido fica
+#   gravado como "Pending" (veja a seção 4).
 #   O total é calculado pelo agregado (2 x 10.50 + 1 x 5.25 = 26.25), nunca
 #   informado.
 #   Nos logs da API: "PlaceOrderCommand concluído em ... ms".
@@ -151,10 +151,12 @@ GET {{api}}/orders/not-a-guid
 
 ###
 # =============================================================================
-#  4. O problema do passo 1: o Pagamento sem nenhuma proteção
+#  4. Quando o Pagamento falha
 # =============================================================================
-#  Rode na ordem. As seções 4.1 e 4.3 mudam o Pagamento (a mesma simulação de
-#  payments.rest); a 4.5 devolve tudo ao normal.
+#  O passo 1 mostrou o estrago do Pagamento sem nenhuma proteção; o passo 2
+#  transformou a falha num erro controlado. Rode na ordem. As seções 4.1 e 4.3
+#  mudam o Pagamento (a mesma simulação de payments.rest); a 4.5 devolve tudo
+#  ao normal.
 
 ### 4.1 O Pagamento fica lento: cada autorização demora 5 segundos
 PUT {{paymentApi}}/simulation
@@ -166,9 +168,9 @@ Content-Type: application/json
 
 ### 4.2 Registra um pedido com o Pagamento lento
 #   201 e "Paid", mas só depois de uns 5 segundos (veja o tempo no canto da
-#   resposta): o Pedidos fica tão lento quanto o Pagamento. Sem timeout
-#   próprio, ele esperaria até 100 segundos, o padrão do HttpClient, antes de
-#   desistir (o passo 5 resolve isso).
+#   resposta): os Pedidos ficam tão lentos quanto o Pagamento. Sem timeout
+#   próprio, eles esperariam até 100 segundos, o padrão do HttpClient, antes
+#   de desistir (o passo 5 resolve isso).
 POST {{api}}/orders
 Content-Type: application/json
 
@@ -186,11 +188,15 @@ Content-Type: application/json
 }
 
 ### 4.4 Registra um pedido com o Pagamento fora do ar
-#   500, com o stack trace inteiro no corpo: no ambiente Development, a página
-#   de exceção do ASP.NET Core mostra os detalhes internos para quem chamou. Em
-#   produção viria um 500 vazio, que também não diz nada útil. O 503 do
-#   Pagamento ("tente depois") se perdeu no caminho (o passo 2, falha
-#   controlada, trata isso).
+#   503 com o título "O serviço de pagamento está indisponível. Tente
+#   novamente mais tarde." e errorCodes ["Payment.Unavailable"], sem nenhum
+#   detalhe interno: quem chamou sabe que vale tentar de novo mais tarde.
+#   Antes do passo 2: 500, com o stack trace inteiro no corpo (a página de
+#   exceção do ASP.NET Core no ambiente Development; em produção, um 500 vazio,
+#   que também não diz nada útil), e o 503 do Pagamento ("tente depois") se
+#   perdia no caminho.
+#   Nos logs da API: "PlaceOrderCommand falhou em ... ms com
+#   Payment.Unavailable", em Warning, e não um Error com a exceção.
 #   E o pedido? Foi gravado como "Pending" antes da chamada, e ficou assim.
 #   Para ver, entre no banco e rode a consulta:
 #     docker compose exec db psql -U resilient_orders

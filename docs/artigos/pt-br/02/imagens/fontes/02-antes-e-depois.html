@@ -1,0 +1,76 @@
+<!doctype html>
+<!--
+  Fonte da imagem docs/artigos/pt-br/02/imagens/02-antes-e-depois.png (1200x675, gerada em escala 2).
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/pt-br/02/imagens/02-antes-e-depois.png docs/artigos/pt-br/02/imagens/fontes/02-antes-e-depois.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:34px;font-weight:700;fill:#17202a}
+  .s{font-size:19px;fill:#5d6875}
+  .h{font-size:18px;font-weight:700;fill:#5d6875}
+  .p{font-size:23px;font-weight:700;fill:#17202a}
+  .r{font-size:20px;fill:#33404d}
+  .code{font-family:Consolas,monospace;font-size:19px;fill:#33404d}
+  .codew{font-family:Consolas,monospace;font-size:22px;font-weight:700;fill:#fff}
+  .bad{font-weight:700;fill:#b25e09}
+  .good{font-weight:700;fill:#2f5bd3}
+  .m{font-size:17px;fill:#5d6875}
+</style></head>
+<body>
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <text x="60" y="72" class="t">Antes e depois do passo 2</text>
+  <text x="60" y="106" class="s">O que o POST /api/orders responde em cada situação.</text>
+
+  <rect x="60" y="140" width="1080" height="462" rx="18" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+
+  <!-- cabeçalho -->
+  <rect x="80" y="160" width="1040" height="48" rx="8" fill="#eef1f5"/>
+  <text x="110" y="191" class="h">SITUAÇÃO</text>
+  <text x="420" y="191" class="h">ANTES</text>
+  <text x="760" y="191" class="h">DEPOIS</text>
+
+  <!-- fora do ar -->
+  <rect x="80" y="220" width="1040" height="82" rx="10" fill="#f7f8fa"/>
+  <text x="110" y="269" class="p">Pagamento fora do ar</text>
+  <rect x="420" y="241" width="76" height="40" rx="20" fill="#b25e09"/>
+  <text x="458" y="269" text-anchor="middle" class="codew">500</text>
+  <text x="510" y="269" class="r bad">stack trace</text>
+  <rect x="760" y="241" width="76" height="40" rx="20" fill="#2f5bd3"/>
+  <text x="798" y="269" text-anchor="middle" class="codew">503</text>
+  <text x="850" y="268" class="code">Payment.Unavailable</text>
+
+  <!-- travado -->
+  <rect x="80" y="314" width="1040" height="82" rx="10" fill="#f7f8fa"/>
+  <text x="110" y="363" class="p">Pagamento travado</text>
+  <rect x="420" y="335" width="76" height="40" rx="20" fill="#b25e09"/>
+  <text x="458" y="363" text-anchor="middle" class="codew">500</text>
+  <text x="510" y="363" class="r">após <tspan class="bad">100 s</tspan></text>
+  <rect x="760" y="335" width="76" height="40" rx="20" fill="#2f5bd3"/>
+  <text x="798" y="363" text-anchor="middle" class="codew">503</text>
+  <text x="850" y="363" class="r">ainda após <tspan class="bad">100 s</tspan></text>
+
+  <!-- exceção inesperada -->
+  <rect x="80" y="408" width="1040" height="82" rx="10" fill="#f7f8fa"/>
+  <text x="110" y="457" class="p">Exceção inesperada</text>
+  <rect x="420" y="429" width="76" height="40" rx="20" fill="#b25e09"/>
+  <text x="458" y="457" text-anchor="middle" class="codew">500</text>
+  <text x="510" y="457" class="r bad">stack trace</text>
+  <rect x="760" y="429" width="76" height="40" rx="20" fill="#2f5bd3"/>
+  <text x="798" y="457" text-anchor="middle" class="codew">500</text>
+  <text x="850" y="456" class="code">General.Unexpected</text>
+
+  <!-- cliente desiste -->
+  <rect x="80" y="502" width="1040" height="82" rx="10" fill="#f7f8fa"/>
+  <text x="110" y="551" class="p">O cliente desiste</text>
+  <text x="420" y="551" class="r" style="fill:#5d6875">(novo neste passo)</text>
+  <rect x="760" y="523" width="76" height="40" rx="20" fill="#2f5bd3"/>
+  <text x="798" y="551" text-anchor="middle" class="codew">499</text>
+  <text x="850" y="551" class="r">log Information</text>
+
+  <text x="60" y="640" class="m">Antes: stack trace no ambiente Development (em produção, um 500 vazio). Depois: igual em qualquer ambiente, com o traceId.</text>
+</svg>
+</body></html>
