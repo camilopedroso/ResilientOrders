@@ -1,5 +1,6 @@
 using ResilientOrders.Api;
 using ResilientOrders.Api.Common.Errors;
+using ResilientOrders.Api.Common.Logging;
 using ResilientOrders.Application;
 using ResilientOrders.Infrastructure;
 
@@ -17,10 +18,18 @@ WebApplication app = builder.Build();
 // isso será revisto.
 await app.Services.MigrateDatabaseAsync();
 
-// Primeiro do pipeline: uma exceção que escapa de qualquer etapa seguinte
-// chega ao GlobalExceptionHandler. No Development, ele vem depois da página de
-// exceção do desenvolvedor que o ASP.NET Core põe na frente, então responde
-// antes dela: a API responde igual em qualquer ambiente, sem stack trace.
+// Primeiro do pipeline: o log de todo request e resposta. Na frente de tudo,
+// ele vê a resposta final, inclusive o 500 do GlobalExceptionHandler e o 499
+// do cancelamento, que são escritos pelas etapas seguintes.
+app.UseHttpLogging();
+
+// O trace id em toda resposta, no header X-Trace-Id.
+app.UseMiddleware<TraceIdHeaderMiddleware>();
+
+// Em seguida: uma exceção que escapa de qualquer etapa seguinte chega ao
+// GlobalExceptionHandler. No Development, ele vem depois da página de exceção
+// do desenvolvedor que o ASP.NET Core põe na frente, então responde antes
+// dela: a API responde igual em qualquer ambiente, sem stack trace.
 app.UseExceptionHandler();
 
 // Logo depois: o cancelamento pedido pelo cliente vira 499 com log
