@@ -1,6 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Application\ResilientOrders.Application.csproj" />
     <ProjectReference Include="..\Contracts\ResilientOrders.Contracts.csproj" />
     <ProjectReference Include="..\Infrastructure\ResilientOrders.Infrastructure.csproj" />

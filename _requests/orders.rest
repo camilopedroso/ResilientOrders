@@ -25,11 +25,13 @@
 #  trazem errorCodes, os códigos estáveis dos erros (Order.NoItems...), para
 #  quem chama decidir pelo código e não pelo texto, e o traceId da requisição.
 #
-#  Toda resposta, de sucesso ou de erro, traz o trace id no header X-Trace-Id
-#  (o mesmo valor do traceId dos erros). E toda requisição deixa uma entrada
-#  só no log da API, com método, caminho, os corpos do request e da resposta,
-#  o status code e a duração: quando o cliente diz "fiz A e a API respondeu
-#  B", é por essa entrada que se acha o que aconteceu.
+#  Toda resposta, de sucesso ou de erro, traz o trace id no header X-Trace-Id:
+#  32 caracteres, que se colam direto na busca do Kibana (ver o README). O
+#  traceId dos erros traz o mesmo valor no meio: 00-<trace id>-<span id>-01.
+#  E toda requisição deixa uma entrada só no log da API, com método, caminho,
+#  os corpos do request e da resposta, o status code e a duração: quando o
+#  cliente diz "fiz A e a API respondeu B", é por essa entrada que se acha o
+#  que aconteceu.
 # =============================================================================
 
 @baseUrl = http://localhost:5139

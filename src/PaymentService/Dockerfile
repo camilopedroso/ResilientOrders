@@ -12,6 +12,10 @@ COPY src/PaymentService/ResilientOrders.PaymentService.csproj src/PaymentService
 RUN dotnet restore src/PaymentService/ResilientOrders.PaymentService.csproj
 
 COPY src/PaymentService/ src/PaymentService/
+# A pasta .git só serve para o SDK achar o hash do commit, que vai para a
+# versão do assembly (1.0.0+<hash>) e dali para o service.version dos traces.
+# Fica só neste estágio: a imagem final não a leva.
+COPY .git/ .git/
 RUN dotnet publish src/PaymentService/ResilientOrders.PaymentService.csproj \
     --configuration Release --no-restore \
     --output /app/publish /p:UseAppHost=false

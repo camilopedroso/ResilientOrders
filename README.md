@@ -81,6 +81,25 @@ observabilidade:
 docker compose up elasticsearch kibana edot-collector
 ```
 
+A API e o Pagamento mandam traces e logs ao coletor quando a variável `OTEL_EXPORTER_OTLP_ENDPOINT` existe: no
+compose ela aponta para `http://edot-collector:4317`; com `dotnet run`, o `launchSettings.json` aponta para
+`http://localhost:4317`. Sem ela (nos testes, por exemplo), o OpenTelemetry fica desligado. Cada trace e cada log
+levam o nome do serviço (`resilient-orders-api` ou `resilient-orders-payment`) e a versão com o hash do commit
+(`service.version`, por exemplo `1.0.0+729313a...`), para ligar uma mudança de latência ao commit que entrou no ar.
+
+Para achar uma requisição: toda resposta da API traz o header `X-Trace-Id`, com o trace id (32 caracteres). No
+Kibana, em **Discover**, no modo ES|QL:
+
+```sql
+FROM logs-* | WHERE trace_id == "<valor do X-Trace-Id>" | SORT @timestamp
+```
+
+A busca traz os logs da API e do Pagamento daquela requisição, em ordem. Os campos dos logs ficam em
+`attributes.*` (`attributes.CustomerId`, `attributes.Total`, `attributes.RequestBody`...). O trace, com o tempo de
+cada etapa, fica em **Applications > Service inventory**, no serviço `resilient-orders-api`. Quando o Pagamento
+falha, o motivo fica no atributo `error.type` do span da chamada (`503`, `name_resolution_error`,
+`connection_error`...).
+
 ## Como testar
 
 Requer o Docker: os testes de integração sobem um PostgreSQL de verdade, com Testcontainers.

@@ -135,13 +135,15 @@ public sealed class HttpLoggingTests : IDisposable
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Created);
-        TraceIdOf(response).Should().NotBeNullOrEmpty(
-            "uma resposta de sucesso não tem corpo de erro com o traceId");
+        TraceIdOf(response).Should().MatchRegex(
+            "^[0-9a-f]{32}$",
+            "o header traz só o trace id, o mesmo valor do campo trace_id "
+            + "no Kibana, para colar direto na busca");
     }
 
     [Fact]
     [Trait("Category", "Integration")]
-    public async Task Error_Response_Has_The_Same_Trace_Id_In_The_Header_And_Body()
+    public async Task Error_Response_Has_The_Body_Trace_Id_In_The_Header()
     {
         // Arrange: o Pagamento fora do ar vira um 503 com ProblemDetails.
         _api.Payment.StatusCode = HttpStatusCode.ServiceUnavailable;
@@ -151,7 +153,7 @@ public sealed class HttpLoggingTests : IDisposable
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
-        await AssertHeaderMatchesBodyAsync(response);
+        await AssertHeaderIsInTheBodyAsync(response);
     }
 
     [Fact]
@@ -167,7 +169,7 @@ public sealed class HttpLoggingTests : IDisposable
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
-        await AssertHeaderMatchesBodyAsync(response);
+        await AssertHeaderIsInTheBodyAsync(response);
     }
 
     private Task<HttpResponseMessage> PostValidOrderAsync()
@@ -179,15 +181,21 @@ public sealed class HttpLoggingTests : IDisposable
         return _client.PostAsJsonAsync("/api/orders", request);
     }
 
-    private static async Task AssertHeaderMatchesBodyAsync(
+    /// <summary>
+    ///     O <c>traceId</c> do corpo fica no formato W3C completo
+    ///     (<c>00-&lt;trace id&gt;-&lt;span id&gt;-01</c>), o padrão do
+    ///     ASP.NET Core; o header traz só a parte do meio.
+    /// </summary>
+    private static async Task AssertHeaderIsInTheBodyAsync(
         HttpResponseMessage response)
     {
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
-        string? bodyTraceId = problem.GetProperty("traceId").GetString();
+        string bodyTraceId = problem.GetProperty("traceId").GetString()!;
+        string traceIdInTheBody = bodyTraceId.Split('-')[1];
 
-        TraceIdOf(response).Should().NotBeNullOrEmpty().And.Be(
-            bodyTraceId,
-            "o cliente tem um número só para citar");
+        TraceIdOf(response).Should().Be(
+            traceIdInTheBody,
+            "o header e o corpo apontam para a mesma requisição no log");
     }
 
     private static string? TraceIdOf(HttpResponseMessage response) =>

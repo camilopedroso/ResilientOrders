@@ -1,3 +1,4 @@
+using ResilientOrders.PaymentService.Observability;
 using ResilientOrders.PaymentService.Payments;
 using ResilientOrders.PaymentService.Simulation;
 
@@ -33,6 +34,9 @@ builder.Services.AddSingleton(serviceProvider =>
         initialSettings,
         serviceProvider.GetRequiredService<ILogger<PaymentSimulator>>()));
 builder.Services.AddProblemDetails();
+
+// Traces e logs para o Elastic, por OTLP, quando o coletor está configurado.
+builder.AddObservability();
 
 WebApplication app = builder.Build();
 

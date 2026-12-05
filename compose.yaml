@@ -53,6 +53,11 @@ services:
       # Dentro da rede do compose, o Pagamento é alcançado pelo nome do serviço,
       # na porta do container.
       PaymentService__BaseAddress: "http://payment:8080/"
+      # Traces e logs por OTLP/gRPC para o coletor, pelo nome do serviço.
+      # Sem esta variável, a API não liga o OpenTelemetry. Não há
+      # depends_on: com o coletor fora do ar, a API funciona igual, e o
+      # exportador só descarta o que não conseguiu enviar.
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://edot-collector:4317"
     ports:
       # A mesma porta do perfil "http" do launchSettings.json: a URL é a mesma
       # com compose ou dotnet run.
@@ -81,6 +86,8 @@ services:
     container_name: resilient-orders-payment
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      # O mesmo coletor da API (ver o comentário lá).
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://edot-collector:4317"
     ports:
       # A mesma porta do launchSettings.json do PaymentService.
       - "127.0.0.1:5140:8080"

@@ -14,10 +14,17 @@ namespace ResilientOrders.Api.Common.Logging;
 ///         ProblemDetails).
 ///     </para>
 ///     <para>
-///         Para que serve: o valor é o mesmo do <c>traceId</c> do
-///         ProblemDetails (<c>Activity.Current?.Id</c> ou, sem ela, o
-///         <c>TraceIdentifier</c>), então o cliente tem um número só, venha a
-///         resposta com corpo de erro ou não.
+///         Para que serve: o valor é só o trace id (32 caracteres
+///         hexadecimais), o mesmo do campo <c>trace_id</c> no Kibana: o
+///         cliente cola o header na busca, e aparecem os logs e o trace da
+///         requisição.
+///     </para>
+///     <para>
+///         E o <c>traceId</c> do ProblemDetails: ele fica no formato padrão
+///         do ASP.NET Core, o W3C completo
+///         (<c>00-&lt;trace id&gt;-&lt;span id&gt;-01</c>), que contém o
+///         valor do header no meio. Sem <c>Activity</c>, os dois caem no
+///         <c>TraceIdentifier</c> da requisição.
 ///     </para>
 ///     <para>
 ///         Quando: o header entra no <c>OnStarting</c>, logo antes de a
@@ -34,7 +41,10 @@ internal sealed class TraceIdHeaderMiddleware(RequestDelegate next)
     {
         // Lido aqui, no começo: é a Activity da requisição, criada pelo
         // ASP.NET Core antes do primeiro middleware.
-        string traceId = Activity.Current?.Id ?? httpContext.TraceIdentifier;
+        Activity? activity = Activity.Current;
+        string traceId = activity is null
+            ? httpContext.TraceIdentifier
+            : activity.TraceId.ToHexString();
 
         httpContext.Response.OnStarting(() =>
         {

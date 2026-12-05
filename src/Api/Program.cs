@@ -1,6 +1,7 @@
 using ResilientOrders.Api;
 using ResilientOrders.Api.Common.Errors;
 using ResilientOrders.Api.Common.Logging;
+using ResilientOrders.Api.Common.Observability;
 using ResilientOrders.Application;
 using ResilientOrders.Infrastructure;
 
@@ -9,6 +10,9 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.Services.AddPresentation()
                 .AddApplication()
                 .AddInfrastructure(builder.Configuration);
+
+// Traces e logs para o Elastic, por OTLP, quando o coletor está configurado.
+builder.AddObservability();
 
 WebApplication app = builder.Build();
 
