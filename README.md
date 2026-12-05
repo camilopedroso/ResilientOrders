@@ -25,7 +25,7 @@ Só entra o que serve ao estudo de resiliência:
 
 ## Stack
 
-.NET 10, ASP.NET Core, ADO.NET (Npgsql) + PostgreSQL, Docker Compose, xUnit + Testcontainers. Polly / `Microsoft.Extensions.Http.Resilience` e OpenTelemetry entram quando chegar a vez deles.
+.NET 10, ASP.NET Core, ADO.NET (Npgsql) + PostgreSQL, Docker Compose, xUnit + Testcontainers, OpenTelemetry e Elastic Stack (Elasticsearch, Kibana e o EDOT Collector). Polly / `Microsoft.Extensions.Http.Resilience` entra quando chegar a vez dele.
 
 ## Roteiro
 
@@ -34,7 +34,7 @@ Só entra o que serve ao estudo de resiliência:
 | 0 | Esqueleto: camadas, domínio, CQRS, persistência e API |
 | 1 | O problema: chamar um serviço de Pagamento sem proteção |
 | 2 | Falha controlada: ProblemDetails e handler global de exceções |
-| 3 | Observabilidade com OpenTelemetry |
+| 3 | Observabilidade: OpenTelemetry e Elastic Stack (logs, traces e painéis no Kibana) |
 | 4 | Health checks |
 | 5 | Timeout |
 | 6 | Retry com backoff exponencial e jitter |
@@ -57,7 +57,8 @@ dotnet build
 
 ## Como rodar
 
-Requer o Docker. Sobe o PostgreSQL, a API e o Pagamento simulado; a API cria as tabelas sozinha ao subir.
+Requer o Docker. Sobe o PostgreSQL, a API, o Pagamento simulado e a observabilidade (Elasticsearch, Kibana e o
+EDOT Collector); a API cria as tabelas sozinha ao subir. Os serviços do Elastic ocupam até cerca de 4 GB de memória.
 
 ```bash
 docker compose up --build
@@ -70,6 +71,15 @@ guiado pelos endpoints, do caminho feliz aos erros, para a extensão
 
 O Pagamento simulado fica em `http://localhost:5140`. Ele responde com a latência, a taxa de erro e a
 indisponibilidade que você configurar com ele no ar: [`_requests/payments.rest`](_requests/payments.rest) mostra como.
+
+O Kibana fica em `http://localhost:5601` (leva um ou dois minutos para subir). Os logs, traces e métricas chegam
+a ele pelo EDOT Collector, que recebe OpenTelemetry (OTLP) nas portas 4317 (gRPC) e 4318 (HTTP); a configuração,
+comentada, está em [`observability/edot-collector.yml`](observability/edot-collector.yml). Para subir só a
+observabilidade:
+
+```bash
+docker compose up elasticsearch kibana edot-collector
+```
 
 ## Como testar
 

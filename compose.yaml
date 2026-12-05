@@ -1,9 +1,17 @@
 # Ambiente local: PostgreSQL + a API + o Pagamento simulado (ambiente
-# Development; a API aplica os scripts SQL ao subir).
+# Development; a API aplica os scripts SQL ao subir), mais a observabilidade:
+# Elasticsearch, Kibana e o EDOT Collector.
 #
 #   docker compose up --build        # tudo
 #   docker compose up db payment     # só as dependências, e a API com
 #                                    # `dotnet run` (portas 15432 e 5140)
+#   docker compose up elasticsearch kibana edot-collector
+#                                    # só a observabilidade
+#
+# Kibana em http://localhost:5601 (leva um ou dois minutos para subir).
+#
+# Memória: o Elastic é a parte pesada. Com os limites abaixo, os três
+# serviços de observabilidade ocupam até cerca de 4 GB.
 #
 # A senha é só para uso local, a mesma do appsettings.Development.json; troque-a
 # com POSTGRES_PASSWORD (ambiente ou arquivo .env). As portas ficam presas ao
@@ -77,5 +85,95 @@ services:
       # A mesma porta do launchSettings.json do PaymentService.
       - "127.0.0.1:5140:8080"
 
+  # ===========================================================================
+  #  Observabilidade: aplicação --OTLP--> edot-collector --> elasticsearch
+  #                                                   kibana <-- (consulta)
+  # ===========================================================================
+
+  elasticsearch:
+    # Guarda logs, traces e métricas, em data streams (índices que só
+    # recebem inserções, com rotação automática por tamanho e idade).
+    # A mesma versão nos três serviços: o Kibana e o coletor conferem a
+    # versão do Elasticsearch.
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.7
+    container_name: resilient-orders-elasticsearch
+    environment:
+      # Um nó só: sem procurar outros nós para formar um cluster.
+      discovery.type: single-node
+      # Segurança desligada (sem usuário, senha nem TLS), só porque é o
+      # ambiente local, com a porta presa ao 127.0.0.1. Em produção, fica
+      # ligada (o padrão desde a versão 8), e o coletor e o Kibana recebem
+      # credenciais.
+      xpack.security.enabled: "false"
+      # O heap da JVM, fixo (mínimo igual ao máximo, como a Elastic
+      # recomenda) e pequeno, para caber numa máquina de desenvolvimento.
+      # O padrão seria metade da memória do container.
+      ES_JAVA_OPTS: "-Xms1g -Xmx1g"
+    # Heap + o que o Elasticsearch usa fora dele (cache de arquivos, Lucene).
+    mem_limit: 2g
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      # Os dados sobrevivem a "docker compose down": comparar a latência de
+      # um mês com a do outro pede histórico. Só "down -v" apaga.
+      # Retenção: os data streams do OpenTelemetry (logs-*.otel-*,
+      # traces-*.otel-*, metrics-*.otel-*) usam as políticas padrão "logs",
+      # "traces@lifecycle" e "metrics", que só fazem rollover (a cada 30
+      # dias ou 50 GB) e não têm fase de exclusão: nada é apagado sozinho.
+      # A retenção curta (10 dias) é das políticas antigas do APM Server,
+      # que este ambiente não usa.
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    healthcheck:
+      # Amarelo basta: num nó só, as réplicas nunca são alocadas (não há
+      # outro nó para recebê-las), então o cluster nunca fica verde.
+      test:
+        - CMD-SHELL
+        - curl -fs "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s"
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+  kibana:
+    # A interface: busca nos logs (Discover), traces (APM) e os painéis.
+    image: docker.elastic.co/kibana/kibana:9.5.7
+    container_name: resilient-orders-kibana
+    environment:
+      ELASTICSEARCH_HOSTS: '["http://elasticsearch:9200"]'
+      # Limite do heap do Node.js (1 GB). O container tem meio GB a mais,
+      # para o que o Node.js usa fora do heap: com o limite igual ao heap,
+      # o Kibana subiu encostado no teto.
+      NODE_OPTIONS: "--max-old-space-size=1024"
+    mem_limit: 1536m
+    ports:
+      - "127.0.0.1:5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+  edot-collector:
+    # O gateway de OpenTelemetry: recebe OTLP da API e do Pagamento e grava
+    # no Elasticsearch. A configuração, comentada, está em
+    # observability/edot-collector.yml.
+    image: docker.elastic.co/elastic-agent/elastic-agent:9.5.7
+    container_name: resilient-orders-edot-collector
+    environment:
+      # Liga o modo OpenTelemetry do Elastic Agent: ele passa a rodar como
+      # um OpenTelemetry Collector, com o arquivo indicado em "command".
+      ELASTIC_AGENT_OTEL: "true"
+    command: ["--config", "/etc/edot/edot-collector.yml"]
+    volumes:
+      - ./observability/edot-collector.yml:/etc/edot/edot-collector.yml:ro
+    mem_limit: 512m
+    ports:
+      # Publicadas para a API rodando com `dotnet run`, fora do Docker.
+      # Dentro do compose, a API usa http://edot-collector:4317.
+      - "127.0.0.1:4317:4317"   # OTLP/gRPC
+      - "127.0.0.1:4318:4318"   # OTLP/HTTP
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
 volumes:
   postgres-data:
+  elasticsearch-data:

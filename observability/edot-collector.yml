@@ -1,0 +1,87 @@
+# =============================================================================
+#  EDOT Collector: o gateway de OpenTelemetry entre a aplicação e o Elastic
+# =============================================================================
+#  EDOT é a "Elastic Distribution of OpenTelemetry". O coletor é o Elastic
+#  Agent rodando em modo OpenTelemetry (ELASTIC_AGENT_OTEL=true, no
+#  compose.yaml), com os componentes do OpenTelemetry Collector.
+#
+#  Por que um coletor no meio: a API e o Pagamento só falam OTLP, o protocolo
+#  padrão do OpenTelemetry, e não sabem que existe um Elasticsearch. Trocar o
+#  destino (outro Elastic, Jaeger, Grafana...) muda este arquivo, não o
+#  código.
+#
+#  Por que este, e não o APM Server: a documentação da Elastic 9 trata o OTLP
+#  pelo APM Server como caminho legado e recomenda o EDOT Collector como
+#  gateway. Os dados ficam no formato nativo do OpenTelemetry: um campo de
+#  log como CustomerId vira attributes.CustomerId, sem conversão.
+#
+#  O caminho de cada sinal (os "pipelines", no fim do arquivo):
+#    aplicação --OTLP--> receivers.otlp --> processors --> exporters
+#                                                     --> Elasticsearch
+# =============================================================================
+
+receivers:
+  # Onde a aplicação entrega os dados. As duas variantes do OTLP, nas portas
+  # padrão: gRPC na 4317 e HTTP na 4318. 0.0.0.0 porque, dentro do container,
+  # quem chega pela rede do compose (ou pela porta publicada) não é localhost.
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  # Acrescenta aos spans os atributos de que a tela de APM do Kibana precisa
+  # (tipo de transação, nome do serviço no formato que a tela espera...).
+  elasticapm: {}
+
+connectors:
+  # Um connector é exportador de um pipeline e receptor de outro. Este lê os
+  # traces e gera métricas já agregadas (latência por endpoint, taxa de
+  # erro), que alimentam os gráficos, o mapa de serviços e os indicadores da
+  # tela de APM sem recalcular tudo a partir dos spans.
+  elasticapm: {}
+
+exporters:
+  # Grava direto no Elasticsearch, nos data streams nativos do OpenTelemetry:
+  # traces-*.otel-*, logs-*.otel-* e metrics-*.otel-*. Esse formato (o modo
+  # "otel") é o padrão nesta versão; a opção mapping.mode, que parte da
+  # documentação ainda mostra, foi removida e faz o coletor recusar o
+  # arquivo. O exportador junta os dados em lotes sozinho, então não há
+  # processor "batch" nos pipelines.
+  elasticsearch/otel:
+    # O nome do serviço na rede do compose.
+    endpoints:
+      - http://elasticsearch:9200
+    # Sem api_key nem usuário: a segurança do Elasticsearch está desligada no
+    # ambiente local (veja o compose.yaml). Em produção, ela fica ligada e
+    # este exportador recebe uma api_key.
+
+service:
+  pipelines:
+    # Traces: enriquecidos pelo processor e entregues ao Elasticsearch e ao
+    # connector, que gera as métricas agregadas.
+    traces:
+      receivers: [otlp]
+      processors: [elasticapm]
+      exporters: [elasticapm, elasticsearch/otel]
+
+    # Métricas enviadas pela própria aplicação.
+    metrics:
+      receivers: [otlp]
+      processors: []
+      exporters: [elasticsearch/otel]
+
+    # As métricas agregadas que o connector gera a partir dos traces.
+    metrics/aggregated-otel-metrics:
+      receivers: [elasticapm]
+      processors: []
+      exporters: [elasticsearch/otel]
+
+    # Logs: todos os que vimos nos passos 3.1 a 3.3 (HTTP logging, chamadas
+    # ao Pagamento, fatos de negócio), cada um com o trace id da requisição.
+    logs:
+      receivers: [otlp]
+      processors: []
+      exporters: [elasticsearch/otel]
