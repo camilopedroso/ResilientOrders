@@ -32,6 +32,10 @@ public sealed class ExceptionHandlingTests : IDisposable
     private const string CancellationCategory =
         "ResilientOrders.Api.Common.Errors.ClientCancellationMiddleware";
 
+    // O LoggingDecorator é genérico: a categoria começa pelo nome da classe.
+    private const string LoggingDecoratorCategory =
+        "ResilientOrders.Application.Common.Decorators.LoggingDecorator";
+
     private const string HostingCategory =
         "Microsoft.AspNetCore.Hosting.Diagnostics";
 
@@ -137,6 +141,56 @@ public sealed class ExceptionHandlingTests : IDisposable
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
         ErrorCodesOf(problem).Should().Equal(
             [Errors.Payments.Unavailable.Code]);
+    }
+
+    [Theory]
+    [Trait("Category", "Integration")]
+    [InlineData("refused")]
+    [InlineData("timeout")]
+    [InlineData("503")]
+    public async Task Payment_Failure_Is_Logged_As_A_Single_Warning(
+        string failure)
+    {
+        // Arrange: os três jeitos de o Pagamento falhar que viram
+        // Payment.Unavailable
+        switch (failure)
+        {
+            case "refused":
+                _api.Payment.Exception =
+                    new HttpRequestException("Connection refused");
+                break;
+            case "timeout":
+                _api.Payment.Exception = new TaskCanceledException(
+                    "The request was canceled due to the configured "
+                    + "HttpClient.Timeout of 100 seconds elapsing.",
+                    new TimeoutException());
+                break;
+            default:
+                _api.Payment.StatusCode = HttpStatusCode.ServiceUnavailable;
+                break;
+        }
+
+        // Act
+        var response = await PostOrderAsync();
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
+
+        var logs = _logs.GetSnapshot();
+
+        var warnings =
+            logs.Where(log => log.Level >= LogLevel.Warning).ToList();
+        warnings.Should().ContainSingle(
+            "uma falha, um log: um painel que conta Warnings não pode "
+            + "contar a mesma falha duas vezes");
+        warnings[0].Category.Should().StartWith(LoggingDecoratorCategory);
+        warnings[0].Message.Should().Contain(Errors.Payments.Unavailable.Code);
+
+        // Nem em outro nível: o motivo da falha fica no trace (o error.type
+        // do span do HttpClient), não num segundo log.
+        logs.Should().NotContain(
+            log => log.Exception != null,
+            "o gateway traduz a exceção em Payment.Unavailable sem logá-la");
     }
 
     [Fact]

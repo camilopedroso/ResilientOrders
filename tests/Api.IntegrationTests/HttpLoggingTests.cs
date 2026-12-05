@@ -13,13 +13,18 @@ namespace ResilientOrders.Api.IntegrationTests;
 ///     Todo request e toda resposta ficam no log, numa entrada só, e toda
 ///     resposta leva o trace id no header <c>X-Trace-Id</c>: quando o cliente
 ///     diz "fiz A e a API respondeu B", dá para achar a requisição e ver os
-///     dois lados.
+///     dois lados. As chamadas ao Pagamento também ficam no log, com os
+///     dois corpos.
 /// </summary>
 [Collection(ApiCollection.Name)]
 public sealed class HttpLoggingTests : IDisposable
 {
     private const string HttpLoggingCategory =
         "Microsoft.AspNetCore.HttpLogging.HttpLoggingMiddleware";
+
+    // A classe é internal na Infrastructure.
+    private const string PaymentCallCategory =
+        "ResilientOrders.Infrastructure.Payments.PaymentHttpLoggingHandler";
 
     private const string TraceIdHeader = "X-Trace-Id";
 
@@ -96,6 +101,29 @@ public sealed class HttpLoggingTests : IDisposable
         FakeLogRecord log = await WaitForHttpLogAsync();
         log.GetStructuredStateValue("StatusCode").Should().Be("400");
         log.GetStructuredStateValue("RequestBody").Should().Be(malformedBody);
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task Payment_Call_Is_Logged_Once_With_The_Order_Sent()
+    {
+        // Act
+        var response = await PostValidOrderAsync();
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var order = await response.Content.ReadFromJsonAsync<JsonElement>();
+        string orderId = order.GetProperty("id").GetString()!;
+
+        var paymentLogs =
+            _logs.GetSnapshot()
+                 .Where(log => log.Category == PaymentCallCategory)
+                 .ToList();
+        paymentLogs.Should().ContainSingle(
+            "o handler está no pipeline do HttpClient do Pagamento");
+        paymentLogs[0].GetStructuredStateValue("RequestBody").Should().Contain(
+            orderId,
+            "o log mostra o que o Pedidos enviou ao Pagamento");
     }
 
     [Fact]

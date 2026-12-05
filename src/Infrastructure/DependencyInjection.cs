@@ -58,7 +58,17 @@ public static class DependencyInjection
         // entre as requisições. Nenhuma proteção (timeout próprio, retry,
         // circuit breaker) por enquanto: é o passo 1, que mostra o problema.
         services.AddHttpClient<IPaymentGateway, PaymentGateway>(
-            ConfigurePaymentClient);
+                    ConfigurePaymentClient)
+                // Os logs padrão do IHttpClientFactory ("Sending HTTP
+                // request...") saem deste cliente: o
+                // PaymentHttpLoggingHandler já loga cada chamada, com os
+                // corpos, e a mesma chamada não aparece duas vezes.
+                .RemoveAllLoggers()
+                .AddHttpMessageHandler<PaymentHttpLoggingHandler>();
+
+        // Um handler novo para cada pipeline de HttpClient que o factory
+        // monta; por isso Transient.
+        services.AddTransient<PaymentHttpLoggingHandler>();
 
         return services;
 

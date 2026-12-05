@@ -93,10 +93,20 @@ internal sealed class PaymentGateway(HttpClient httpClient) : IPaymentGateway
     ///     quando o Pagamento não respondeu.
     /// </summary>
     /// <remarks>
-    ///     Só a ida pela rede fica dentro do <c>try</c>. O
-    ///     <c>EnsureSuccessStatusCode</c> lança o mesmo
-    ///     <see cref="HttpRequestException"/>, e o 4xx que ele denuncia não
-    ///     pode ser confundido com o Pagamento fora do ar.
+    ///     <para>
+    ///         Só a ida pela rede fica dentro do <c>try</c>. O
+    ///         <c>EnsureSuccessStatusCode</c> lança o mesmo
+    ///         <see cref="HttpRequestException"/>, e o 4xx que ele denuncia
+    ///         não pode ser confundido com o Pagamento fora do ar.
+    ///     </para>
+    ///     <para>
+    ///         Por que os <c>catch</c> não logam: uma falha, um log. O log
+    ///         desta é o Warning do <c>LoggingDecorator</c>, com
+    ///         <c>Payment.Unavailable</c>. O motivo (conexão recusada, DNS,
+    ///         timeout) não se perde: o próprio <see cref="HttpClient"/>
+    ///         (.NET 9+) o grava no atributo <c>error.type</c> do span da
+    ///         chamada, no mesmo trace do Warning.
+    ///     </para>
     /// </remarks>
     private async Task<HttpResponseMessage?> TrySendAsync(
         AuthorizePaymentRequest request,
