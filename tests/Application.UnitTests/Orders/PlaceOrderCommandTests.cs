@@ -1,4 +1,6 @@
 using FluentAssertions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
 using Moq;
 using ResilientOrders.Application.Common.Interfaces.Payments;
 using ResilientOrders.Application.Common.Interfaces.Persistence;
@@ -15,6 +17,7 @@ public class PlaceOrderCommandTests
     private readonly Mock<IOrderRepository> _orderRepository = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IPaymentGateway> _paymentGateway = new();
+    private readonly FakeLogger<PlaceOrderCommandHandler> _logger = new();
     private readonly PlaceOrderCommandHandler _handler;
     private readonly PlaceOrderCommandValidator _validator = new();
     private readonly PlaceOrderCommand _command = new(
@@ -29,7 +32,8 @@ public class PlaceOrderCommandTests
         _handler = new PlaceOrderCommandHandler(
             _orderRepository.Object,
             _unitOfWork.Object,
-            _paymentGateway.Object);
+            _paymentGateway.Object,
+            _logger);
 
         // Por padrão, o Pagamento aprova. Sem isto, o Moq devolveria um
         // resultado nulo.
@@ -149,6 +153,87 @@ public class PlaceOrderCommandTests
 
         // Assert
         await act.Should().ThrowAsync<InvalidOperationException>();
+        _logger.Collector.Count.Should().Be(
+            0,
+            "o fato só é logado depois do commit; sem commit, não aconteceu");
+    }
+
+    [Fact]
+    [Trait("Category", "Logs")]
+    public async Task Handle_Should_Log_The_Order_Placed_And_Then_Paid()
+    {
+        // Act
+        var result = await _handler.Handle(_command, default);
+
+        // Assert: os campos que os painéis somam e agrupam
+        var logs = _logger.Collector.GetSnapshot();
+        logs.Select(log => log.Id.Name).Should().Equal(
+            "OrderPlaced",
+            "OrderStatusChanged");
+
+        var placed = logs[0];
+        placed.Level.Should().Be(LogLevel.Information);
+        placed.GetStructuredStateValue("CustomerId").Should().Be(
+            _command.CustomerId.ToString(),
+            "o time precisa saber quem fez a operação");
+        placed.GetStructuredStateValue("OrderId").Should().Be(
+            result.Value.Id.ToString());
+        placed.GetStructuredStateValue("Total").Should().Be("25.5");
+        placed.GetStructuredStateValue("ItemCount").Should().Be(
+            "3",
+            "a soma das quantidades (2 + 1), não o número de linhas");
+        placed.GetStructuredStateValue("Status").Should().Be(
+            nameof(OrderStatus.Pending));
+
+        var paid = logs[1];
+        paid.Level.Should().Be(LogLevel.Information);
+        paid.GetStructuredStateValue("CustomerId").Should().Be(
+            _command.CustomerId.ToString());
+        paid.GetStructuredStateValue("OrderId").Should().Be(
+            result.Value.Id.ToString());
+        paid.GetStructuredStateValue("Status").Should().Be(
+            nameof(OrderStatus.Paid));
+        paid.GetStructuredStateValue("Total").Should().Be(
+            "25.5",
+            "o painel do valor pago soma esta entrada");
+    }
+
+    [Fact]
+    [Trait("Category", "Logs")]
+    public async Task Handle_Should_Log_Only_The_Order_Placed_When_The_Payment_Is_Down()
+    {
+        // Arrange
+        _paymentGateway.Setup(x => x.AuthorizeAsync(
+                                  It.IsAny<Guid>(),
+                                  It.IsAny<decimal>(),
+                                  It.IsAny<CancellationToken>()))
+                       .ReturnsAsync(Errors.Payments.Unavailable);
+
+        // Act
+        await _handler.Handle(_command, default);
+
+        // Assert: o último evento do pedido diz Pending; é assim que o
+        // painel acha os pedidos presos. A falha em si é logada pelo
+        // LoggingDecorator, não aqui.
+        var log = _logger.Collector.GetSnapshot().Should().ContainSingle()
+                         .Subject;
+        log.Id.Name.Should().Be("OrderPlaced");
+        log.GetStructuredStateValue("Status").Should().Be(
+            nameof(OrderStatus.Pending));
+    }
+
+    [Fact]
+    [Trait("Category", "Logs")]
+    public async Task Handle_Should_Not_Log_A_Fact_When_The_Order_Is_Rejected()
+    {
+        // Act
+        await _handler.Handle(
+            _command with { CustomerId = Guid.Empty },
+            default);
+
+        // Assert: nenhum pedido existiu; a recusa é logada pelo
+        // LoggingDecorator
+        _logger.Collector.Count.Should().Be(0);
     }
 
     [Fact]

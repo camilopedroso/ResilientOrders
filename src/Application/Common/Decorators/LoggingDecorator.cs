@@ -7,9 +7,10 @@ namespace ResilientOrders.Application.Common.Decorators;
 
 /// <summary>
 ///     Loga quanto tempo cada request levou e, quando ele falha, os seus
-///     códigos de erro. O request em si não é logado porque pode conter dados
-///     pessoais. As exceções não são capturadas aqui: sobem até a API, que as
-///     loga uma vez.
+///     códigos de erro. O conteúdo do request não é logado aqui: o HTTP
+///     logging da API já guarda o corpo que o cliente enviou, uma vez. As
+///     exceções não são capturadas aqui: sobem até a API, que as loga uma
+///     vez.
 /// </summary>
 /// <remarks>
 ///     <para>
@@ -39,7 +40,8 @@ public sealed class LoggingDecorator<TRequest, TResult>(
         CancellationToken cancellationToken)
     {
         // Só o nome do tipo (por exemplo "PlaceOrderCommand") é logado, nunca
-        // os valores do request.
+        // os valores do request: eles já estão na entrada do HTTP logging,
+        // ligada a esta pelo trace id.
         string requestName = typeof(TRequest).Name;
 
         // Um timestamp cru em vez de uma instância de Stopwatch: nada é alocado
@@ -57,8 +59,9 @@ public sealed class LoggingDecorator<TRequest, TResult>(
         {
             // Uma falha esperada (validação, não encontrado, Pagamento fora)
             // é Warning, não Error: a API respondeu corretamente com um 4xx
-            // ou um 503. Só os códigos (Area.Name) são logados, porque as
-            // descrições podem repetir o que o cliente enviou.
+            // ou um 503. Só os códigos (Area.Name) são logados: são estáveis
+            // para os painéis, e as descrições já estão no corpo da
+            // resposta, que o HTTP logging guarda.
             string[] errorCodes =
                 [.. result.Errors.Select(error => error.Code)];
 

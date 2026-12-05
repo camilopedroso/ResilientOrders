@@ -49,8 +49,11 @@
 #   gravado como "Pending" (veja a seção 4).
 #   O total é calculado pelo agregado (2 x 10.50 + 1 x 5.25 = 26.25), nunca
 #   informado.
-#   Nos logs da API: "PlaceOrderCommand concluído em ... ms" e a chamada ao
-#   Pagamento, com os dois corpos: "Pagamento respondeu 200 em ... ms...".
+#   Nos logs da API: "PlaceOrderCommand concluído em ... ms"; a chamada ao
+#   Pagamento, com os dois corpos: "Pagamento respondeu 200 em ... ms...";
+#   e os fatos de negócio, com campos próprios para os painéis: "Cliente ...
+#   fez o pedido ... de 26.25 com 3 itens, em Pending" (OrderPlaced) e
+#   "Pedido ... do cliente ... passou a Paid, com 26.25" (OrderStatusChanged).
 # @name placeOrder
 POST {{api}}/orders
 Content-Type: application/json
@@ -204,7 +207,9 @@ Content-Type: application/json
 #   perdia no caminho.
 #   Nos logs da API: "PlaceOrderCommand falhou em ... ms com
 #   Payment.Unavailable", em Warning, e não um Error com a exceção. Antes
-#   dele, a chamada ao Pagamento: "Pagamento respondeu 503 em ... ms...".
+#   dele, o OrderPlaced (o pedido em Pending) e a chamada ao Pagamento:
+#   "Pagamento respondeu 503 em ... ms...". O OrderStatusChanged não vem: o
+#   pedido nunca passou a Paid.
 #   Com o container do Pagamento parado (docker compose stop payment), não há
 #   resposta, então não há registro da chamada; o Warning continua um só, o
 #   do PlaceOrderCommand: uma falha, um log. O motivo (conexão recusada,

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using ResilientOrders.Application.Common.Interfaces.Payments;
 using ResilientOrders.Application.Common.Interfaces.Persistence;
 using ResilientOrders.Application.Common.Messaging;
@@ -35,6 +36,10 @@ namespace ResilientOrders.Application.Orders.Commands.PlaceOrder;
 ///         este handler repassa (a API responde 503).
 ///     </para>
 ///     <para>
+///         Os fatos de negócio (<see cref="OrderLogs"/>) são logados logo
+///         depois de cada commit: o pedido criado e a mudança de status.
+///     </para>
+///     <para>
 ///         <b>Os problemas que ficam, de propósito:</b> quando o Pagamento
 ///         falha, o pedido fica preso em <c>Pending</c>, sem ninguém para
 ///         retomá-lo (idempotência, outbox e saga, nos passos 8, 9 e 11); se
@@ -45,7 +50,8 @@ namespace ResilientOrders.Application.Orders.Commands.PlaceOrder;
 public sealed class PlaceOrderCommandHandler(
     IOrderRepository orderRepository,
     IUnitOfWork unitOfWork,
-    IPaymentGateway paymentGateway)
+    IPaymentGateway paymentGateway,
+    ILogger<PlaceOrderCommandHandler> logger)
     : IRequestHandler<PlaceOrderCommand, Result<OrderDto>>
 {
     public async Task<Result<OrderDto>> Handle(
@@ -82,6 +88,19 @@ public sealed class PlaceOrderCommandHandler(
         // cobrança.
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
+        // A soma das quantidades, não o número de linhas: 2x A e 1x B são
+        // 3 itens.
+        int itemCount = order.Items.Sum(item => item.Quantity);
+
+        // O fato só é logado depois de gravado. Com o Pagamento fora, o
+        // pedido fica neste evento, em Pending, e não ganha o seguinte.
+        logger.OrderPlaced(
+            order.CustomerId,
+            order.Id,
+            order.Total,
+            itemCount,
+            order.Status.ToString());
+
         // A chamada remota. O Pagamento fora do ar é uma falha esperada: volta
         // no resultado, e não como exceção.
         Result<Success> paymentResult = await paymentGateway.AuthorizeAsync(
@@ -104,6 +123,12 @@ public sealed class PlaceOrderCommandHandler(
 
         // Segundo commit: só o status (e a data de alteração).
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        logger.OrderStatusChanged(
+            order.Id,
+            order.CustomerId,
+            order.Status.ToString(),
+            order.Total);
 
         // Commands devolvem read models, nunca a entidade de domínio.
         OrderDto orderDto = OrderDto.From(order);
