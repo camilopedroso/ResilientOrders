@@ -5,10 +5,11 @@
 #   docker compose up --build        # tudo
 #   docker compose up db payment     # só as dependências, e a API com
 #                                    # `dotnet run` (portas 15432 e 5140)
-#   docker compose up elasticsearch kibana edot-collector
+#   docker compose up elasticsearch kibana kibana-setup edot-collector
 #                                    # só a observabilidade
 #
-# Kibana em http://localhost:5601 (leva um ou dois minutos para subir).
+# Kibana em http://localhost:5601 (leva um ou dois minutos para subir). O
+# serviço kibana-setup já deixa o data view "ResilientOrders" pronto.
 #
 # Memória: o Elastic é a parte pesada. Com os limites abaixo, os três
 # serviços de observabilidade ocupam até cerca de 4 GB.
@@ -157,6 +158,26 @@ services:
     depends_on:
       elasticsearch:
         condition: service_healthy
+
+  kibana-setup:
+    # Roda uma vez e termina: cria o data view "ResilientOrders" (só os logs
+    # da aplicação), faz dele o padrão e escolhe as colunas do Discover. O
+    # script, comentado, está em observability/kibana-setup.sh.
+    # A imagem do próprio Kibana, só pelo curl e pelo shell que ela traz:
+    # nada novo para baixar.
+    image: docker.elastic.co/kibana/kibana:9.5.7
+    container_name: resilient-orders-kibana-setup
+    entrypoint: ["sh", "/setup/kibana-setup.sh"]
+    volumes:
+      - ./observability/kibana-setup.sh:/setup/kibana-setup.sh:ro
+    # O container termina depois de configurar; não deve ser reiniciado.
+    restart: "no"
+    mem_limit: 128m
+    depends_on:
+      # Só espera o container do Kibana começar; o script espera a API
+      # responder.
+      kibana:
+        condition: service_started
 
   edot-collector:
     # O gateway de OpenTelemetry: recebe OTLP da API e do Pagamento e grava

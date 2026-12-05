@@ -38,10 +38,9 @@ internal sealed class GlobalExceptionHandler(
         CancellationToken cancellationToken)
     {
         // Error, e não Warning: ao contrário dos 4xx, que são falhas
-        // esperadas, isto é algo que alguém precisa olhar.
-        logger.LogError(
+        // esperadas, isto é algo que alguém precisa olhar (ver ErrorLogs).
+        logger.UnhandledException(
             exception,
-            "Exceção não tratada em {Method} {Path}",
             httpContext.Request.Method,
             httpContext.Request.Path);
 

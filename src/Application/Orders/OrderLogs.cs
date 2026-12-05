@@ -69,20 +69,30 @@ internal static partial class OrderLogs
     ///     <c>Paid</c>), já gravado.
     /// </summary>
     /// <remarks>
-    ///     O <c>Total</c> vem junto para o painel do valor pago: o Elastic não
-    ///     junta entradas, então a soma só sai se o valor estiver na própria
-    ///     entrada do pagamento.
+    ///     <para>
+    ///         O <c>PreviousStatus</c> é o "de" e o <c>Status</c>, o "para".
+    ///         O "para" fica com o mesmo nome do <see cref="OrderPlaced"/>:
+    ///         o último <c>Status</c> de cada pedido, venha de qual evento
+    ///         vier, diz em que estado ele está. Com os dois, um painel conta
+    ///         as transições (quantos pagos foram cancelados, na saga).
+    ///     </para>
+    ///     <para>
+    ///         O <c>Total</c> vem junto para o painel do valor pago: o Elastic
+    ///         não junta entradas, então a soma só sai se o valor estiver na
+    ///         própria entrada do pagamento.
+    ///     </para>
     /// </remarks>
     [LoggerMessage(
         EventId = 1002,
         EventName = "OrderStatusChanged",
         Level = LogLevel.Information,
-        Message = "Pedido {OrderId} do cliente {CustomerId} passou a "
-            + "{Status}, com {Total}")]
+        Message = "Pedido {OrderId} do cliente {CustomerId} passou de "
+            + "{PreviousStatus} a {Status}, com {Total}")]
     public static partial void OrderStatusChanged(
         this ILogger logger,
         Guid orderId,
         Guid customerId,
+        string previousStatus,
         string status,
         decimal total);
 }

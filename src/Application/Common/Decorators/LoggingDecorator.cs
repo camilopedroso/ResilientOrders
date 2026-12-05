@@ -65,22 +65,15 @@ public sealed class LoggingDecorator<TRequest, TResult>(
             string[] errorCodes =
                 [.. result.Errors.Select(error => error.Code)];
 
-            // Logging estruturado: cada {Placeholder} vira uma propriedade
-            // nomeada da entrada de log, e o array é escrito como uma lista
-            // separada por vírgulas. Os nomes dos placeholders ficam em inglês:
-            // são as chaves que as ferramentas de log consultam.
-            logger.LogWarning(
-                "{RequestName} falhou em {ElapsedMs:0.0} ms com {ErrorCodes}",
-                requestName,
-                elapsedMs,
-                errorCodes);
+            // Os dois logs estão em RequestLogs, com o EventName de cada um.
+            // Cada {Placeholder} vira um campo nomeado da entrada de log, e o
+            // array é escrito na mensagem como uma lista separada por
+            // vírgulas.
+            logger.RequestFailed(requestName, elapsedMs, errorCodes);
         }
         else
         {
-            logger.LogInformation(
-                "{RequestName} concluído em {ElapsedMs:0.0} ms",
-                requestName,
-                elapsedMs);
+            logger.RequestCompleted(requestName, elapsedMs);
         }
 
         // O resultado passa sem mudança: este decorator só observa.

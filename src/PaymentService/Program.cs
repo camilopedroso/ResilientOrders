@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.HttpLogging;
 using ResilientOrders.PaymentService.Observability;
 using ResilientOrders.PaymentService.Payments;
 using ResilientOrders.PaymentService.Simulation;
@@ -35,10 +36,24 @@ builder.Services.AddSingleton(serviceProvider =>
         serviceProvider.GetRequiredService<ILogger<PaymentSimulator>>()));
 builder.Services.AddProblemDetails();
 
+// O log de todo request e resposta, como na API (ver o AddPresentation de
+// lá): uma entrada só por requisição, com os dois corpos. É o registro da
+// conversa do lado de quem recebeu: mostra o que chegou de fato ao Pagamento.
+builder.Services.AddHttpLogging(options =>
+{
+    options.LoggingFields = HttpLoggingFields.All;
+    options.CombineLogs = true;
+    options.RequestBodyLogLimit = 32 * 1024;
+    options.ResponseBodyLogLimit = 32 * 1024;
+});
+
 // Traces e logs para o Elastic, por OTLP, quando o coletor está configurado.
 builder.AddObservability();
 
 WebApplication app = builder.Build();
+
+// Primeiro do pipeline, para ver a resposta final de cada requisição.
+app.UseHttpLogging();
 
 app.MapPaymentEndpoints();
 app.MapSimulationEndpoints();

@@ -36,6 +36,68 @@ processors:
   # (tipo de transação, nome do serviço no formato que a tela espera...).
   elasticapm: {}
 
+  # Troca nomes de eventos que não são nossos. O HTTP logging do ASP.NET Core
+  # grava as entradas de request e resposta com o EventName fixo
+  # "RequestResponseLog", e o middleware não tem opção para mudá-lo.
+  # Por quê aqui: é um lugar só para a API e o Pagamento, e o nome que chega
+  # ao Kibana segue o padrão dos nossos eventos (PaymentCallCompleted,
+  # OrderPlaced...).
+  # O que não muda: o console e os testes continuam vendo o nome original,
+  # porque a troca só acontece no caminho até o Elasticsearch.
+  # A condição olha também o escopo (a categoria do log), para não tocar num
+  # evento homônimo de outra origem.
+  transform/event-names:
+    error_mode: ignore
+    log_statements:
+      - context: log
+        statements:
+          - >-
+            set(log.event_name, "RequestResponse")
+            where log.event_name == "RequestResponseLog"
+            and instrumentation_scope.name ==
+            "Microsoft.AspNetCore.HttpLogging.HttpLoggingMiddleware"
+
+  # Separa os logs da aplicação num data stream próprio. Sem isto, tudo cai
+  # em logs-generic.otel-default, misturado.
+  # Como: o exportador do Elasticsearch escolhe o data stream pelo atributo
+  # data_stream.dataset: "resilientorders" vira
+  # logs-resilientorders.otel-default.
+  # Para que serve: o data view "ResilientOrders" do Kibana (criado pelo
+  # serviço kibana-setup, no compose.yaml) olha só esse data stream. Quem
+  # abre o Discover pela primeira vez vê só os logs das requisições.
+  # O ciclo de vida (Microsoft.Hosting.Lifetime: "Application started",
+  # "Application is shutting down"...) vai para um dataset à parte,
+  # resilientorders.lifecycle: fica guardado, porque explica falhas (um
+  # serviço que parou), mas fora do data view da aplicação.
+  transform/data-streams:
+    error_mode: ignore
+    log_statements:
+      - context: log
+        statements:
+          - set(log.attributes["data_stream.dataset"], "resilientorders")
+          - >-
+            set(log.attributes["data_stream.dataset"],
+            "resilientorders.lifecycle")
+            where instrumentation_scope.name == "Microsoft.Hosting.Lifetime"
+
+  # Os erros do APM no mesmo data stream dos logs da aplicação. Quando uma
+  # chamada termina com exceção, o HttpClient grava no span um evento
+  # "exception" (tipo, mensagem e stack trace), e o processor elasticapm o
+  # transforma num erro da aba Errors do APM, gravado como documento de log.
+  # Por quê: ele nasce no pipeline de traces, e não no de logs, então o
+  # transform/data-streams acima não o alcança. Sem isto, ele ficaria em
+  # logs-generic.otel-default, fora do data view "ResilientOrders", e o
+  # motivo da falha sumiria do Discover.
+  transform/apm-errors:
+    error_mode: ignore
+    trace_statements:
+      - context: spanevent
+        statements:
+          - >-
+            set(spanevent.attributes["data_stream.dataset"],
+            "resilientorders")
+            where spanevent.name == "exception"
+
 connectors:
   # Um connector é exportador de um pipeline e receptor de outro. Este lê os
   # traces e gera métricas já agregadas (latência por endpoint, taxa de
@@ -64,7 +126,7 @@ service:
     # connector, que gera as métricas agregadas.
     traces:
       receivers: [otlp]
-      processors: [elasticapm]
+      processors: [transform/apm-errors, elasticapm]
       exporters: [elasticapm, elasticsearch/otel]
 
     # Métricas enviadas pela própria aplicação.
@@ -81,7 +143,9 @@ service:
 
     # Logs: todos os que vimos nos passos 3.1 a 3.3 (HTTP logging, chamadas
     # ao Pagamento, fatos de negócio), cada um com o trace id da requisição.
+    # Os transforms trocam o nome do evento do HTTP logging e escolhem o
+    # data stream de cada log (ver acima).
     logs:
       receivers: [otlp]
-      processors: []
+      processors: [transform/event-names, transform/data-streams]
       exporters: [elasticsearch/otel]

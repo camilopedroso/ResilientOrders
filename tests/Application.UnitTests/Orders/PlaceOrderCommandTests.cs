@@ -191,6 +191,9 @@ public class PlaceOrderCommandTests
             _command.CustomerId.ToString());
         paid.GetStructuredStateValue("OrderId").Should().Be(
             result.Value.Id.ToString());
+        paid.GetStructuredStateValue("PreviousStatus").Should().Be(
+            nameof(OrderStatus.Pending),
+            "o log da mudança diz de onde o pedido veio");
         paid.GetStructuredStateValue("Status").Should().Be(
             nameof(OrderStatus.Paid));
         paid.GetStructuredStateValue("Total").Should().Be(

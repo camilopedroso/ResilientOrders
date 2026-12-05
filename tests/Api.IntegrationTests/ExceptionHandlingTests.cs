@@ -112,6 +112,9 @@ public sealed class ExceptionHandlingTests : IDisposable
         var log = logsWithException[0];
         log.Level.Should().Be(LogLevel.Error);
         log.Category.Should().Be(ExceptionHandlerCategory);
+        log.Id.Name.Should().Be(
+            "UnhandledException",
+            "o filtro do painel acha as falhas inesperadas pelo event_name");
         log.Exception!.Message.Should().Be(
             InternalDetail,
             "os detalhes que o cliente não vê ficam no log");
@@ -219,7 +222,8 @@ public sealed class ExceptionHandlingTests : IDisposable
         var logs = _logs.GetSnapshot();
         logs.Should().ContainSingle(
             log => log.Category == CancellationCategory &&
-                   log.Level == LogLevel.Information);
+                   log.Level == LogLevel.Information &&
+                   log.Id.Name == "RequestCancelledByClient");
         logs.Should().NotContain(
             log => log.Level >= LogLevel.Warning,
             "um cliente que desiste não é um problema da API");

@@ -78,7 +78,7 @@ comentada, está em [`observability/edot-collector.yml`](observability/edot-coll
 observabilidade:
 
 ```bash
-docker compose up elasticsearch kibana edot-collector
+docker compose up elasticsearch kibana kibana-setup edot-collector
 ```
 
 A API e o Pagamento mandam traces e logs ao coletor quando a variável `OTEL_EXPORTER_OTLP_ENDPOINT` existe: no
@@ -87,18 +87,32 @@ compose ela aponta para `http://edot-collector:4317`; com `dotnet run`, o `launc
 levam o nome do serviço (`resilient-orders-api` ou `resilient-orders-payment`) e a versão com o hash do commit
 (`service.version`, por exemplo `1.0.0+729313a...`), para ligar uma mudança de latência ao commit que entrou no ar.
 
+Os logs da aplicação ficam num data stream próprio, `logs-resilientorders.otel-default`, separado pelo coletor. Os
+logs de quando um serviço sobe ou para ("Application started", "Application is shutting down") vão para
+`logs-resilientorders.lifecycle.otel-default`, fora do caminho. O serviço `kibana-setup` do compose roda uma vez ao
+subir e deixa o Kibana pronto (o script, comentado, está em
+[`observability/kibana-setup.sh`](observability/kibana-setup.sh)): o **Discover** já abre no data view
+**ResilientOrders**, só com os logs da aplicação, com as colunas `service.name`, `event_name`, `log.level`,
+`CustomerId`, `OrderId` e `message`.
+
 Para achar uma requisição: toda resposta da API traz o header `X-Trace-Id`, com o trace id (32 caracteres). No
-Kibana, em **Discover**, no modo ES|QL:
+Discover, busque por `trace_id : "<valor do X-Trace-Id>"`. Ou, no modo ES|QL:
 
 ```sql
-FROM logs-* | WHERE trace_id == "<valor do X-Trace-Id>" | SORT @timestamp
+FROM logs-resilientorders.otel-* | WHERE trace_id == "<valor do X-Trace-Id>" | SORT @timestamp
 ```
 
 A busca traz os logs da API e do Pagamento daquela requisição, em ordem. Os campos dos logs ficam em
-`attributes.*` (`attributes.CustomerId`, `attributes.Total`, `attributes.RequestBody`...). O trace, com o tempo de
+`attributes.*` e também atendem pelo nome curto (`CustomerId`, `Total`, `RequestBody`...). O trace, com o tempo de
 cada etapa, fica em **Applications > Service inventory**, no serviço `resilient-orders-api`. Quando o Pagamento
 falha, o motivo fica no atributo `error.type` do span da chamada (`503`, `name_resolution_error`,
 `connection_error`...).
+
+Quando a chamada ao Pagamento termina com exceção (container parado, cancelamento), aparece também um documento
+com `event_name` igual a `exception` e sem nível. Ele não é um log: é o evento de exceção que o `HttpClient` grava
+no span, transformado pelo coletor num erro da aba **Errors** do APM, com a mensagem e o stack trace. O coletor o
+grava no data stream da aplicação, então ele aparece no data view ResilientOrders, junto dos logs da requisição. Para
+deixá-lo de fora, filtre por `NOT attributes.processor.event : "error"`.
 
 ## Como testar
 

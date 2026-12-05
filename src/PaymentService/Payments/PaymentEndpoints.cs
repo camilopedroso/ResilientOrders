@@ -1,3 +1,4 @@
+using ResilientOrders.PaymentService.Logging;
 using ResilientOrders.PaymentService.Simulation;
 
 namespace ResilientOrders.PaymentService.Payments;
@@ -47,8 +48,7 @@ public static class PaymentEndpoints
         SimulatedOutcome outcome =
             await simulator.SimulateAsync(cancellationToken);
 
-        logger.LogInformation(
-            "Autorização do pedido {OrderId} ({Amount}): {Outcome}",
+        logger.PaymentAuthorizationCompleted(
             request.OrderId,
             request.Amount,
             outcome);

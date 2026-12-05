@@ -37,6 +37,9 @@ public class LoggingDecoratorTests
         result.Value.Should().Be(order);
         var record = _logger.Collector.LatestRecord;
         record.Level.Should().Be(LogLevel.Information);
+        record.Id.Name.Should().Be(
+            "RequestCompleted",
+            "o filtro do painel separa sucesso e falha pelo event_name");
         record.Message.Should().StartWith("GetOrderByIdQuery concluído em");
     }
 
@@ -53,6 +56,9 @@ public class LoggingDecoratorTests
         // Assert
         var record = _logger.Collector.LatestRecord;
         record.Level.Should().Be(LogLevel.Warning);
+        record.Id.Name.Should().Be(
+            "RequestFailed",
+            "o filtro do painel separa sucesso e falha pelo event_name");
         record.Message.Should().Contain("GetOrderByIdQuery falhou")
               .And.Contain(Errors.Orders.NotFound.Code);
     }

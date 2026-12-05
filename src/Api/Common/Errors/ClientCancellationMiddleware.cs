@@ -43,8 +43,7 @@ internal sealed class ClientCancellationMiddleware(
         catch (OperationCanceledException)
             when (httpContext.RequestAborted.IsCancellationRequested)
         {
-            logger.LogInformation(
-                "Requisição cancelada pelo cliente em {Method} {Path}",
+            logger.RequestCancelledByClient(
                 httpContext.Request.Method,
                 httpContext.Request.Path);
 

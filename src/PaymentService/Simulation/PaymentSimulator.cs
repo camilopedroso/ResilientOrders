@@ -1,3 +1,5 @@
+using ResilientOrders.PaymentService.Logging;
+
 namespace ResilientOrders.PaymentService.Simulation;
 
 /// <summary>O que o simulador decidiu fazer com uma autorização.</summary>
@@ -59,9 +61,7 @@ public sealed class PaymentSimulator(
     {
         _settings = settings;
 
-        logger.LogInformation(
-            "Simulação alterada: latência {LatencyMs} ms, "
-            + "taxa de erro {ErrorRate}, indisponível {IsUnavailable}",
+        logger.SimulationChanged(
             settings.LatencyMs,
             settings.ErrorRate,
             settings.IsUnavailable);

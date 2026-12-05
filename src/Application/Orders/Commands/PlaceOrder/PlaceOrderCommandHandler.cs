@@ -117,7 +117,9 @@ public sealed class PlaceOrderCommandHandler(
         }
 
         // Autorizado: muda o estado no agregado e avisa o repositório, porque o
-        // ADO.NET não percebe sozinho que o objeto mudou.
+        // ADO.NET não percebe sozinho que o objeto mudou. O status de antes
+        // fica guardado para o log da mudança.
+        OrderStatus previousStatus = order.Status;
         order.MarkAsPaid();
         orderRepository.Update(order);
 
@@ -127,6 +129,7 @@ public sealed class PlaceOrderCommandHandler(
         logger.OrderStatusChanged(
             order.Id,
             order.CustomerId,
+            previousStatus.ToString(),
             order.Status.ToString(),
             order.Total);
 
