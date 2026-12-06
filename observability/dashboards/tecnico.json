@@ -1,0 +1,184 @@
+{
+  "title": "ResilientOrders: técnico",
+  "description": "Latência (p50, p95, p99) e volume por caso de uso, taxa de erro e erros mais comuns, chamadas ao Pagamento, latência por versão, CPU e memória.",
+  "time_range": { "from": "now-24h", "to": "now" },
+  "panels": [
+    {
+      "type": "vis",
+      "grid": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "config": {
+        "type": "metric",
+        "title": "Taxa de erro",
+        "data_source": {
+          "type": "esql",
+          "query": "FROM logs-resilientorders.otel-* | WHERE event_name IN (\"RequestCompleted\", \"RequestFailed\") | STATS falhas = COUNT(*) WHERE event_name == \"RequestFailed\", total = COUNT(*) | EVAL `Taxa de erro (%)` = ROUND(falhas * 100.0 / total, 1) | KEEP `Taxa de erro (%)`"
+        },
+        "metrics": [{ "type": "primary", "column": "Taxa de erro (%)" }]
+      }
+    },
+    {
+      "type": "vis",
+      "grid": { "x": 12, "y": 0, "w": 36, "h": 8 },
+      "config": {
+        "type": "xy",
+        "title": "Volume de requisições por caso de uso",
+        "layers": [
+          {
+            "type": "bar_stacked",
+            "data_source": {
+              "type": "esql",
+              "query": "FROM logs-resilientorders.otel-* | WHERE event_name IN (\"RequestCompleted\", \"RequestFailed\") | STATS `Requisições` = COUNT(*) BY Tempo = BUCKET(@timestamp, 50, ?_tstart, ?_tend), `Caso de uso` = RequestName"
+            },
+            "x": { "column": "Tempo" },
+            "y": [{ "column": "Requisições" }],
+            "breakdown_by": { "column": "Caso de uso" }
+          }
+        ]
+      }
+    },
+    {
+      "type": "vis",
+      "grid": { "x": 0, "y": 8, "w": 24, "h": 12 },
+      "config": {
+        "type": "xy",
+        "title": "Latência p95 por caso de uso (ms)",
+        "layers": [
+          {
+            "type": "line",
+            "data_source": {
+              "type": "esql",
+              "query": "FROM logs-resilientorders.otel-* | WHERE event_name IN (\"RequestCompleted\", \"RequestFailed\") | STATS p95 = PERCENTILE(ElapsedMs, 95) BY Tempo = BUCKET(@timestamp, 50, ?_tstart, ?_tend), `Caso de uso` = RequestName"
+            },
+            "x": { "column": "Tempo" },
+            "y": [{ "column": "p95" }],
+            "breakdown_by": { "column": "Caso de uso" }
+          }
+        ]
+      }
+    },
+    {
+      "type": "vis",
+      "grid": { "x": 24, "y": 8, "w": 24, "h": 12 },
+      "config": {
+        "type": "data_table",
+        "title": "Latência por caso de uso (ms)",
+        "data_source": {
+          "type": "esql",
+          "query": "FROM logs-resilientorders.otel-* | WHERE event_name IN (\"RequestCompleted\", \"RequestFailed\") | STATS `Requisições` = COUNT(*), p50 = ROUND(PERCENTILE(ElapsedMs, 50), 1), p95 = ROUND(PERCENTILE(ElapsedMs, 95), 1), p99 = ROUND(PERCENTILE(ElapsedMs, 99), 1) BY `Caso de uso` = RequestName | SORT `Requisições` DESC"
+        },
+        "rows": [{ "column": "Caso de uso" }],
+        "metrics": [
+          { "column": "Requisições" },
+          { "column": "p50" },
+          { "column": "p95" },
+          { "column": "p99" }
+        ]
+      }
+    },
+    {
+      "type": "vis",
+      "grid": { "x": 0, "y": 20, "w": 16, "h": 12 },
+      "config": {
+        "type": "data_table",
+        "title": "Erros mais comuns",
+        "data_source": {
+          "type": "esql",
+          "query": "FROM logs-resilientorders.otel-* | WHERE event_name == \"RequestFailed\" | MV_EXPAND ErrorCodes | STATS `Ocorrências` = COUNT(*) BY Erro = ErrorCodes | SORT `Ocorrências` DESC | LIMIT 10"
+        },
+        "rows": [{ "column": "Erro" }],
+        "metrics": [{ "column": "Ocorrências" }]
+      }
+    },
+    {
+      "type": "vis",
+      "grid": { "x": 16, "y": 20, "w": 16, "h": 12 },
+      "config": {
+        "type": "data_table",
+        "title": "Chamadas ao Pagamento por status",
+        "data_source": {
+          "type": "esql",
+          "query": "FROM logs-resilientorders.otel-* | WHERE event_name == \"PaymentCallCompleted\" | STATS Chamadas = COUNT(*), `p95 (ms)` = ROUND(PERCENTILE(ElapsedMs, 95), 1) BY Status = StatusCode | SORT Chamadas DESC"
+        },
+        "rows": [{ "column": "Status" }],
+        "metrics": [{ "column": "Chamadas" }, { "column": "p95 (ms)" }]
+      }
+    },
+    {
+      "type": "vis",
+      "grid": { "x": 32, "y": 20, "w": 16, "h": 12 },
+      "config": {
+        "type": "xy",
+        "title": "Latência p95 das chamadas ao Pagamento (ms)",
+        "layers": [
+          {
+            "type": "line",
+            "data_source": {
+              "type": "esql",
+              "query": "FROM logs-resilientorders.otel-* | WHERE event_name == \"PaymentCallCompleted\" | STATS p95 = PERCENTILE(ElapsedMs, 95) BY Tempo = BUCKET(@timestamp, 50, ?_tstart, ?_tend)"
+            },
+            "x": { "column": "Tempo" },
+            "y": [{ "column": "p95" }]
+          }
+        ]
+      }
+    },
+    {
+      "type": "vis",
+      "grid": { "x": 0, "y": 32, "w": 48, "h": 10 },
+      "config": {
+        "type": "data_table",
+        "title": "Latência por versão (service.version, com o hash do commit)",
+        "data_source": {
+          "type": "esql",
+          "query": "FROM logs-resilientorders.otel-* | WHERE event_name IN (\"RequestCompleted\", \"RequestFailed\") | STATS `Requisições` = COUNT(*), p95 = ROUND(PERCENTILE(ElapsedMs, 95), 1), `Desde` = MIN(@timestamp) BY `Versão` = service.version, `Caso de uso` = RequestName | SORT `Desde` DESC"
+        },
+        "rows": [{ "column": "Versão" }, { "column": "Caso de uso" }],
+        "metrics": [
+          { "column": "Requisições" },
+          { "column": "p95" },
+          { "column": "Desde" }
+        ]
+      }
+    },
+    {
+      "type": "vis",
+      "grid": { "x": 0, "y": 42, "w": 24, "h": 12 },
+      "config": {
+        "type": "xy",
+        "title": "CPU (% de um núcleo)",
+        "layers": [
+          {
+            "type": "line",
+            "data_source": {
+              "type": "esql",
+              "query": "TS metrics-generic.otel-* | WHERE service.name LIKE \"resilient-orders*\" | STATS cpu = SUM(RATE(metrics.dotnet.process.cpu.time)) BY Tempo = TBUCKET(1 minute), `Serviço` = service.name | EVAL CPU = ROUND(cpu * 100, 2) | KEEP Tempo, `Serviço`, CPU"
+            },
+            "x": { "column": "Tempo" },
+            "y": [{ "column": "CPU" }],
+            "breakdown_by": { "column": "Serviço" }
+          }
+        ]
+      }
+    },
+    {
+      "type": "vis",
+      "grid": { "x": 24, "y": 42, "w": 24, "h": 12 },
+      "config": {
+        "type": "xy",
+        "title": "Memória (working set, MB)",
+        "layers": [
+          {
+            "type": "line",
+            "data_source": {
+              "type": "esql",
+              "query": "FROM metrics-generic.otel-* | WHERE metrics.dotnet.process.memory.working_set IS NOT NULL AND service.name LIKE \"resilient-orders*\" | STATS MB = ROUND(AVG(metrics.dotnet.process.memory.working_set) / 1048576, 1) BY Tempo = BUCKET(@timestamp, 50, ?_tstart, ?_tend), `Serviço` = service.name"
+            },
+            "x": { "column": "Tempo" },
+            "y": [{ "column": "MB" }],
+            "breakdown_by": { "column": "Serviço" }
+          }
+        ]
+      }
+    }
+  ]
+}

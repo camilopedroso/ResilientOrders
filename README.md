@@ -108,7 +108,11 @@ FROM resilientorders-order-status
 Os dashboards ficam em **Analytics > Dashboards**, criados pelo `kibana-setup` a partir dos arquivos de
 [`observability/dashboards/`](observability/dashboards/), um por dashboard. O **ResilientOrders: negócio** mostra o
 total pago, o valor dos pedidos por hora, os 10 clientes que mais pagaram e os pedidos presos em `Pending`, com um
-controle no topo para o limite (1 minuto, para a demonstração, ou 24 horas). Os arquivos são a fonte da verdade: uma
+controle no topo para o limite (1 minuto, para a demonstração, ou 24 horas). O **ResilientOrders: técnico** mostra a
+latência (p50, p95, p99) e o volume por caso de uso, a taxa de erro e os erros mais comuns, as chamadas ao Pagamento
+por status, a latência por versão (o hash do commit, para ligar uma mudança de latência ao commit que entrou no ar), a
+CPU e a memória de cada serviço. Para comparar períodos, use o seletor de período do Kibana. Os arquivos são a fonte
+da verdade: uma
 mudança feita pela tela do Kibana é desfeita na próxima subida do compose, se não voltar para o arquivo.
 
 Para achar uma requisição: toda resposta da API traz o header `X-Trace-Id`, com o trace id (32 caracteres). No
