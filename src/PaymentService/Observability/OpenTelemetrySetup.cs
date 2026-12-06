@@ -1,13 +1,14 @@
 using System.Reflection;
 using OpenTelemetry;
+using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
 namespace ResilientOrders.PaymentService.Observability;
 
 /// <summary>
-///     Liga o OpenTelemetry no Pagamento: traces e logs saem por OTLP para o
-///     coletor, como na API.
+///     Liga o OpenTelemetry no Pagamento: traces, logs e métricas saem por
+///     OTLP para o coletor, como na API.
 /// </summary>
 /// <remarks>
 ///     <para>
@@ -55,6 +56,10 @@ internal static class OpenTelemetrySetup
                 // O texto com os valores no corpo do log, não o modelo.
                 configureOptions: options =>
                     options.IncludeFormattedMessage = true)
+            // As métricas do runtime do .NET (CPU, memória, GC, threads),
+            // publicadas pelo próprio runtime desde o .NET 9; o porquê está
+            // na mesma configuração da API.
+            .WithMetrics(metrics => metrics.AddMeter("System.Runtime"))
             .UseOtlpExporter();
 
         return builder;

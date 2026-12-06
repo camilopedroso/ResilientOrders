@@ -1,13 +1,14 @@
 using System.Reflection;
 using OpenTelemetry;
+using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
 namespace ResilientOrders.Api.Common.Observability;
 
 /// <summary>
-///     Liga o OpenTelemetry na API: traces e logs saem por OTLP para o
-///     coletor (o <c>edot-collector</c> do compose), que os grava no
+///     Liga o OpenTelemetry na API: traces, logs e métricas saem por OTLP
+///     para o coletor (o <c>edot-collector</c> do compose), que os grava no
 ///     Elasticsearch.
 /// </summary>
 /// <remarks>
@@ -57,8 +58,23 @@ internal static class OpenTelemetrySetup
                     // (attributes.OrderId, attributes.Total...), que são
                     // os que os painéis usam.
                     options.IncludeFormattedMessage = true)
-            // Um exportador só, para traces e logs. O endereço e o protocolo
-            // (gRPC, porta 4317) vêm das variáveis OTEL_EXPORTER_OTLP_*.
+            // As métricas do runtime do .NET: tempo de CPU do processo
+            // (dotnet.process.cpu.time), memória (working set), coletas e
+            // heap do GC, threads do pool.
+            // Por quê: para ver o consumo de CPU e memória de cada serviço
+            // e de cada instância, e cruzá-lo com a latência e o volume.
+            // Como: desde o .NET 9 o próprio runtime publica essas métricas
+            // pelo meter "System.Runtime"; basta escutá-lo, sem pacote de
+            // instrumentação (como a fonte "System.Net.Http" nos traces).
+            // Onde é usado: no painel técnico do Kibana (passo 3.7). A
+            // tabela de instâncias do APM continua sem CPU e memória: ela
+            // lê métricas do host (system.cpu.utilization), que o SDK do
+            // .NET não gera.
+            // Exportadas a cada 60 segundos (o padrão do OpenTelemetry).
+            .WithMetrics(metrics => metrics.AddMeter("System.Runtime"))
+            // Um exportador só, para traces, logs e métricas. O endereço e
+            // o protocolo (gRPC, porta 4317) vêm das variáveis
+            // OTEL_EXPORTER_OTLP_*.
             .UseOtlpExporter();
 
         return builder;

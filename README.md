@@ -141,6 +141,19 @@ FROM traces-* | WHERE trace_id == "<valor do X-Trace-Id>" | SORT @timestamp
 
 A `duration` está em nanossegundos.
 
+A API e o Pagamento também mandam as métricas do runtime do .NET (o meter `System.Runtime`, publicado pelo próprio
+.NET desde a versão 9): tempo de CPU, memória (working set), GC e threads, a cada 60 segundos, para
+`metrics-generic.otel-default`. A tabela de instâncias do APM continua mostrando N/A em CPU e memória: ela lê métricas
+do host (`system.cpu.utilization`), que o SDK do .NET não gera. Para ver os valores, no modo ES|QL:
+
+```sql
+TS metrics-generic.otel-* | WHERE service.name LIKE "resilient-orders*"
+  | STATS cpu = SUM(RATE(metrics.dotnet.process.cpu.time)) BY service.name, minuto = TBUCKET(1 minute)
+```
+
+O `cpu` é a fração de um núcleo (0,5 = meio núcleo ocupado). A memória fica em
+`metrics.dotnet.process.memory.working_set`, em bytes.
+
 Quando a chamada ao Pagamento termina com exceção (container parado, cancelamento), aparece também um documento
 com `event_name` igual a `exception` e sem nível. Ele não é um log: é o evento de exceção que o `HttpClient` grava
 no span, transformado pelo coletor num erro da aba **Errors** do APM, com a mensagem e o stack trace. O coletor o
