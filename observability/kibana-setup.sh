@@ -6,9 +6,11 @@
 #  termina. Pode rodar quantas vezes for preciso: cada chamada grava o mesmo
 #  resultado por cima do anterior.
 #
-#  O que ele faz:
-#    0. Pela API do Elasticsearch, declara os valores em dinheiro (Total e
-#       Amount) como número nos logs, antes de os painéis precisarem somá-los.
+#  O que ele faz, pela API do Elasticsearch:
+#    0. Declara os valores em dinheiro (Total e Amount) como número nos
+#       logs, antes de os painéis precisarem somá-los.
+#    0.1 Cria o transform do último status de cada pedido: um índice com
+#        uma linha por pedido, base do painel "pedidos presos em Pending".
 #  E, pela API do Kibana:
 #    1. Cria o data view "ResilientOrders", que olha só os logs da aplicação
 #       (o data stream logs-resilientorders.otel-default, separado pelo
@@ -23,6 +25,7 @@ KIBANA_URL="${KIBANA_URL:-http://kibana:5601}"
 ELASTICSEARCH_URL="${ELASTICSEARCH_URL:-http://elasticsearch:9200}"
 DATA_VIEW_ID="resilient-orders"
 DATA_STREAM="logs-resilientorders.otel-default"
+ORDER_STATUS="resilientorders-order-status"
 
 # O Kibana leva um ou dois minutos para subir. O depends_on do compose só
 # espera o container começar; aqui se espera a API responder de fato.
@@ -105,6 +108,86 @@ if echo "$mapping" | grep -q '"type":"keyword"\|"type":"float"'; then
   echo "Criando um índice novo para $DATA_STREAM (rollover)..."
   es POST "/$DATA_STREAM/_rollover" -o /dev/null
 fi
+
+# 0.1 O último status de cada pedido.
+# Por quê: cada pedido deixa vários logs (OrderPlaced com Pending, depois
+# OrderStatusChanged com Paid), e o Elasticsearch não junta entradas. A
+# pergunta "quais pedidos estão em Pending agora?" não se responde olhando
+# os logs um a um: um pedido pago também tem um log com Pending.
+# Como: um transform "latest" lê os dois eventos, agrupa por OrderId e
+# guarda no índice resilientorders-order-status só o log mais recente de
+# cada pedido (o de maior @timestamp), inteiro. Uma linha por pedido, com o
+# Status atual.
+# Contínuo: a cada "frequency", ele procura logs novos e atualiza as linhas
+# dos pedidos que mudaram. O "delay" dá tempo aos logs atrasados (o coletor
+# junta os logs em lotes antes de gravar).
+# Para que serve: o painel "pedidos presos em Pending" (passo 3.7) filtra
+# Status = Pending com @timestamp mais antigo que o limite (1 minuto na
+# demonstração, 24 horas no uso normal).
+#
+# O data stream precisa existir para o transform iniciar (o Elasticsearch
+# confere a origem ao ligá-lo). Num ambiente novo, ele só nasceria com o
+# primeiro log; criado aqui, já nasce com o Total como double.
+if ! es GET "/_data_stream/$DATA_STREAM" -o /dev/null 2>/dev/null; then
+  echo "Criando o data stream $DATA_STREAM..."
+  es PUT "/_data_stream/$DATA_STREAM" -o /dev/null
+fi
+
+# Recriados a cada execução, o transform e o índice de destino, para uma
+# mudança neste arquivo valer sem passos à mão. Nada se perde: o índice é
+# só um resumo dos logs, e o transform recriado relê todos eles.
+echo "Recriando o transform do último status de cada pedido..."
+es DELETE "/_transform/$ORDER_STATUS?force=true&delete_dest_index=true" \
+  -o /dev/null 2>/dev/null || true
+
+# O índice de destino, criado antes do transform, com os tipos declarados.
+# Por quê: deixado por conta do transform, o índice nasce com os tipos
+# adivinhados pelo primeiro valor: Status e OrderId como text (não servem
+# para filtro exato nem agrupamento), Total como float e até o @timestamp
+# como text, o que impede o filtro "mais antigo que 1 minuto".
+# "dynamic": false: o log copiado chega inteiro (fica no _source e aparece
+# no Discover), mas só os campos abaixo são indexados; os outros (corpo,
+# recurso, escopo...) não viram campos que ninguém consulta aqui.
+es PUT "/$ORDER_STATUS" -o /dev/null -d '{
+  "mappings": {
+    "dynamic": false,
+    "properties": {
+      "@timestamp": { "type": "date" },
+      "event_name": { "type": "keyword" },
+      "trace_id": { "type": "keyword" },
+      "attributes": {
+        "properties": {
+          "OrderId": { "type": "keyword" },
+          "CustomerId": { "type": "keyword" },
+          "Status": { "type": "keyword" },
+          "PreviousStatus": { "type": "keyword" },
+          "Total": { "type": "double" },
+          "ItemCount": { "type": "long" }
+        }
+      }
+    }
+  }
+}'
+
+es PUT "/_transform/$ORDER_STATUS" -o /dev/null -d '{
+  "description": "ResilientOrders: o último status de cada pedido",
+  "source": {
+    "index": ["logs-resilientorders.otel-*"],
+    "query": {
+      "terms": { "event_name": ["OrderPlaced", "OrderStatusChanged"] }
+    }
+  },
+  "latest": {
+    "unique_key": ["attributes.OrderId"],
+    "sort": "@timestamp"
+  },
+  "dest": { "index": "'"$ORDER_STATUS"'" },
+  "frequency": "10s",
+  "sync": {
+    "time": { "field": "@timestamp", "delay": "10s" }
+  }
+}'
+es POST "/_transform/$ORDER_STATUS/_start" -o /dev/null
 
 # 1. O data view. O id fixo e o "override" fazem a segunda execução
 # substituir o data view, em vez de criar outro igual.

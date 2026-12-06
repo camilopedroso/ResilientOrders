@@ -95,6 +95,16 @@ subir e deixa o Kibana pronto (o script, comentado, está em
 **ResilientOrders**, só com os logs da aplicação, com as colunas `service.name`, `event_name`, `log.level`,
 `CustomerId`, `OrderId` e `message`.
 
+O `kibana-setup` também liga um transform do Elasticsearch que mantém o índice `resilientorders-order-status`, com
+uma linha por pedido: o log mais recente dele (`OrderPlaced` ou `OrderStatusChanged`), com o status atual. Ele
+responde "quais pedidos estão presos em `Pending`?", o que os logs, um a um, não respondem: um pedido pago também tem
+um log com `Pending`. A linha de um pedido se atualiza cerca de 20 segundos depois do log. No modo ES|QL:
+
+```sql
+FROM resilientorders-order-status
+  | WHERE attributes.Status == "Pending" AND @timestamp < NOW() - 1 minute
+```
+
 Para achar uma requisição: toda resposta da API traz o header `X-Trace-Id`, com o trace id (32 caracteres). No
 Discover, busque por `trace_id : "<valor do X-Trace-Id>"`. Ou, no modo ES|QL:
 
