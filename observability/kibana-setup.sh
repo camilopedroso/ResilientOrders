@@ -6,7 +6,10 @@
 #  termina. Pode rodar quantas vezes for preciso: cada chamada grava o mesmo
 #  resultado por cima do anterior.
 #
-#  O que ele faz, pela API do Kibana:
+#  O que ele faz:
+#    0. Pela API do Elasticsearch, declara os valores em dinheiro (Total e
+#       Amount) como número nos logs, antes de os painéis precisarem somá-los.
+#  E, pela API do Kibana:
 #    1. Cria o data view "ResilientOrders", que olha só os logs da aplicação
 #       (o data stream logs-resilientorders.otel-default, separado pelo
 #       coletor; veja observability/edot-collector.yml).
@@ -17,7 +20,9 @@
 set -eu
 
 KIBANA_URL="${KIBANA_URL:-http://kibana:5601}"
+ELASTICSEARCH_URL="${ELASTICSEARCH_URL:-http://elasticsearch:9200}"
 DATA_VIEW_ID="resilient-orders"
+DATA_STREAM="logs-resilientorders.otel-default"
 
 # O Kibana leva um ou dois minutos para subir. O depends_on do compose só
 # espera o container começar; aqui se espera a API responder de fato.
@@ -37,6 +42,69 @@ post() {
     -H "Content-Type: application/json" \
     "$@" -o /dev/null
 }
+
+# Uso: es <método> <caminho> [argumentos extras do curl...]
+es() {
+  method="$1"
+  path="$2"
+  shift 2
+  curl -fsS -X "$method" "$ELASTICSEARCH_URL$path" \
+    -H "Content-Type: application/json" \
+    "$@"
+}
+
+# 0. Total e Amount como double.
+# Por quê: o coletor já os converte de texto para número (veja
+# transform/numbers em observability/edot-collector.yml), mas, sem um
+# mapeamento declarado, o Elasticsearch escolhe o tipo pelo primeiro valor
+# que vê, e um número com casas decimais vira float: só uns 7 dígitos de
+# precisão, pouco para dinheiro. O double guarda 15.
+# Como: o template dos logs do OpenTelemetry (logs-otel@template, da
+# própria Elastic) inclui um componente "logs-otel@custom", que existe para
+# isto: personalizar sem mexer no template. Ele vale para todo data stream
+# logs-*.otel-*, mas só toca estes dois campos.
+# Por que um dynamic template (uma regra aplicada quando o campo aparece) e
+# não o campo declarado em "properties": declarar attributes.Total exige
+# redefinir o objeto "attributes", e a redefinição apaga o que os outros
+# componentes declaram dentro dele (o Elasticsearch recusa o template). A
+# regra não mexe no objeto: o campo continua atendendo também pelo nome
+# curto (Total, e não só attributes.Total).
+echo "Declarando Total e Amount como double nos logs..."
+es PUT /_component_template/logs-otel@custom -o /dev/null -d '{
+  "template": {
+    "mappings": {
+      "dynamic_templates": [
+        {
+          "money_as_double": {
+            "path_match": ["attributes.Total", "attributes.Amount"],
+            "mapping": { "type": "double" }
+          }
+        }
+      ]
+    }
+  },
+  "_meta": {
+    "description": "ResilientOrders: valores em dinheiro como double"
+  }
+}'
+
+# O template só vale para índices novos: o tipo de um campo nunca muda num
+# índice que já existe. Se o data stream já existe sem o double (a API
+# mandou logs antes de este script rodar, ou o volume é de antes desta
+# configuração), um rollover cria o índice novo, já com o double, e os
+# logs seguintes vão para ele.
+# Só o índice de escrita (o último da lista) importa: os antigos continuam
+# como estão, e olhá-los faria cada execução criar mais um índice.
+write_index=$(es GET "/_data_stream/$DATA_STREAM" 2>/dev/null \
+  | grep -o '"index_name":"[^"]*"' | tail -n 1 | cut -d '"' -f 4 || true)
+mapping=""
+if [ -n "$write_index" ]; then
+  mapping=$(es GET "/$write_index/_mapping/field/attributes.Total")
+fi
+if echo "$mapping" | grep -q '"type":"keyword"\|"type":"float"'; then
+  echo "Criando um índice novo para $DATA_STREAM (rollover)..."
+  es POST "/$DATA_STREAM/_rollover" -o /dev/null
+fi
 
 # 1. O data view. O id fixo e o "override" fazem a segunda execução
 # substituir o data view, em vez de criar outro igual.

@@ -57,6 +57,35 @@ processors:
             and instrumentation_scope.name ==
             "Microsoft.AspNetCore.HttpLogging.HttpLoggingMiddleware"
 
+  # Os valores em dinheiro como número, e não como texto.
+  # Por quê: Total (pedidos) e Amount (Pagamento) são decimal no C#, e o
+  # OTLP não tem um tipo decimal; o exportador do .NET os manda como texto
+  # ("26.25"). O Elasticsearch mapeia o campo pelo primeiro valor que vê, e
+  # um texto vira keyword: um campo que não se soma.
+  # Para que serve: os painéis de valor por hora e total pago somam o
+  # Total (passo 3.7).
+  # Por que aqui e não no código: o decimal é o tipo certo para dinheiro no
+  # domínio; a conversão é um detalhe do transporte até o Elasticsearch.
+  # O replace_pattern é uma garantia: com a cultura pt-BR, o decimal
+  # poderia chegar com vírgula ("26,25"), e o Double não o entenderia.
+  transform/numbers:
+    error_mode: ignore
+    log_statements:
+      - context: log
+        statements:
+          - >-
+            replace_pattern(log.attributes["Total"], ",", ".")
+            where IsString(log.attributes["Total"])
+          - >-
+            set(log.attributes["Total"], Double(log.attributes["Total"]))
+            where IsString(log.attributes["Total"])
+          - >-
+            replace_pattern(log.attributes["Amount"], ",", ".")
+            where IsString(log.attributes["Amount"])
+          - >-
+            set(log.attributes["Amount"], Double(log.attributes["Amount"]))
+            where IsString(log.attributes["Amount"])
+
   # Separa os logs da aplicação num data stream próprio. Sem isto, tudo cai
   # em logs-generic.otel-default, misturado.
   # Como: o exportador do Elasticsearch escolhe o data stream pelo atributo
@@ -165,9 +194,11 @@ service:
 
     # Logs: todos os que vimos nos passos 3.1 a 3.3 (HTTP logging, chamadas
     # ao Pagamento, fatos de negócio), cada um com o trace id da requisição.
-    # Os transforms trocam o nome do evento do HTTP logging e escolhem o
-    # data stream de cada log (ver acima).
+    # Os transforms trocam o nome do evento do HTTP logging, convertem os
+    # valores em dinheiro para número e escolhem o data stream de cada log
+    # (ver acima).
     logs:
       receivers: [otlp]
-      processors: [transform/event-names, transform/data-streams]
+      processors:
+        [transform/event-names, transform/numbers, transform/data-streams]
       exporters: [elasticsearch/otel]

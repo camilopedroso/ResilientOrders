@@ -160,8 +160,9 @@ services:
         condition: service_healthy
 
   kibana-setup:
-    # Roda uma vez e termina: cria o data view "ResilientOrders" (só os logs
-    # da aplicação), faz dele o padrão e escolhe as colunas do Discover. O
+    # Roda uma vez e termina: declara Total e Amount como número no
+    # Elasticsearch, cria o data view "ResilientOrders" (só os logs da
+    # aplicação), faz dele o padrão e escolhe as colunas do Discover. O
     # script, comentado, está em observability/kibana-setup.sh.
     # A imagem do próprio Kibana, só pelo curl e pelo shell que ela traz:
     # nada novo para baixar.

@@ -103,7 +103,8 @@ FROM logs-resilientorders.otel-* | WHERE trace_id == "<valor do X-Trace-Id>" | S
 ```
 
 A busca traz os logs da API e do Pagamento daquela requisição, em ordem. Os campos dos logs ficam em
-`attributes.*` e também atendem pelo nome curto (`CustomerId`, `Total`, `RequestBody`...). O trace, com o tempo de
+`attributes.*` e também atendem pelo nome curto (`CustomerId`, `Total`, `RequestBody`...). Os valores em dinheiro
+(`Total` e `Amount`) são números (`double`), e não texto: o coletor os converte, e o `kibana-setup` declara o tipo. O trace, com o tempo de
 cada etapa, fica em **Applications > Service inventory**, no serviço `resilient-orders-api`. Quando o Pagamento
 falha, o motivo fica no atributo `error.type` do span da chamada (`503`, `name_resolution_error`,
 `connection_error`...).
