@@ -215,7 +215,8 @@ Content-Type: application/json
 #   Com o container do Pagamento parado (docker compose stop payment), não há
 #   resposta, então não há registro da chamada; o Warning continua um só, o
 #   do PlaceOrderCommand: uma falha, um log. O motivo (conexão recusada,
-#   timeout) fica no trace da requisição, que chega ao Kibana no passo 3.
+#   timeout) fica no trace da requisição, no atributo error.type do span da
+#   chamada (veja "Traces" no README).
 #   E o pedido? Foi gravado como "Pending" antes da chamada, e ficou assim.
 #   Para ver, entre no banco e rode a consulta:
 #     docker compose exec db psql -U resilient_orders
@@ -236,3 +237,106 @@ PUT {{paymentApi}}/simulation
 Content-Type: application/json
 
 {}
+
+
+###
+# =============================================================================
+#  5. Dados para os dashboards do Kibana
+# =============================================================================
+#  Um roteiro que alimenta os dois dashboards (Analytics > Dashboards, no
+#  Kibana: veja "Dashboards" e "De onde vem cada painel" no README). Rode na
+#  ordem; repetir uma requisição (clicar de novo em "Send Request") engrossa
+#  os gráficos.
+#  Os clientes A e B são fixos, para aparecerem com mais de um pedido no
+#  "Top 10 clientes"; os outros pedidos usam um cliente novo a cada envio.
+#  Quando olhar:
+#    - os logs chegam ao Kibana em poucos segundos: total pago, valor por
+#      hora, top 10, latência, volume, erros e chamadas ao Pagamento;
+#    - o último status de cada pedido (o transform) se atualiza cerca de 20
+#      segundos depois;
+#    - um pedido só entra em "Pedidos presos em Pending" depois de 1 minuto
+#      (com o controle do topo em "1 minute");
+#    - CPU e memória são exportadas a cada 60 segundos.
+
+@clienteA = 0193b1d2-0000-7000-8000-00000000000a
+@clienteB = 0193b1d2-0000-7000-8000-00000000000b
+
+### 5.1 O Pagamento saudável (o mesmo que a 4.5)
+PUT {{paymentApi}}/simulation
+Content-Type: application/json
+
+{}
+
+### 5.2 O cliente A faz um pedido de 3 itens
+#   201 e "Paid": entra no total pago, no valor por hora e no top 10.
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+    "customerId": "{{clienteA}}",
+    "items": [
+        { "productId": "{{$guid}}", "quantity": 2, "unitPrice": 49.90 },
+        { "productId": "{{$guid}}", "quantity": 1, "unitPrice": 120.00 },
+        { "productId": "{{$guid}}", "quantity": 4, "unitPrice": 7.50 }
+    ]
+}
+
+### 5.3 O cliente B faz um pedido menor
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+    "customerId": "{{clienteB}}",
+    "items": [ { "productId": "{{$guid}}", "quantity": 1, "unitPrice": 35.00 } ]
+}
+
+### 5.4 O Pagamento fica lento: 1,5 segundo por autorização
+#   A latência dos pedidos sobe junto: veja o p95 do PlaceOrderCommand e o
+#   das chamadas ao Pagamento no dashboard técnico.
+PUT {{paymentApi}}/simulation
+Content-Type: application/json
+
+{
+  "latencyMs": 1500
+}
+
+### 5.5 O cliente A faz outro pedido, com o Pagamento lento
+#   201 e "Paid", depois de uns 1,5 segundo.
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+    "customerId": "{{clienteA}}",
+    "items": [ { "productId": "{{$guid}}", "quantity": 1, "unitPrice": 89.90 } ]
+}
+
+### 5.6 O Pagamento sai do ar
+PUT {{paymentApi}}/simulation
+Content-Type: application/json
+
+{
+  "isUnavailable": true
+}
+
+### 5.7 Um pedido com o Pagamento fora do ar
+#   503 com Payment.Unavailable: sobe a taxa de erro, aparece em "Erros mais
+#   comuns" e em "Chamadas ao Pagamento por status" (503). O pedido fica em
+#   Pending e, depois de 1 minuto, aparece em "Pedidos presos em Pending".
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+    "customerId": "{{$guid}}",
+    "items": [ { "productId": "{{$guid}}", "quantity": 2, "unitPrice": 15.00 } ]
+}
+
+### 5.8 O Pagamento volta ao normal
+PUT {{paymentApi}}/simulation
+Content-Type: application/json
+
+{}
+
+### 5.9 A leitura de um pedido que não existe
+#   404 com Order.NotFound: aparece em "Erros mais comuns" e no volume do
+#   GetOrderByIdQuery.
+GET {{api}}/orders/0193b1d2-0000-7000-8000-0000000000ff
