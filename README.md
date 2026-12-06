@@ -108,6 +108,22 @@ cada etapa, fica em **Applications > Service inventory**, no serviço `resilient
 falha, o motivo fica no atributo `error.type` do span da chamada (`503`, `name_resolution_error`,
 `connection_error`...).
 
+O tempo gasto no banco também fica no trace, e só nele (de propósito, sem log): o Npgsql cria um span para cada ida ao
+PostgreSQL, com o comando e a tabela no nome. No `POST api/Orders` aparecem dois, em volta da chamada ao Pagamento:
+`INSERT orders.orders, INSERT orders.order_items`, que grava o pedido como `Pending`, e `UPDATE orders.orders`, que o
+marca como `Paid`. No `GET`, um, `SELECT orders.orders`. Quando o pool precisa abrir uma conexão nova, aparece também
+um `CONNECT resilient_orders`. O SQL fica no atributo
+`db.query.text`, com os marcadores (`$1`, `$2`...) e nunca com os valores; o coletor o copia para `db.statement`, o
+nome que a tela de APM procura. Os spans ficam em `traces-*`, fora do data view ResilientOrders. Para vê-los no
+Discover, use o modo ES|QL:
+
+```sql
+FROM traces-* | WHERE trace_id == "<valor do X-Trace-Id>" | SORT @timestamp
+  | KEEP @timestamp, name, scope.name, duration, attributes.db.query.text
+```
+
+A `duration` está em nanossegundos.
+
 Quando a chamada ao Pagamento termina com exceção (container parado, cancelamento), aparece também um documento
 com `event_name` igual a `exception` e sem nível. Ele não é um log: é o evento de exceção que o `HttpClient` grava
 no span, transformado pelo coletor num erro da aba **Errors** do APM, com a mensagem e o stack trace. O coletor o

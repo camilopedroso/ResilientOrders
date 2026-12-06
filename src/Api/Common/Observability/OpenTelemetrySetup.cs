@@ -79,7 +79,22 @@ internal static class OpenTelemetrySetup
             // O PaymentGateway não loga o motivo de propósito: a falha já
             // tem um log, o Warning do LoggingDecorator, e um segundo log
             // seria a mesma falha duas vezes.
-            .AddSource("System.Net.Http");
+            .AddSource("System.Net.Http")
+            // Um span para cada ida ao PostgreSQL, criado pelo próprio Npgsql
+            // pela fonte "Npgsql"; basta escutá-la, como a do HttpClient.
+            // Por quê: a duração do banco fica só no trace, sem log
+            // (decisão do passo 3.6). Um log por chamada ao banco seria
+            // ruído na análise dos logs.
+            // Para que serve: no trace de uma requisição, cada batch do
+            // UnitOfWork (o pedido gravado como Pending, depois o update
+            // para Paid) e cada leitura do OrderQueries aparecem com a sua
+            // duração. O SQL vai no span com os marcadores ($1, $2), nunca
+            // com os valores.
+            // Onde é usado: no APM do Kibana, no trace da requisição (os
+            // spans ficam em traces-*, fora do data view ResilientOrders).
+            // O pacote Npgsql.OpenTelemetry não é preciso: o AddNpgsql()
+            // dele só faz este mesmo AddSource("Npgsql").
+            .AddSource("Npgsql");
     }
 
     /// <summary>

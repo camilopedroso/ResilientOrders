@@ -98,6 +98,27 @@ processors:
             "resilientorders")
             where spanevent.name == "exception"
 
+  # O SQL dos spans do banco também no nome antigo do atributo.
+  # Por quê: o Npgsql 10 grava o SQL em db.query.text, o nome novo das
+  # convenções do OpenTelemetry, e a tela de APM do Kibana ainda procura o
+  # nome antigo, db.statement. Sem a cópia, o detalhe do span não mostra o
+  # SQL.
+  # Para que serve: o SQL completo aparece no detalhe de cada span do banco
+  # (o nome do span só traz o comando e a tabela, como INSERT
+  # orders.orders; veja o DatabaseTracing, na Infrastructure).
+  # Onde é usado: antes do processor elasticapm (ver o pipeline de traces).
+  # O original fica: a busca por ES|QL (attributes.db.query.text) continua
+  # valendo.
+  transform/db-statement:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        statements:
+          - >-
+            set(span.attributes["db.statement"],
+            span.attributes["db.query.text"])
+            where span.attributes["db.query.text"] != nil
+
 connectors:
   # Um connector é exportador de um pipeline e receptor de outro. Este lê os
   # traces e gera métricas já agregadas (latência por endpoint, taxa de
@@ -126,7 +147,8 @@ service:
     # connector, que gera as métricas agregadas.
     traces:
       receivers: [otlp]
-      processors: [transform/apm-errors, elasticapm]
+      processors:
+        [transform/apm-errors, transform/db-statement, elasticapm]
       exporters: [elasticapm, elasticsearch/otel]
 
     # Métricas enviadas pela própria aplicação.

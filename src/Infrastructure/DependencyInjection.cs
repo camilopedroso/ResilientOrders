@@ -95,7 +95,12 @@ public static class DependencyInjection
                     $"Connection string '{ConnectionStringName}' "
                     + "não encontrada.");
 
-            return NpgsqlDataSource.Create(connectionString);
+            // O builder, e não NpgsqlDataSource.Create, para dar nome aos
+            // spans do banco (INSERT orders.orders, no lugar de "postgresql").
+            NpgsqlDataSourceBuilder builder = new(connectionString);
+            builder.ConfigureTracing(DatabaseTracing.Configure);
+
+            return builder.Build();
         }
     }
 
