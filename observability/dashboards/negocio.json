@@ -1,0 +1,81 @@
+{
+  "title": "ResilientOrders: negócio",
+  "description": "Valor por hora, total pago, os 10 clientes que mais pagaram e os pedidos presos em Pending.",
+  "time_range": { "from": "now-24h", "to": "now" },
+  "pinned_panels": [
+    {
+      "type": "esql_control",
+      "config": {
+        "title": "Presos há mais de",
+        "control_type": "STATIC_VALUES",
+        "variable_name": "limite",
+        "variable_type": "values",
+        "available_options": ["1 minute", "24 hours"],
+        "selected_options": ["1 minute"]
+      }
+    }
+  ],
+  "panels": [
+    {
+      "type": "vis",
+      "grid": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "config": {
+        "type": "metric",
+        "title": "Total pago",
+        "data_source": {
+          "type": "esql",
+          "query": "FROM logs-resilientorders.otel-* | WHERE event_name == \"OrderStatusChanged\" AND Status == \"Paid\" | STATS `Total pago` = SUM(Total)"
+        },
+        "metrics": [{ "type": "primary", "column": "Total pago" }]
+      }
+    },
+    {
+      "type": "vis",
+      "grid": { "x": 12, "y": 0, "w": 36, "h": 8 },
+      "config": {
+        "type": "xy",
+        "title": "Valor dos pedidos por hora",
+        "layers": [
+          {
+            "type": "bar",
+            "data_source": {
+              "type": "esql",
+              "query": "FROM logs-resilientorders.otel-* | WHERE event_name == \"OrderPlaced\" | STATS Valor = SUM(Total) BY Hora = BUCKET(@timestamp, 1 hour)"
+            },
+            "x": { "column": "Hora" },
+            "y": [{ "column": "Valor" }]
+          }
+        ]
+      }
+    },
+    {
+      "type": "vis",
+      "grid": { "x": 0, "y": 8, "w": 24, "h": 14 },
+      "config": {
+        "type": "data_table",
+        "title": "Top 10 clientes (valor pago)",
+        "data_source": {
+          "type": "esql",
+          "query": "FROM logs-resilientorders.otel-* | WHERE event_name == \"OrderStatusChanged\" AND Status == \"Paid\" | STATS `Valor pago` = SUM(Total), Pedidos = COUNT(*) BY Cliente = CustomerId | SORT `Valor pago` DESC | LIMIT 10"
+        },
+        "rows": [{ "column": "Cliente" }],
+        "metrics": [{ "column": "Valor pago" }, { "column": "Pedidos" }]
+      }
+    },
+    {
+      "type": "vis",
+      "grid": { "x": 24, "y": 8, "w": 24, "h": 14 },
+      "config": {
+        "type": "data_table",
+        "title": "Pedidos presos em Pending",
+        "time_range": { "from": "now-1y", "to": "now" },
+        "data_source": {
+          "type": "esql",
+          "query": "FROM resilientorders-order-status | WHERE attributes.Status == \"Pending\" AND @timestamp < NOW() - TO_TIMEDURATION(?limite) | SORT @timestamp | KEEP @timestamp, attributes.OrderId, attributes.CustomerId, attributes.Total | RENAME @timestamp AS Desde, attributes.OrderId AS Pedido, attributes.CustomerId AS Cliente, attributes.Total AS Total"
+        },
+        "rows": [{ "column": "Desde" }, { "column": "Pedido" }, { "column": "Cliente" }],
+        "metrics": [{ "column": "Total" }]
+      }
+    }
+  ]
+}

@@ -105,6 +105,12 @@ FROM resilientorders-order-status
   | WHERE attributes.Status == "Pending" AND @timestamp < NOW() - 1 minute
 ```
 
+Os dashboards ficam em **Analytics > Dashboards**, criados pelo `kibana-setup` a partir dos arquivos de
+[`observability/dashboards/`](observability/dashboards/), um por dashboard. O **ResilientOrders: negócio** mostra o
+total pago, o valor dos pedidos por hora, os 10 clientes que mais pagaram e os pedidos presos em `Pending`, com um
+controle no topo para o limite (1 minuto, para a demonstração, ou 24 horas). Os arquivos são a fonte da verdade: uma
+mudança feita pela tela do Kibana é desfeita na próxima subida do compose, se não voltar para o arquivo.
+
 Para achar uma requisição: toda resposta da API traz o header `X-Trace-Id`, com o trace id (32 caracteres). No
 Discover, busque por `trace_id : "<valor do X-Trace-Id>"`. Ou, no modo ES|QL:
 

@@ -18,6 +18,7 @@
 #    2. Faz dele o data view padrão: o Discover já abre nele.
 #    3. Escolhe as colunas que o Discover mostra quando abre: o serviço, o
 #       nome do evento, o nível, o cliente, o pedido e a mensagem.
+#    4. Cria (ou atualiza) os dashboards de observability/dashboards/.
 # =============================================================================
 set -eu
 
@@ -230,5 +231,27 @@ post /api/kibana/settings \
     ]
   }
 }'
+
+# 4. Os dashboards, um arquivo JSON por dashboard. O id vem do nome do
+# arquivo (negocio.json vira resilient-orders-negocio), e o PUT com id
+# fixo cria o dashboard na primeira execução e o substitui nas seguintes:
+# o arquivo no repositório é a fonte da verdade.
+# Por que esta API (a de dashboards, nova no Kibana 9) e não a exportação
+# em NDJSON: o JSON dela é legível, com a consulta ES|QL de cada painel à
+# vista, fácil de revisar num diff. O NDJSON guarda cada painel como um
+# JSON escapado dentro de uma string. O custo: a API é nova, e o formato
+# pode mudar numa versão futura do Kibana (as imagens estão fixadas na
+# 9.5.7).
+# Uma mudança feita pela tela do Kibana é desfeita na próxima execução:
+# para ficar, ela precisa voltar para o arquivo.
+for file in /setup/dashboards/*.json; do
+  name=$(basename "$file" .json)
+  echo "Criando o dashboard $name..."
+  curl -fsS -X PUT "$KIBANA_URL/api/dashboards/resilient-orders-$name" \
+    -H "kbn-xsrf: true" \
+    -H "Content-Type: application/json" \
+    -H "elastic-api-version: 2023-10-31" \
+    --data-binary "@$file" -o /dev/null
+done
 
 echo "Kibana pronto."
