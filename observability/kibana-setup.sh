@@ -8,7 +8,8 @@
 #
 #  O que ele faz, pela API do Elasticsearch:
 #    0. Declara os valores em dinheiro (Total e Amount) como número nos
-#       logs, antes de os painéis precisarem somá-los.
+#       logs, antes de os painéis precisarem somá-los, e o @timestamp com
+#       nanossegundos, para os logs saírem na ordem em que foram escritos.
 #    0.1 Cria o transform do último status de cada pedido: um índice com
 #        uma linha por pedido, base do painel "pedidos presos em Pending".
 #  E, pela API do Kibana:
@@ -73,10 +74,26 @@ es() {
 # componentes declaram dentro dele (o Elasticsearch recusa o template). A
 # regra não mexe no objeto: o campo continua atendendo também pelo nome
 # curto (Total, e não só attributes.Total).
-echo "Declarando Total e Amount como double nos logs..."
+#
+# E o @timestamp com nanossegundos (date_nanos).
+# Por quê: o OpenTelemetry manda o horário de cada log com nanossegundos,
+# mas o tipo padrão, date, guarda só milissegundos. Os logs de uma
+# requisição costumam cair no mesmo milissegundo, e num empate o
+# Elasticsearch não garante ordem: no Discover, o OrderPlaced aparecia no
+# meio dos logs do Pagamento, embora tivesse sido escrito antes deles.
+# Para que serve: com os nanossegundos, ordenar pelo @timestamp mostra os
+# logs na ordem em que foram escritos, sem precisar do observed_timestamp
+# (que o OpenTelemetry também manda com nanossegundos, mas que os erros do
+# APM não têm).
+# Aqui "properties" pode ser usado: o @timestamp fica fora do objeto
+# attributes.
+echo "Declarando Total e Amount como double e o @timestamp em ns..."
 es PUT /_component_template/logs-otel@custom -o /dev/null -d '{
   "template": {
     "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date_nanos" }
+      },
       "dynamic_templates": [
         {
           "money_as_double": {
@@ -88,24 +105,28 @@ es PUT /_component_template/logs-otel@custom -o /dev/null -d '{
     }
   },
   "_meta": {
-    "description": "ResilientOrders: valores em dinheiro como double"
+    "description": "ResilientOrders: dinheiro como double, @timestamp em ns"
   }
 }'
 
 # O template só vale para índices novos: o tipo de um campo nunca muda num
-# índice que já existe. Se o data stream já existe sem o double (a API
-# mandou logs antes de este script rodar, ou o volume é de antes desta
-# configuração), um rollover cria o índice novo, já com o double, e os
-# logs seguintes vão para ele.
+# índice que já existe. Se o data stream já existe sem o double ou sem os
+# nanossegundos (a API mandou logs antes de este script rodar, ou o volume
+# é de antes desta configuração), um rollover cria o índice novo, já com
+# os tipos certos, e os logs seguintes vão para ele. Os logs antigos
+# continuam no índice antigo, como estavam.
 # Só o índice de escrita (o último da lista) importa: os antigos continuam
 # como estão, e olhá-los faria cada execução criar mais um índice.
 write_index=$(es GET "/_data_stream/$DATA_STREAM" 2>/dev/null \
   | grep -o '"index_name":"[^"]*"' | tail -n 1 | cut -d '"' -f 4 || true)
-mapping=""
+money=""
+timestamp=""
 if [ -n "$write_index" ]; then
-  mapping=$(es GET "/$write_index/_mapping/field/attributes.Total")
+  money=$(es GET "/$write_index/_mapping/field/attributes.Total")
+  timestamp=$(es GET "/$write_index/_mapping/field/@timestamp")
 fi
-if echo "$mapping" | grep -q '"type":"keyword"\|"type":"float"'; then
+if echo "$money" | grep -q '"type":"keyword"\|"type":"float"' \
+  || echo "$timestamp" | grep -q '"type":"date"'; then
   echo "Criando um índice novo para $DATA_STREAM (rollover)..."
   es POST "/$DATA_STREAM/_rollover" -o /dev/null
 fi

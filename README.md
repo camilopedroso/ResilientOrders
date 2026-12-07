@@ -108,7 +108,9 @@ logs de quando um serviço sobe ou para ("Application started", "Application is 
 
 Os campos dos logs ficam em `attributes.*` e também atendem pelo nome curto (`CustomerId`, `Total`, `RequestBody`...).
 Os valores em dinheiro (`Total` e `Amount`) são números (`double`), e não texto: o coletor os converte, e o
-`kibana-setup` declara o tipo.
+`kibana-setup` declara o tipo. Ele também declara o `@timestamp` com nanossegundos (`date_nanos`): os logs de uma
+requisição costumam cair no mesmo milissegundo, e só com os nanossegundos a ordem pelo `@timestamp` é a ordem em que
+foram escritos.
 
 Para achar uma requisição: toda resposta da API traz o header `X-Trace-Id`, com o trace id (32 caracteres). No
 Discover, busque por `trace_id : "<valor do X-Trace-Id>"`. Ou, no modo ES|QL:
