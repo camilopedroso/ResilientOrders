@@ -1,6 +1,6 @@
 {
   "title": "ResilientOrders: técnico",
-  "description": "Latência (p50, p95, p99) e volume por caso de uso, taxa de erro e erros mais comuns, chamadas ao Pagamento, latência por versão, CPU e memória.",
+  "description": "Latência (p50, p95, p99) e volume por caso de uso, taxa de erro e erros mais comuns, chamadas ao Pagamento, latência por versão.",
   "time_range": { "from": "now-24h", "to": "now" },
   "panels": [
     {
@@ -137,46 +137,6 @@
           { "column": "Requisições" },
           { "column": "p95" },
           { "column": "Desde" }
-        ]
-      }
-    },
-    {
-      "type": "vis",
-      "grid": { "x": 0, "y": 42, "w": 24, "h": 12 },
-      "config": {
-        "type": "xy",
-        "title": "CPU (% de um núcleo)",
-        "layers": [
-          {
-            "type": "line",
-            "data_source": {
-              "type": "esql",
-              "query": "TS metrics-generic.otel-* | WHERE service.name LIKE \"resilient-orders*\" | STATS cpu = SUM(RATE(metrics.dotnet.process.cpu.time)) BY Tempo = TBUCKET(1 minute), `Serviço` = service.name | EVAL CPU = ROUND(cpu * 100, 2) | KEEP Tempo, `Serviço`, CPU"
-            },
-            "x": { "column": "Tempo" },
-            "y": [{ "column": "CPU" }],
-            "breakdown_by": { "column": "Serviço" }
-          }
-        ]
-      }
-    },
-    {
-      "type": "vis",
-      "grid": { "x": 24, "y": 42, "w": 24, "h": 12 },
-      "config": {
-        "type": "xy",
-        "title": "Memória (working set, MB)",
-        "layers": [
-          {
-            "type": "line",
-            "data_source": {
-              "type": "esql",
-              "query": "FROM metrics-generic.otel-* | WHERE metrics.dotnet.process.memory.working_set IS NOT NULL AND service.name LIKE \"resilient-orders*\" | STATS MB = ROUND(AVG(metrics.dotnet.process.memory.working_set) / 1048576, 1) BY Tempo = BUCKET(@timestamp, 50, ?_tstart, ?_tend), `Serviço` = service.name"
-            },
-            "x": { "column": "Tempo" },
-            "y": [{ "column": "MB" }],
-            "breakdown_by": { "column": "Serviço" }
-          }
         ]
       }
     }

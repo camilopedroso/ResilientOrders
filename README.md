@@ -89,7 +89,7 @@ grava o mesmo resultado por cima do anterior.
 
 ### Como os dados chegam
 
-A API e o Pagamento mandam traces, logs e métricas por OpenTelemetry (OTLP) ao EDOT Collector, nas portas 4317 (gRPC)
+A API e o Pagamento mandam traces e logs por OpenTelemetry (OTLP) ao EDOT Collector, nas portas 4317 (gRPC)
 e 4318 (HTTP), e ele os grava no Elasticsearch; a configuração, comentada, está em
 [`observability/edot-collector.yml`](observability/edot-collector.yml). Os serviços só fazem isso quando a variável
 `OTEL_EXPORTER_OTLP_ENDPOINT` existe: no compose ela aponta para `http://edot-collector:4317`; com `dotnet run`, o
@@ -146,22 +146,6 @@ FROM traces-* | WHERE trace_id == "<valor do X-Trace-Id>" | SORT @timestamp
 
 A `duration` está em nanossegundos.
 
-### Métricas
-
-A API e o Pagamento também mandam as métricas do runtime do .NET (o meter `System.Runtime`, publicado pelo próprio
-.NET desde a versão 9): tempo de CPU, memória (working set), GC e threads, a cada 60 segundos, para
-`metrics-generic.otel-default`. A tabela de instâncias do APM continua mostrando N/A em CPU e memória: ela lê métricas
-do host (`system.cpu.utilization`), que o SDK do .NET não gera. Os valores aparecem no dashboard técnico ou, no modo
-ES|QL:
-
-```sql
-TS metrics-generic.otel-* | WHERE service.name LIKE "resilient-orders*"
-  | STATS cpu = SUM(RATE(metrics.dotnet.process.cpu.time)) BY service.name, minuto = TBUCKET(1 minute)
-```
-
-O `cpu` é a fração de um núcleo (0,5 = meio núcleo ocupado). A memória fica em
-`metrics.dotnet.process.memory.working_set`, em bytes.
-
 ### O último status de cada pedido
 
 O `kibana-setup` também liga um transform do Elasticsearch que mantém o índice `resilientorders-order-status`, com
@@ -182,8 +166,7 @@ Os dashboards ficam em **Analytics > Dashboards**, criados pelo `kibana-setup` a
 - **ResilientOrders: negócio**: o total pago, o valor dos pedidos por hora, os 10 clientes que mais pagaram e os
   pedidos presos em `Pending`, com um controle no topo para o limite (1 minuto, para a demonstração, ou 24 horas).
 - **ResilientOrders: técnico**: a latência (p50, p95, p99) e o volume por caso de uso, a taxa de erro e os erros mais
-  comuns, as chamadas ao Pagamento por status, a latência por versão (o hash do commit), a CPU e a memória de cada
-  serviço. Para comparar períodos, use o seletor de período do Kibana.
+  comuns, as chamadas ao Pagamento por status, a latência por versão (o hash do commit). Para comparar períodos, use o seletor de período do Kibana.
 
 Os arquivos são a fonte da verdade: uma mudança feita pela tela do Kibana é desfeita na próxima subida do compose, se
 não voltar para o arquivo. Para gerar dados para os dois, a seção 5 de [`_requests/orders.rest`](_requests/orders.rest)
@@ -202,7 +185,6 @@ Cada painel aponta para o lugar exato do código que gera os seus dados:
 | Técnico | Taxa de erro, volume, latência por caso de uso, latência por versão | Logs `RequestCompleted` e `RequestFailed` | `RequestName`, `ElapsedMs`, `service.version` | [`LoggingDecorator`](src/Application/Common/Decorators/LoggingDecorator.cs), definido em [`RequestLogs`](src/Application/Common/Decorators/RequestLogs.cs) |
 | Técnico | Erros mais comuns | Log `RequestFailed` | `ErrorCodes` | `LoggingDecorator` (`RequestLogs`) |
 | Técnico | Chamadas ao Pagamento por status, latência do Pagamento | Log `PaymentCallCompleted` | `StatusCode`, `ElapsedMs` | [`PaymentHttpLoggingHandler`](src/Infrastructure/Payments/PaymentHttpLoggingHandler.cs), definido em [`PaymentLogs`](src/Infrastructure/Payments/PaymentLogs.cs) |
-| Técnico | CPU, memória | Métricas `dotnet.process.cpu.time` e `dotnet.process.memory.working_set` | `service.name` | O runtime do .NET, escutado no [`OpenTelemetrySetup`](src/Api/Common/Observability/OpenTelemetrySetup.cs) da API e no do Pagamento |
 
 ## Como testar
 

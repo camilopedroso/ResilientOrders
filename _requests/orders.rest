@@ -255,8 +255,7 @@ Content-Type: application/json
 #    - o último status de cada pedido (o transform) se atualiza cerca de 20
 #      segundos depois;
 #    - um pedido só entra em "Pedidos presos em Pending" depois de 1 minuto
-#      (com o controle do topo em "1 minute");
-#    - CPU e memória são exportadas a cada 60 segundos.
+#      (com o controle do topo em "1 minute").
 
 @clienteA = 0193b1d2-0000-7000-8000-00000000000a
 @clienteB = 0193b1d2-0000-7000-8000-00000000000b
