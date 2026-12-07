@@ -166,7 +166,7 @@ public static partial void OrderPlaced(
     int itemCount, string status);
 ```
 
-**[LoggerMessage]** is an attribute read by a *source generator*.
+**[LoggerMessage]** is an attribute (what many people call a decorator, since it "decorates" the method), read by a *source generator*.
 
 For those who have never come across one: a source generator is a piece of code that runs **inside the compiler**, during the build. It reads the code you wrote and writes more C# code, which is compiled along with it, as if you had typed it yourself. Here, you only declare the method, with **partial** and no body, and the generator writes the body. The difference from the usual magic (reflection, which figures things out while the program is already running) is that everything happens before the program even exists: in production there's no discovery at all, just plain code. And nothing is hidden: the generated code shows up in Visual Studio, under **Dependencies > Analyzers**, for anyone who wants to read it.
 

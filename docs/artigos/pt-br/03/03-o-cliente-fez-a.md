@@ -165,7 +165,7 @@ public static partial void OrderPlaced(
     int itemCount, string status);
 ```
 
-O **[LoggerMessage]** é um atributo lido por um *source generator*. 
+O **[LoggerMessage]** é um atributo (o que muita gente chama de decorator, porque ele "decora" o método), lido por um *source generator*. 
 
 Para quem nunca esbarrou num: um source generator é um pedaço de código que roda **dentro do compilador**, durante o build. Ele lê o código que você escreveu e escreve mais código C#, que é compilado junto, como se você mesmo o tivesse digitado. Aqui, você só declara o método, com **partial** e sem corpo, e o gerador escreve o corpo. A diferença para a mágica de sempre (a reflection, que descobre as coisas com o programa já rodando) é que tudo acontece antes de o programa existir: em produção não há descoberta nenhuma, só código comum. E nada fica escondido: o código gerado aparece no Visual Studio, em **Dependencies > Analyzers**, para quem quiser ler.
 
