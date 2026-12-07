@@ -1,0 +1,86 @@
+<!doctype html>
+<!--
+  Source of the image docs/artigos/en/03/images/03-seven-entries.png (1200x675, generated at scale 2).
+  To generate it again, from the repository root:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/en/03/images/03-seven-entries.png docs/artigos/en/03/images/sources/03-seven-entries.html
+  (on Windows, Chrome is at "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:34px;font-weight:700;fill:#17202a}
+  .s{font-size:19px;fill:#5d6875}
+  .h{font-size:16px;font-weight:700;fill:#5d6875;letter-spacing:1px}
+  .n{font-size:20px;font-weight:700;fill:#8796a8}
+  .ev{font-family:Consolas,monospace;font-size:19px;font-weight:700;fill:#17202a}
+  .r{font-size:18px;fill:#33404d}
+  .chip{font-size:15px;font-weight:700;fill:#fff}
+  .m{font-size:17px;fill:#5d6875}
+  .code{font-family:Consolas,monospace;font-size:17px;font-weight:700;fill:#2f5bd3}
+</style></head>
+<body>
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <text x="60" y="66" class="t">One order, seven entries</text>
+  <text x="60" y="100" class="s">A successful POST /api/orders, in the order each entry was written.</text>
+
+  <rect x="60" y="124" width="1080" height="480" rx="18" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+
+  <rect x="80" y="142" width="1040" height="42" rx="8" fill="#eef1f5"/>
+  <text x="100" y="169" class="h">#</text>
+  <text x="140" y="169" class="h">SERVICE</text>
+  <text x="290" y="169" class="h">EVENT_NAME</text>
+  <text x="660" y="169" class="h">WHAT IT TELLS</text>
+
+  <!-- 1 -->
+  <rect x="80" y="192" width="1040" height="52" rx="8" fill="#f7f8fa"/>
+  <text x="100" y="225" class="n">1</text>
+  <rect x="140" y="204" width="110" height="28" rx="14" fill="#2f5bd3"/><text x="195" y="224" text-anchor="middle" class="chip">API</text>
+  <text x="290" y="225" class="ev">OrderPlaced</text>
+  <text x="660" y="225" class="r">Order saved as Pending: 21.00, 2 items</text>
+
+  <!-- 2 -->
+  <rect x="80" y="250" width="1040" height="52" rx="8" fill="#f7f8fa"/>
+  <text x="100" y="283" class="n">2</text>
+  <rect x="140" y="262" width="110" height="28" rx="14" fill="#b25e09"/><text x="195" y="282" text-anchor="middle" class="chip">PAYMENT</text>
+  <text x="290" y="283" class="ev">PaymentAuthorizationCompleted</text>
+  <text x="660" y="283" class="r">Charge of 21.00 approved</text>
+
+  <!-- 3 -->
+  <rect x="80" y="308" width="1040" height="52" rx="8" fill="#f7f8fa"/>
+  <text x="100" y="341" class="n">3</text>
+  <rect x="140" y="320" width="110" height="28" rx="14" fill="#b25e09"/><text x="195" y="340" text-anchor="middle" class="chip">PAYMENT</text>
+  <text x="290" y="341" class="ev">RequestResponse</text>
+  <text x="660" y="341" class="r">POST /api/payments → 200, with the bodies</text>
+
+  <!-- 4 -->
+  <rect x="80" y="366" width="1040" height="52" rx="8" fill="#f7f8fa"/>
+  <text x="100" y="399" class="n">4</text>
+  <rect x="140" y="378" width="110" height="28" rx="14" fill="#2f5bd3"/><text x="195" y="398" text-anchor="middle" class="chip">API</text>
+  <text x="290" y="399" class="ev">PaymentCallCompleted</text>
+  <text x="660" y="399" class="r">Payment responded 200 in 0.7 ms</text>
+
+  <!-- 5 -->
+  <rect x="80" y="424" width="1040" height="52" rx="8" fill="#f7f8fa"/>
+  <text x="100" y="457" class="n">5</text>
+  <rect x="140" y="436" width="110" height="28" rx="14" fill="#2f5bd3"/><text x="195" y="456" text-anchor="middle" class="chip">API</text>
+  <text x="290" y="457" class="ev">OrderStatusChanged</text>
+  <text x="660" y="457" class="r">Pending → Paid, with the total of 21.00</text>
+
+  <!-- 6 -->
+  <rect x="80" y="482" width="1040" height="52" rx="8" fill="#f7f8fa"/>
+  <text x="100" y="515" class="n">6</text>
+  <rect x="140" y="494" width="110" height="28" rx="14" fill="#2f5bd3"/><text x="195" y="514" text-anchor="middle" class="chip">API</text>
+  <text x="290" y="515" class="ev">RequestCompleted</text>
+  <text x="660" y="515" class="r">PlaceOrderCommand completed in 5.8 ms</text>
+
+  <!-- 7 -->
+  <rect x="80" y="540" width="1040" height="52" rx="8" fill="#f7f8fa"/>
+  <text x="100" y="573" class="n">7</text>
+  <rect x="140" y="552" width="110" height="28" rx="14" fill="#2f5bd3"/><text x="195" y="572" text-anchor="middle" class="chip">API</text>
+  <text x="290" y="573" class="ev">RequestResponse</text>
+  <text x="660" y="573" class="r">POST /api/orders → 201, with the bodies</text>
+
+  <text x="60" y="642" class="m">All with the same trace_id: <tspan class="code">12b5ec520cc2e970ad0332a16f830b4d</tspan></text>
+</svg>
+</body></html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<!--
+  Fonte da imagem docs/artigos/pt-br/03/imagens/03-capa.png (1280x720, gerada em escala 2): o cabeçalho do artigo 03.
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1280,720 --screenshot=docs/artigos/pt-br/03/imagens/03-capa.png docs/artigos/pt-br/03/imagens/fontes/03-capa.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#0f1b3d}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .kicker{font-size:20px;font-weight:700;letter-spacing:3px;fill:#f0a24a}
+  .title{font-size:54px;font-weight:700;fill:#ffffff}
+  .sub{font-size:24px;fill:#b9c6e8}
+  .foot{font-size:18px;fill:#8796bf}
+  .lbl{font-size:15px;font-weight:700;letter-spacing:2px}
+  .ev{font-family:Consolas,monospace;font-size:18px;font-weight:700;fill:#ffffff}
+  .code{font-family:Consolas,monospace;font-size:15px;fill:#b9c6e8}
+</style></head>
+<body>
+<svg width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1c2c5c" stroke-width="1"/></pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#2f5bd3" stop-opacity="0.45"/><stop offset="1" stop-color="#2f5bd3" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+
+  <text x="80" y="200" class="kicker">SÉRIE EM PÚBLICO · PASSO 3 · LOGS</text>
+  <text x="80" y="280" class="title">"O cliente fez A,</text>
+  <text x="80" y="348" class="title">e a plataforma</text>
+  <text x="80" y="416" class="title">respondeu B"</text>
+  <text x="80" y="480" class="sub">Logs que contam a história inteira</text>
+  <text x="80" y="640" class="foot">HTTP logging · trace id · [LoggerMessage] · uma falha, um log</text>
+
+  <circle cx="1010" cy="370" r="250" fill="url(#glow)"/>
+
+  <!-- o fio: o trace id -->
+  <text x="790" y="118" class="lbl" fill="#f0a24a">TRACE ID 12b5ec52…</text>
+  <line x1="800" y1="140" x2="800" y2="622" stroke="#f0a24a" stroke-width="3"/>
+
+  <g>
+    <circle cx="800" cy="168" r="7" fill="#f0a24a"/>
+    <rect x="824" y="146" width="380" height="44" rx="10" fill="#16264f" stroke="#5b83f0" stroke-width="2"/>
+    <text x="842" y="175" class="ev">OrderPlaced</text>
+    <text x="1186" y="175" text-anchor="end" class="code">Pending</text>
+  </g>
+  <g>
+    <circle cx="800" cy="236" r="7" fill="#f0a24a"/>
+    <rect x="824" y="214" width="380" height="44" rx="10" fill="#2a1f12" stroke="#f0a24a" stroke-width="2"/>
+    <text x="842" y="243" class="ev">PaymentAuthorization…</text>
+    <text x="1186" y="243" text-anchor="end" class="code">Approved</text>
+  </g>
+  <g>
+    <circle cx="800" cy="304" r="7" fill="#f0a24a"/>
+    <rect x="824" y="282" width="380" height="44" rx="10" fill="#2a1f12" stroke="#f0a24a" stroke-width="2"/>
+    <text x="842" y="311" class="ev">RequestResponse</text>
+    <text x="1186" y="311" text-anchor="end" class="code">200</text>
+  </g>
+  <g>
+    <circle cx="800" cy="372" r="7" fill="#f0a24a"/>
+    <rect x="824" y="350" width="380" height="44" rx="10" fill="#16264f" stroke="#5b83f0" stroke-width="2"/>
+    <text x="842" y="379" class="ev">PaymentCallCompleted</text>
+    <text x="1186" y="379" text-anchor="end" class="code">0,7 ms</text>
+  </g>
+  <g>
+    <circle cx="800" cy="440" r="7" fill="#f0a24a"/>
+    <rect x="824" y="418" width="380" height="44" rx="10" fill="#16264f" stroke="#5b83f0" stroke-width="2"/>
+    <text x="842" y="447" class="ev">OrderStatusChanged</text>
+    <text x="1186" y="447" text-anchor="end" class="code">Paid</text>
+  </g>
+  <g>
+    <circle cx="800" cy="508" r="7" fill="#f0a24a"/>
+    <rect x="824" y="486" width="380" height="44" rx="10" fill="#16264f" stroke="#5b83f0" stroke-width="2"/>
+    <text x="842" y="515" class="ev">RequestCompleted</text>
+    <text x="1186" y="515" text-anchor="end" class="code">5,8 ms</text>
+  </g>
+  <g>
+    <circle cx="800" cy="576" r="7" fill="#f0a24a"/>
+    <rect x="824" y="554" width="380" height="44" rx="10" fill="#16264f" stroke="#5b83f0" stroke-width="2"/>
+    <text x="842" y="583" class="ev">RequestResponse</text>
+    <text x="1186" y="583" text-anchor="end" class="code">201</text>
+  </g>
+</svg>
+</body></html>
