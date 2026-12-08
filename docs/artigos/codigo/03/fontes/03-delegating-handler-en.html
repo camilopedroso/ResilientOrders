@@ -1,0 +1,26 @@
+<!doctype html>
+<!--
+  Fonte da imagem docs/artigos/codigo/03/03-delegating-handler-en.png (1200x800, gerada em escala 2), com as cores do tema Dark+ do VS Code.
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,800 --screenshot=docs/artigos/codigo/03/03-delegating-handler-en.png docs/artigos/codigo/03/fontes/03-delegating-handler-en.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa;font-family:"Segoe UI",Arial,sans-serif}
+  .wrap{padding:40px 60px}
+  .win{background:#1e1e1e;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+  .bar{background:#252526;height:46px;display:flex;align-items:center;padding:0 18px;gap:8px}
+  .dot{width:13px;height:13px;border-radius:50%}
+  .tab{margin-left:18px;color:#ffffff;font-size:16px;background:#1e1e1e;padding:12px 18px;border-top:2px solid #f0a24a}
+  pre{margin:0;padding:22px 0;font-family:Consolas,"Cascadia Code",monospace;font-size:20px;line-height:1.55;color:#d4d4d4;counter-reset:l}
+  pre span.l{display:block;padding-left:76px;padding-right:28px;position:relative}
+  pre span.l::before{counter-increment:l;content:counter(l);position:absolute;left:0;width:52px;text-align:right;color:#6e7681}
+  pre span.x{display:block;padding-left:28px;padding-right:28px}
+  .k{color:#569cd6}.s{color:#ce9178}.c{color:#6a9955}.o{color:#c586c0}
+  .n{color:#b5cea8}.t{color:#4ec9b0}.m{color:#dcdcaa}.v{color:#9cdcfe}
+</style></head>
+<body><div class="wrap"><div class="win">
+<div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="tab">PaymentHttpLoggingHandler.cs</span></div>
+<pre><span class="l"><span class="k">protected</span> <span class="k">override</span> <span class="k">async</span> <span class="t">Task</span>&lt;<span class="t">HttpResponseMessage</span>&gt; <span class="m">SendAsync</span>(</span><span class="l">    <span class="t">HttpRequestMessage</span> <span class="v">request</span>, <span class="t">CancellationToken</span> <span class="v">cancellationToken</span>)</span><span class="l">{</span><span class="l">    <span class="k">string</span>? <span class="v">requestBody</span> = <span class="o">await</span> <span class="m">ReadBodyAsync</span>(<span class="v">request</span>.<span class="v">Content</span>, ...);</span><span class="l">    <span class="k">long</span> <span class="v">startedAt</span> = <span class="t">Stopwatch</span>.<span class="m">GetTimestamp</span>();</span><span class="l"> </span><span class="l">    <span class="c">// No try/catch: an exception goes straight through (see section 5).</span></span><span class="l">    <span class="t">HttpResponseMessage</span> <span class="v">response</span> =</span><span class="l">        <span class="o">await</span> <span class="k">base</span>.<span class="m">SendAsync</span>(<span class="v">request</span>, <span class="v">cancellationToken</span>);</span><span class="l"> </span><span class="l">    <span class="k">string</span>? <span class="v">responseBody</span> = <span class="o">await</span> <span class="m">ReadBodyAsync</span>(<span class="v">response</span>.<span class="v">Content</span>, ...);</span><span class="l">    <span class="k">double</span> <span class="v">elapsedMs</span> =</span><span class="l">        <span class="t">Stopwatch</span>.<span class="m">GetElapsedTime</span>(<span class="v">startedAt</span>).<span class="v">TotalMilliseconds</span>;</span><span class="l"> </span><span class="l">    <span class="v">logger</span>.<span class="m">PaymentCallCompleted</span>((<span class="k">int</span>)<span class="v">response</span>.<span class="v">StatusCode</span>, <span class="v">elapsedMs</span>,</span><span class="l">        <span class="v">request</span>.<span class="v">Method</span>.<span class="v">Method</span>, <span class="v">request</span>.<span class="v">RequestUri</span>,</span><span class="l">        <span class="v">requestBody</span>, <span class="v">responseBody</span>);</span><span class="l"> </span><span class="l">    <span class="o">return</span> <span class="v">response</span>;</span><span class="l">}</span></pre>
+</div></div></body></html>

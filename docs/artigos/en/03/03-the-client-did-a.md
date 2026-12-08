@@ -10,26 +10,13 @@ Step 3 of the series is **observability**: the ability to understand what a serv
 
 A log is the service's logbook: each line records something that happened. The most common way to write one is a sentence (the project's messages are in Portuguese; this one says "Customer 94fc4a60... placed order 01a250cd... of 21.0 with 2 items"):
 
-```
-Cliente 94fc4a60... fez o pedido 01a250cd... de 21.0 com 2 itens
-```
+![A log written as a sentence: Cliente 94fc4a60... fez o pedido 01a250cd... de 21.0 com 2 itens](../../codigo/03/03-log-frase.png)
 
 For a person reading it, it's great. Now try to answer "did activity drop in the last hour?" with thousands of sentences like that. You'd have to cut the value out of the middle of each sentence, hoping nobody changed the wording.
 
 A **structured** log keeps the sentence **and** each value in a field with its own name. This is what reaches Elasticsearch, the database where the logs are stored (trimmed):
 
-```json
-{
-  "event_name": "OrderPlaced",
-  "message": "Cliente 94fc4a60... fez o pedido 01a250cd... de 21.0 com 2 itens, em Pending",
-  "attributes.CustomerId": "94fc4a60-1f01-4046-b0b4-733fd6dfcd75",
-  "attributes.OrderId": "01a250cd-a4d5-798f-95dc-bb239133cc4d",
-  "attributes.Total": 21.0,
-  "attributes.ItemCount": 2,
-  "attributes.Status": "Pending",
-  "trace_id": "12b5ec520cc2e970ad0332a16f830b4d"
-}
-```
+![The same log, structured, as it reaches Elasticsearch. Code: { "event_name": "OrderPlaced", "message": "Cliente 94fc4a60... fez o pedido 01a250cd... de 21.0 com 2 itens, em Pending", "attributes.CustomerId": "94fc4a60-1f01-4046-b0b4-733fd6dfcd75", "attributes.OrderId": "01a250cd-a4d5-798f-95dc-bb239133cc4d", "attributes.Total": 21.0, "attributes.ItemCount": 2, "attributes.Status": "Pending", "trace_id": "12b5ec520cc2e970ad0332a16f830b4d" }](../../codigo/03/03-log-estruturado.png)
 
 Now "did activity drop?" is a count of **OrderPlaced** entries per hour, and the approximate amount is a sum of the **Total** field. "What has this customer been up to?" is a filter on **CustomerId**. Nobody has to cut text apart. That's the idea that runs through this whole post: **every piece of information someone will want to sum, filter or group gets a field of its own**.
 
@@ -39,40 +26,21 @@ And the **trace_id** at the end? Keep that name in mind: it's the thread that st
 
 ## 1. At the edge: the request and the response, in a single entry
 
-The first piece is the most direct one: store **every** request that reaches the API and **every** response that leaves it, with the bodies. ASP.NET Core already has this built in (HTTP logging); the work was configuring it:
+The first piece is the most direct one: store **every** request that reaches the API and **every** response that leaves it, with the bodies. ASP NET Core already has this built in (HTTP logging); the work was configuring it:
 
-```csharp
-services.AddHttpLogging(options =>
-{
-    // Method, path, query, headers, both bodies,
-    // the status code and the duration.
-    options.LoggingFields = HttpLoggingFields.All;
+![The HTTP logging configuration. Code: services.AddHttpLogging(options => { // Method, path, query, headers, both bodies, // the status code and the duration. options.LoggingFields = HttpLoggingFields.All; // A single entry per request, written at the end. options.CombineLogs = true; // Bodies are cut at 32 KB. options.RequestBodyLogLimit = 32 * 1024; options.ResponseBodyLogLimit = 32 * 1024; });](../../codigo/03/03-http-logging-en.png)
 
-    // A single entry per request, written at the end.
-    options.CombineLogs = true;
-
-    // Bodies are cut at 32 KB.
-    options.RequestBodyLogLimit = 32 * 1024;
-    options.ResponseBodyLogLimit = 32 * 1024;
-});
-```
-
-The line that matters most is **CombineLogs**. Without it, ASP.NET Core writes one entry for the request and another for the response, and whoever is investigating has to find both and match them up. With it, the "A" and the "B" from the title end up **in the same entry**: one search, and the whole conversation shows up.
+The line that matters most is **CombineLogs**. Without it, ASP NET Core writes one entry for the request and another for the response, and whoever is investigating has to find both and match them up. With it, the "A" and the "B" from the title end up **in the same entry**: one search, and the whole conversation shows up.
 
 What if the response fails? The request is still there. Since HTTP logging is the first stage, it sees even the 500 of an unexpected exception and the 499 of a client that gave up, always with the body of the request that came in. The request is only lost if the process dies in the middle of the request: since the combined entry is only written at the end, it goes down with the process. That's the price of having "A" and "B" in a single entry.
 
 The order matters too. HTTP logging is the **first** stage of the pipeline (the sequence of stages, the middlewares, that every request goes through on the way in and on the way out):
 
-```csharp
-// First in the pipeline: in front of everything, it sees the final
-// response, including the exception handler's 500 and the
-// cancellation's 499.
-app.UseHttpLogging();
-```
+![HTTP logging as the first stage of the pipeline. Code: // First in the pipeline: in front of everything, it sees the final // response, including the exception handler's 500 and the // cancellation's 499. app.UseHttpLogging();](../../codigo/03/03-use-http-logging-en.png)
 
 If it came after the exception handler, which article 02 introduced, it would see the exception go by, but not the 500 the client actually received. In front of everything, it records exactly what went out the door.
 
-You may have noticed that the whole request body goes into the log, with the **CustomerId** inside. That's on purpose: the team needs to know **who** performed each operation to understand what happened to customer X. What never goes in is sensitive data, like cards and identity documents (the Orders contract doesn't even have them). If they ever come in, ASP.NET Core has an extension point to mask them before logging, **IHttpLoggingInterceptor**. And headers are protected out of the box: only those on a default list (Accept, Content-Type, User-Agent...) show their value; all the others come out as **[Redacted]**. An authentication token, for example, doesn't leak by accident.
+You may have noticed that the whole request body goes into the log, with the **CustomerId** inside. That's on purpose: the team needs to know **who** performed each operation to understand what happened to customer X. What never goes in is sensitive data, like cards and identity documents (the Orders contract doesn't even have them). If they ever come in, ASP NET Core has an extension point to mask them before logging, **IHttpLoggingInterceptor**. And headers are protected out of the box: only those on a default list (Accept, Content-Type, User-Agent...) show their value; all the others come out as **[Redacted]**. An authentication token, for example, doesn't leak by accident.
 
 ## 2. The trace id: the ticket number
 
@@ -80,10 +48,7 @@ Every request gets a **trace id**: a 32-character identifier, generated on the w
 
 Until now, this number only showed up in the body of **error** responses (the **traceId** in ProblemDetails, from article 02). Now it comes in **every** response, in a header:
 
-```
-HTTP/1.1 201 Created
-X-Trace-Id: 12b5ec520cc2e970ad0332a16f830b4d
-```
+![The X-Trace-Id header in a response: HTTP/1.1 201 Created X-Trace-Id: 12b5ec520cc2e970ad0332a16f830b4d](../../codigo/03/03-x-trace-id.png)
 
 The big win is for support: the client who complains sends the **X-Trace-Id** from the response, and whoever investigates pastes that value into the Kibana search (the screen that queries Elasticsearch). Every log entry from that request shows up, from every service. No more "what time was it again? Which customer was it?".
 
@@ -91,18 +56,7 @@ And there was a catch here. The obvious way to write the header is at the start 
 
 The solution is to write the header at the last moment, right before the response goes out, with **OnStarting**:
 
-```csharp
-string traceId = Activity.Current?.TraceId.ToHexString()
-    ?? httpContext.TraceIdentifier;
-
-// Written only when the response starts going out:
-// after any cleanup by the exception handler.
-httpContext.Response.OnStarting(() =>
-{
-    httpContext.Response.Headers["X-Trace-Id"] = traceId;
-    return Task.CompletedTask;
-});
-```
+![The header written in OnStarting. Code: string traceId = Activity.Current?.TraceId.ToHexString() ?? httpContext.TraceIdentifier; // Written only when the response starts going out: // after any cleanup by the exception handler. httpContext.Response.OnStarting(() => { httpContext.Response.Headers["X-Trace-Id"] = traceId; return Task.CompletedTask; });](../../codigo/03/03-on-starting-en.png)
 
 This didn't stay in theory: the naive version was written on purpose, and the test **Unexpected_Exception_Keeps_The_Trace_Id_Header** failed, with no header on the 500. With **OnStarting**, it passed. A test you've seen fail is worth a lot more than one that only ever passes.
 
@@ -112,36 +66,11 @@ Often, the "B" the API responded with came from another service: "Payment return
 
 The place for this is a **DelegatingHandler**: a stage on the path of every call an **HttpClient** makes, similar to the API's middlewares, only on the way out. It sees the call go and the response come back, without the code that calls Payment knowing it exists:
 
-```csharp
-protected override async Task<HttpResponseMessage> SendAsync(
-    HttpRequestMessage request, CancellationToken cancellationToken)
-{
-    string? requestBody = await ReadBodyAsync(request.Content, ...);
-    long startedAt = Stopwatch.GetTimestamp();
-
-    // No try/catch: an exception goes straight through (see section 5).
-    HttpResponseMessage response =
-        await base.SendAsync(request, cancellationToken);
-
-    string? responseBody = await ReadBodyAsync(response.Content, ...);
-    double elapsedMs =
-        Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds;
-
-    logger.PaymentCallCompleted((int)response.StatusCode, elapsedMs,
-        request.Method.Method, request.RequestUri,
-        requestBody, responseBody);
-
-    return response;
-}
-```
+![The DelegatingHandler that logs the calls to the Payment service. Code: protected override async Task<HttpResponseMessage> SendAsync( HttpRequestMessage request, CancellationToken cancellationToken) { string? requestBody = await ReadBodyAsync(request.Content, ...); long startedAt = Stopwatch.GetTimestamp(); // No try/catch: an exception goes straight through (see section 5). HttpResponseMessage response = await base.SendAsync(request, cancellationToken); string? responseBody = await ReadBodyAsync(response.Content, ...); double elapsedMs = Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds; logger.PaymentCallCompleted((int)response.StatusCode, elapsedMs, request.Method.Method, request.RequestUri, requestBody, responseBody); return response; }](../../codigo/03/03-delegating-handler-en.png)
 
 And it's attached to the Payment client in the configuration:
 
-```csharp
-services.AddHttpClient<IPaymentGateway, PaymentGateway>(...)
-    .RemoveAllLoggers()
-    .AddHttpMessageHandler<PaymentHttpLoggingHandler>();
-```
+![The handler attached to the Payment client. Code: services.AddHttpClient<IPaymentGateway, PaymentGateway>(...) .RemoveAllLoggers() .AddHttpMessageHandler<PaymentHttpLoggingHandler>();](../../codigo/03/03-add-http-client.png)
 
 Notice the **RemoveAllLoggers**. **IHttpClientFactory**, which builds the **HttpClient** instances (article 01), already writes entries like "Sending HTTP request..." on its own, without the bodies. With our handler, they would become an echo: the same call, twice in the log. They're gone. This "the same thing, twice" comes back stronger in section 5.
 
@@ -153,18 +82,7 @@ So far, the logs tell the technical conversation: what came in, what went out, w
 
 The pattern I brought from my own experience is simple: every entry starts with a **fixed prefix** that says at which point in the flow it was written. Searching by the prefix, you follow the order through the system. Here, the prefix became the **EventName**, and the entries are defined with **[LoggerMessage]** (the message says "Customer {CustomerId} placed order {OrderId} of {Total} with {ItemCount} items, in {Status}"):
 
-```csharp
-[LoggerMessage(
-    EventId = 1001,
-    EventName = "OrderPlaced",
-    Level = LogLevel.Information,
-    Message = "Cliente {CustomerId} fez o pedido {OrderId} de {Total} "
-        + "com {ItemCount} itens, em {Status}")]
-public static partial void OrderPlaced(
-    this ILogger logger,
-    Guid customerId, Guid orderId, decimal total,
-    int itemCount, string status);
-```
+![OrderPlaced defined with [LoggerMessage]. Code: [LoggerMessage( EventId = 1001, EventName = "OrderPlaced", Level = LogLevel.Information, Message = "Cliente {CustomerId} fez o pedido {OrderId} de {Total} " + "com {ItemCount} itens, em {Status}")] public static partial void OrderPlaced( this ILogger logger, Guid customerId, Guid orderId, decimal total, int itemCount, string status);](../../codigo/03/03-logger-message.png)
 
 **[LoggerMessage]** is an attribute (what many people call a decorator, since it "decorates" the method), read by a *source generator*.
 
@@ -180,17 +98,11 @@ If, like me, you've always logged with **logger.LogInformation(...)**, you must 
 
 The answer is in one word of the declaration: the **this** before the first parameter (**this ILogger logger**). With it, the method of the **OrderLogs** class can be called as if it belonged to **ILogger** itself. C# calls this an *extension method*. In practice, when you write the first line below, the compiler understands the second:
 
-```csharp
-logger.OrderPlaced(order.CustomerId, ...);            // what you write
-OrderLogs.OrderPlaced(logger, order.CustomerId, ...); // what the compiler understands
-```
+![What you write and what the compiler understands. Code: logger.OrderPlaced(order.CustomerId, ...);            // what you write OrderLogs.OrderPlaced(logger, order.CustomerId, ...); // what the compiler understands](../../codigo/03/03-extension-method-en.png)
 
 And how does the compiler know it's **OrderLogs**? The handler doesn't mention **OrderLogs** anywhere: there's no field, no injection, not even a **using**. The compiler looks for an **OrderPlaced** for **ILogger** in the namespace the handler is in. And it only finds it because the handler is inside the namespace of **OrderLogs**:
 
-```csharp
-namespace ResilientOrders.Application.Orders;                     // OrderLogs
-namespace ResilientOrders.Application.Orders.Commands.PlaceOrder; // the handler
-```
+![The namespaces of OrderLogs and of the handler. Code: namespace ResilientOrders.Application.Orders;                     // OrderLogs namespace ResilientOrders.Application.Orders.Commands.PlaceOrder; // the handler](../../codigo/03/03-namespaces-en.png)
 
 The handler's namespace starts with the namespace of **OrderLogs**, like a subfolder inside a folder. In C#, whatever is inside a namespace sees everything in it, with no need for a **using**.
 
@@ -213,15 +125,11 @@ Article 02 left something open: when Payment goes down, **PaymentGateway** swaps
 
 I turned both down, with one question: **what's the rationale for writing it twice?** The Payment failure already has an owner, **LoggingDecorator**, which records it at Warning with the code **Payment.Unavailable** (article 02). A second log entry in the gateway would make the same failure show up twice. A dashboard that counts Warnings would count two problems where there was one, and the alert would fire too early. Changing the level only changes the size of the echo.
 
-And the reason? It wasn't lost: it was just in the wrong place. Since .NET 9, **HttpClient** records in the **trace** (the record of each step of the request, the subject of a later post) a field called **error.type**, with the reason for the failure: connection refused, a name that doesn't resolve, timeout. Whoever investigates looks up the request by its trace id and sees three things: the request (the payload was right), the Warning (Payment failed) and, in the trace, the why. Each question has its answer, and none of them shows up twice.
+And the reason? It wasn't lost: it was just in the wrong place. Since DOTNET 9, **HttpClient** records in the **trace** (the record of each step of the request, the subject of a later post) a field called **error.type**, with the reason for the failure: connection refused, a name that doesn't resolve, timeout. Whoever investigates looks up the request by its trace id and sees three things: the request (the payload was right), the Warning (Payment failed) and, in the trace, the why. Each question has its answer, and none of them shows up twice.
 
 So that the rule isn't lost the next time someone slips up, a test protects it. It takes Payment down in the three possible ways and checks that exactly **one** Warning comes out, and no other entry with the exception (the reason says "one failure, one log entry: a dashboard that counts Warnings can't count the same failure twice"):
 
-```csharp
-warnings.Should().ContainSingle(
-    "uma falha, um log: um painel que conta Warnings não pode "
-    + "contar a mesma falha duas vezes");
-```
+![The test that ensures a single Warning. Code: warnings.Should().ContainSingle( "uma falha, um log: um painel que conta Warnings não pode " + "contar a mesma falha duas vezes");](../../codigo/03/03-um-warning.png)
 
 ## The result: one order, seven entries, one trace id
 
@@ -233,9 +141,7 @@ Reading from top to bottom, the story tells itself: the order was saved as **Pen
 
 In Kibana, the search is one line:
 
-```
-trace_id : "12b5ec520cc2e970ad0332a16f830b4d"
-```
+![The trace id search in Kibana: trace_id : "12b5ec520cc2e970ad0332a16f830b4d"](../../codigo/03/03-busca-trace-id.png)
 
 Pasting just the value into the search bar also works. This is what shows up in Discover, Kibana's search screen:
 
@@ -269,7 +175,7 @@ One word of caution: here, both services run on the same machine and read the sa
 - **Sensitive data requires discipline.** The log keeps whatever the contract carries. The day a sensitive field enters the contract, someone has to remember to mask it. **IHttpLoggingInterceptor** solves it, but only if it's used.
 - **Logged after the commit, there's a window.** If the process dies between the commit and the log, the order exists in the database but not on the dashboard. It's rare, and it's the price of never stating what didn't happen. It's also one more reason to treat dashboards as highlights: when the number has to be exact, it comes from the database.
 - **Counting logs isn't the only way to measure.** For aggregated numbers (orders per minute, latency), OpenTelemetry metrics would be the more "correct" path. We started with logs because they answer both questions: how many (counting the entries) and which (opening each one).
-- **A name that isn't ours.** ASP.NET Core's HTTP logging writes its entries with the fixed **EventName** **RequestResponseLog**, with no option to change it. It was renamed to **RequestResponse** on the way to Elasticsearch, and how that's done is for the next post.
+- **A name that isn't ours.** ASP NET Core's HTTP logging writes its entries with the fixed **EventName** **RequestResponseLog**, with no option to change it. It was renamed to **RequestResponse** on the way to Elasticsearch, and how that's done is for the next post.
 
 ## What's next
 

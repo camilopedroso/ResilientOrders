@@ -1,0 +1,26 @@
+<!doctype html>
+<!--
+  Fonte da imagem docs/artigos/codigo/03/03-logger-message.png (1200x490, gerada em escala 2), com as cores do tema Dark+ do VS Code.
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,490 --screenshot=docs/artigos/codigo/03/03-logger-message.png docs/artigos/codigo/03/fontes/03-logger-message.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa;font-family:"Segoe UI",Arial,sans-serif}
+  .wrap{padding:40px 60px}
+  .win{background:#1e1e1e;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+  .bar{background:#252526;height:46px;display:flex;align-items:center;padding:0 18px;gap:8px}
+  .dot{width:13px;height:13px;border-radius:50%}
+  .tab{margin-left:18px;color:#ffffff;font-size:16px;background:#1e1e1e;padding:12px 18px;border-top:2px solid #f0a24a}
+  pre{margin:0;padding:22px 0;font-family:Consolas,"Cascadia Code",monospace;font-size:20px;line-height:1.55;color:#d4d4d4;counter-reset:l}
+  pre span.l{display:block;padding-left:76px;padding-right:28px;position:relative}
+  pre span.l::before{counter-increment:l;content:counter(l);position:absolute;left:0;width:52px;text-align:right;color:#6e7681}
+  pre span.x{display:block;padding-left:28px;padding-right:28px}
+  .k{color:#569cd6}.s{color:#ce9178}.c{color:#6a9955}.o{color:#c586c0}
+  .n{color:#b5cea8}.t{color:#4ec9b0}.m{color:#dcdcaa}.v{color:#9cdcfe}
+</style></head>
+<body><div class="wrap"><div class="win">
+<div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="tab">OrderLogs.cs</span></div>
+<pre><span class="l">[<span class="t">LoggerMessage</span>(</span><span class="l">    <span class="t">EventId</span> = <span class="n">1001</span>,</span><span class="l">    <span class="t">EventName</span> = <span class="s">&quot;OrderPlaced&quot;</span>,</span><span class="l">    <span class="t">Level</span> = <span class="t">LogLevel</span>.<span class="v">Information</span>,</span><span class="l">    <span class="t">Message</span> = <span class="s">&quot;Cliente {CustomerId} fez o pedido {OrderId} de {Total} &quot;</span></span><span class="l">        + <span class="s">&quot;com {ItemCount} itens, em {Status}&quot;</span>)]</span><span class="l"><span class="k">public</span> <span class="k">static</span> <span class="k">partial</span> <span class="k">void</span> <span class="m">OrderPlaced</span>(</span><span class="l">    <span class="k">this</span> <span class="t">ILogger</span> <span class="v">logger</span>,</span><span class="l">    <span class="t">Guid</span> <span class="v">customerId</span>, <span class="t">Guid</span> <span class="v">orderId</span>, <span class="k">decimal</span> <span class="v">total</span>,</span><span class="l">    <span class="k">int</span> <span class="v">itemCount</span>, <span class="k">string</span> <span class="v">status</span>);</span></pre>
+</div></div></body></html>
