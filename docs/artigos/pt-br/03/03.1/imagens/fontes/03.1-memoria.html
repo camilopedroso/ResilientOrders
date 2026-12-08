@@ -1,0 +1,72 @@
+<!doctype html>
+<!--
+  Fonte da imagem docs/artigos/pt-br/03/03.1/imagens/03.1-memoria.png (1200x675, gerada em escala 2).
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/pt-br/03/03.1/imagens/03.1-memoria.png docs/artigos/pt-br/03/03.1/imagens/fontes/03.1-memoria.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:34px;font-weight:700;fill:#17202a}
+  .s{font-size:19px;fill:#5d6875}
+  .h{font-size:16px;font-weight:700;fill:#5d6875;letter-spacing:1px}
+  .ev{font-size:20px;font-weight:700;fill:#17202a}
+  .r{font-size:18px;fill:#33404d}
+  .v{font-family:Consolas,monospace;font-size:19px;font-weight:700;fill:#2f5bd3}
+  .g{font-family:Consolas,monospace;font-size:19px;font-weight:700;fill:#5d6875}
+  .m{font-size:17px;fill:#5d6875}
+</style></head>
+<body>
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <text x="60" y="66" class="t">Memória: o Elastic não é leve</text>
+  <text x="60" y="100" class="s">Os limites do compose. O container precisa de folga além do heap.</text>
+
+  <rect x="60" y="124" width="1080" height="330" rx="18" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+  <rect x="80" y="142" width="1040" height="42" rx="8" fill="#eef1f5"/>
+  <text x="100" y="169" class="h">PEÇA</text>
+  <text x="330" y="169" class="h">FEITO EM</text>
+  <text x="520" y="169" class="h">HEAP</text>
+  <text x="680" y="169" class="h">CONTAINER</text>
+  <text x="860" y="169" class="h">POR QUÊ</text>
+
+  <rect x="80" y="192" width="1040" height="58" rx="8" fill="#f7f8fa"/>
+  <text x="100" y="228" class="ev">Elasticsearch</text>
+  <text x="330" y="228" class="r">Java</text>
+  <text x="520" y="228" class="v">1 GB</text>
+  <text x="680" y="228" class="v">2 GB</text>
+  <text x="860" y="228" class="r">cache dos índices</text>
+
+  <rect x="80" y="256" width="1040" height="58" rx="8" fill="#f7f8fa"/>
+  <text x="100" y="292" class="ev">Kibana</text>
+  <text x="330" y="292" class="r">Node.js</text>
+  <text x="520" y="292" class="v">1 GB</text>
+  <text x="680" y="292" class="v">1,5 GB</text>
+  <text x="860" y="292" class="r">com 1 GB, subiu no teto</text>
+
+  <rect x="80" y="320" width="1040" height="58" rx="8" fill="#f7f8fa"/>
+  <text x="100" y="356" class="ev">EDOT Collector</text>
+  <text x="330" y="356" class="r">Go</text>
+  <text x="520" y="356" class="g">–</text>
+  <text x="680" y="356" class="v">512 MB</text>
+  <text x="860" y="356" class="r">só repassa os dados</text>
+
+  <rect x="80" y="384" width="1040" height="58" rx="8" fill="#f7f8fa"/>
+  <text x="100" y="420" class="ev">kibana-setup</text>
+  <text x="330" y="420" class="r">shell + curl</text>
+  <text x="520" y="420" class="g">–</text>
+  <text x="680" y="420" class="v">128 MB</text>
+  <text x="860" y="420" class="r">roda e termina</text>
+
+  <text x="60" y="510" class="h">PARA COMPARAR, O QUE A APLICAÇÃO USA (DOCKER STATS)</text>
+  <rect x="60" y="528" width="340" height="64" rx="12" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+  <text x="84" y="568" class="r">API</text><text x="376" y="568" text-anchor="end" class="v">64 MB</text>
+  <rect x="430" y="528" width="340" height="64" rx="12" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+  <text x="454" y="568" class="r">Pagamento</text><text x="746" y="568" text-anchor="end" class="v">50 MB</text>
+  <rect x="800" y="528" width="340" height="64" rx="12" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+  <text x="824" y="568" class="r">PostgreSQL</text><text x="1116" y="568" text-anchor="end" class="v">34 MB</text>
+
+  <text x="60" y="640" class="m">Observar o sistema custa mais memória do que o próprio sistema.</text>
+</svg>
+</body></html>

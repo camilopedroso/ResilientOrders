@@ -1,0 +1,68 @@
+<!doctype html>
+<!--
+  Fonte da imagem docs/artigos/pt-br/03/03.1/imagens/03.1-pipeline.png (1200x675, gerada em escala 2).
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/pt-br/03/03.1/imagens/03.1-pipeline.png docs/artigos/pt-br/03/03.1/imagens/fontes/03.1-pipeline.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:34px;font-weight:700;fill:#17202a}
+  .s{font-size:19px;fill:#5d6875}
+  .h{font-size:15px;font-weight:700;letter-spacing:2px}
+  .ev{font-family:Consolas,monospace;font-size:18px;font-weight:700;fill:#17202a}
+  .r{font-size:16px;fill:#33404d}
+  .m{font-size:17px;fill:#5d6875}
+</style></head>
+<body>
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f5bd3"/></marker>
+  </defs>
+  <text x="60" y="66" class="t">O pipeline de logs do coletor</text>
+  <text x="60" y="100" class="s">Cada log passa pelas etapas na ordem, da esquerda para a direita.</text>
+
+  <!-- receiver -->
+  <text x="60" y="170" class="h" fill="#2f5bd3">RECEIVER</text>
+  <rect x="60" y="186" width="200" height="300" rx="14" fill="#fff" stroke="#2f5bd3" stroke-width="2"/>
+  <text x="160" y="232" text-anchor="middle" class="ev">otlp</text>
+  <text x="160" y="290" text-anchor="middle" class="r">recebe da API</text>
+  <text x="160" y="312" text-anchor="middle" class="r">e do Pagamento</text>
+  <text x="160" y="380" text-anchor="middle" class="r">4317 (gRPC)</text>
+  <text x="160" y="404" text-anchor="middle" class="r">4318 (HTTP)</text>
+
+  <line x1="264" y1="336" x2="300" y2="336" stroke="#2f5bd3" stroke-width="3" marker-end="url(#arr)"/>
+
+  <!-- processors -->
+  <text x="312" y="170" class="h" fill="#b25e09">PROCESSORS</text>
+  <rect x="312" y="186" width="560" height="300" rx="14" fill="#fff4e8" stroke="#b25e09" stroke-width="2"/>
+
+  <rect x="332" y="206" width="520" height="80" rx="10" fill="#fff" stroke="#e0c4a2" stroke-width="2"/>
+  <text x="352" y="238" class="ev">1. transform/event-names</text>
+  <text x="352" y="266" class="r">RequestResponseLog vira RequestResponse</text>
+
+  <rect x="332" y="296" width="520" height="80" rx="10" fill="#fff" stroke="#e0c4a2" stroke-width="2"/>
+  <text x="352" y="328" class="ev">2. transform/numbers</text>
+  <text x="352" y="356" class="r">dinheiro de texto para número (um post só para ele)</text>
+
+  <rect x="332" y="386" width="520" height="80" rx="10" fill="#fff" stroke="#e0c4a2" stroke-width="2"/>
+  <text x="352" y="418" class="ev">3. transform/data-streams</text>
+  <text x="352" y="446" class="r">cada log na sua gaveta: resilientorders ou .lifecycle</text>
+
+  <line x1="876" y1="336" x2="912" y2="336" stroke="#2f5bd3" stroke-width="3" marker-end="url(#arr)"/>
+
+  <!-- exporter -->
+  <text x="924" y="170" class="h" fill="#2f5bd3">EXPORTER</text>
+  <rect x="924" y="186" width="216" height="300" rx="14" fill="#fff" stroke="#2f5bd3" stroke-width="2"/>
+  <text x="1032" y="232" text-anchor="middle" class="ev">elasticsearch/otel</text>
+  <text x="1032" y="290" text-anchor="middle" class="r">grava no</text>
+  <text x="1032" y="312" text-anchor="middle" class="r">Elasticsearch</text>
+  <text x="1032" y="380" text-anchor="middle" class="r">no formato do</text>
+  <text x="1032" y="404" text-anchor="middle" class="r">OpenTelemetry</text>
+
+  <text x="60" y="560" class="m">Os ajustes são escritos em OTTL: frases do tipo "faça isso, quando aquilo".</text>
+  <text x="60" y="590" class="m">Os traces têm um pipeline próprio, com os seus ajustes (no próximo post).</text>
+</svg>
+</body></html>
