@@ -8,10 +8,7 @@ In the previous article, I built the skeleton of an Orders microservice and prom
 
 First, I needed a Payment service that would fail whenever I told it to. The payment service is a minimal, separate API, with one endpoint to authorize payments and another one, **PUT /api/simulation**, that changes its behavior while the service is running: latency, error rate and a "down" mode.
 
-```json
-PUT /api/simulation
-{ "latencyMs": 5000 }
-```
+![The request that makes the Payment service 5 seconds slower. Code: PUT /api/simulation { "latencyMs": 5000 }](../../codigo/01/01-simulacao-latencia.png)
 
 This service taught me something new: the field that holds the current simulation is **volatile**, and I had never used that keyword. Every payment request reads that field, and the PUT replaces it, on different threads and without a lock. **volatile** makes every read actually go to memory, and it guarantees that no thread sees the new reference before the object is fully built. Here it is enough because the simulation is an immutable record, replaced as a whole: there is no "read, modify, write" cycle. For a **counter++**, it wouldn't be enough: you'd need **Interlocked** or a **lock**.
 
@@ -29,7 +26,7 @@ Simple, but not naive: the **HttpClient** comes from **IHttpClientFactory**, whi
 
 I confess this part hit home. If memory serves, at EVERY company I've worked for, the "client" that called the API created its own **new HttpClient()** inside it. We would have benefited a lot from this.
 
-And there's a bonus: the factory builds a pipeline of handlers, like ASP.NET Core middleware. That's where retry and the circuit breaker will come in later, without changing a single line of the call.
+And there's a bonus: the factory builds a pipeline of handlers, like ASP NET Core middleware. That's where retry and the circuit breaker will come in later, without changing a single line of the call.
 
 ## The damage
 
@@ -41,10 +38,7 @@ With everything running in Docker Compose, I changed the simulation and placed o
 
 **Hung:** Orders waited 100 seconds, the **HttpClient** default timeout, and only then gave up:
 
-```
-TaskCanceledException: The request was canceled due to the configured
-HttpClient.Timeout of 100 seconds elapsing.
-```
+![The exception in Orders after 100 seconds: TaskCanceledException: The request was canceled due to the configured HttpClient.Timeout of 100 seconds elapsing.](../../codigo/01/01-timeout-100s.png)
 
 A hundred seconds is an eternity. No user waits that long: they hit F5, and every new attempt is one more call stuck waiting on Payment.
 
@@ -60,12 +54,7 @@ The order was saved as **Pending** before the call, and it stayed that way. If t
 
 This was my favorite moment of the step! When I added the status, the first version put the domain's **OrderStatus** enum in the read DTO. It compiled, and all the behavior tests passed. The architecture test didn't (the project's test messages are in Portuguese):
 
-```
-Api_Should_Not_Use_Domain_Entities_Or_Data_Access [FAIL]
-Expected result.IsSuccessful to be True because a API trabalha com read models
-e contratos; as entidades ficam na Application.
-Violações: ResilientOrders.Api.Common.Mapping.OrderMappings
-```
+![The architecture test failure: Api_Should_Not_Use_Domain_Entities_Or_Data_Access [FAIL] Expected result.IsSuccessful to be True because a API trabalha com read models e contratos; as entidades ficam na Application. Violações: ResilientOrders.Api.Common.Mapping.OrderMappings](../../codigo/01/01-teste-arquitetura.png)
 
 In English: "the API works with read models and contracts; the entities stay in the Application. Violations: ...OrderMappings". The API had started to depend on the aggregate through a path nobody would notice in a quick review. I fixed the code, not the test: the status leaves the Application as text. That's exactly what these tests are for.
 
