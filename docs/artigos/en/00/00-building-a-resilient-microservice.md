@@ -35,7 +35,7 @@ Step 0 was building the skeleton, and it already holds more decisions than it se
 
 - **Clean Architecture with CQRS, without a mediator.** Commands and queries have their own handlers, and cross-cutting behavior (logging and validation, for now) comes in through *decorators* that wrap the handlers: **LoggingDecorator → ValidationDecorator → handler**. No mediator library: there are only a few interfaces, and you can read the whole chain.
 - **Expected failures are values, not exceptions.** The handler returns a **Result<T>**: either the order, or a list of errors with stable codes (**Order.NoItems**, **Order.InvalidUnitPriceDecimalPlaces**). Exceptions are left for what is truly unexpected.
-- **ADO.NET with PostgreSQL**, instead of Entity Framework with SQL Server. In my tests, ADO.NET used less memory, and the PostgreSQL container is much lighter than the SQL Server one. Those savings will pay the bill of the observability step, when Elasticsearch, Kibana and the APM Server join the same Docker Compose. As a bonus, the SQL is explicit, which will help show the outbox transaction and the database retry. Wherever PostgreSQL differs from SQL Server, the code has a comment showing how it would look in T-SQL.
+- **ADO NET with PostgreSQL**, instead of Entity Framework with SQL Server. In my tests, ADO NET used less memory, and the PostgreSQL container is much lighter than the SQL Server one. Those savings will pay the bill of the observability step, when Elasticsearch, Kibana and the APM Server join the same Docker Compose. As a bonus, the SQL is explicit, which will help show the outbox transaction and the database retry. Wherever PostgreSQL differs from SQL Server, the code has a comment showing how it would look in T-SQL.
 - **Tests against a real database.** The integration tests start a PostgreSQL in a container (Testcontainers), instead of an in-memory database that behaves differently from the real one.
 
 To run it, all you need is Docker: **docker compose up --build** starts PostgreSQL and the API, and the API creates its own tables. The repository has a **.rest** file with a tour of the endpoints, from the happy path to the errors.
@@ -46,12 +46,7 @@ The part of step 0 I liked the most was the **architecture tests**. CQRS says a 
 
 With NetArchTest, that rule becomes a test. I broke it on purpose, and this was the result (the project's test messages are in Portuguese):
 
-```
-Queries_Should_Not_Use_The_Write_Side(writeSide: IOrderRepository) [FAIL]
-Expected result.IsSuccessful to be True because as queries leem pelas projeções I*Queries,
-nunca pelos agregados nem pela unit of work (CQRS).
-Violações: ResilientOrders.Application.Orders.Queries.GetOrderById.GetOrderByIdQueryHandler
-```
+![The architecture test failure: Queries_Should_Not_Use_The_Write_Side(writeSide: IOrderRepository) [FAIL] Expected result.IsSuccessful to be True because as queries leem pelas projeções I*Queries, nunca pelos agregados nem pela unit of work (CQRS). Violações: ResilientOrders.Application.Orders.Queries.GetOrderById.GetOrderByIdQueryHandler](../../codigo/00/00-teste-arquitetura.png)
 
 In English: "queries read through the I*Queries projections, never through the aggregates or the unit of work (CQRS). Violations: ...GetOrderByIdQueryHandler". The test says which rule was broken, why, and exactly which class to fix. All in all, step 0 ends with 83 tests: domain, application, database integration, API integration and architecture. From here on, new code has to pass them **without changing the tests**. An architecture test only changes together with an architecture decision.
 

@@ -35,7 +35,7 @@ O passo 0 foi montar o esqueleto, e ele já tem mais decisões do que parece:
 
 - **Clean Architecture com CQRS sem mediator.** Os comandos e as queries têm handlers próprios, e o comportamento transversal (log e validação, por enquanto) entra por *decorators* que envolvem os handlers: **LoggingDecorator → ValidationDecorator → handler**. Sem biblioteca de mediator: são poucas interfaces, e dá para ler a cadeia inteira.
 - **Falhas esperadas são valores, não exceções.** O handler devolve um **Result<T>**: ou o pedido, ou uma lista de erros com códigos estáveis (**Order.NoItems**, **Order.InvalidUnitPriceDecimalPlaces**). A exceção fica para o que é de fato inesperado.
-- **ADO.NET com PostgreSQL**, no lugar de Entity Framework com SQL Server. Nos testes que fiz, o ADO.NET gastou menos memória, e o container do PostgreSQL é bem mais leve que o do SQL Server. Essa economia vai pagar a conta do passo de observabilidade, quando o Elasticsearch, o Kibana e o APM Server subirem no mesmo Docker Compose. De quebra, o SQL fica explícito, o que vai ajudar a mostrar a transação do outbox e o retry do banco. Onde o PostgreSQL difere do SQL Server, o código tem um comentário dizendo como seria em T-SQL.
+- **ADO NET com PostgreSQL**, no lugar de Entity Framework com SQL Server. Nos testes que fiz, o ADO NET gastou menos memória, e o container do PostgreSQL é bem mais leve que o do SQL Server. Essa economia vai pagar a conta do passo de observabilidade, quando o Elasticsearch, o Kibana e o APM Server subirem no mesmo Docker Compose. De quebra, o SQL fica explícito, o que vai ajudar a mostrar a transação do outbox e o retry do banco. Onde o PostgreSQL difere do SQL Server, o código tem um comentário dizendo como seria em T-SQL.
 - **Testes com banco de verdade.** Os testes de integração sobem um PostgreSQL num container (Testcontainers), em vez de um banco em memória que se comporta diferente do real.
 
 Para rodar, basta o Docker: **docker compose up --build** sobe o PostgreSQL e a API, e a API cria as tabelas sozinha. O repositório tem um arquivo **.rest** com um tour pelos endpoints, do caminho feliz aos erros.
@@ -46,12 +46,7 @@ O detalhe do passo 0 de que mais gostei foram os **testes de arquitetura**. O CQ
 
 Com o NetArchTest, essa regra vira um teste. Fiz a violação de propósito, e o resultado foi este:
 
-```
-Queries_Should_Not_Use_The_Write_Side(writeSide: IOrderRepository) [FAIL]
-Expected result.IsSuccessful to be True because as queries leem pelas projeções I*Queries,
-nunca pelos agregados nem pela unit of work (CQRS).
-Violações: ResilientOrders.Application.Orders.Queries.GetOrderById.GetOrderByIdQueryHandler
-```
+![A falha do teste de arquitetura: Queries_Should_Not_Use_The_Write_Side(writeSide: IOrderRepository) [FAIL] Expected result.IsSuccessful to be True because as queries leem pelas projeções I*Queries, nunca pelos agregados nem pela unit of work (CQRS). Violações: ResilientOrders.Application.Orders.Queries.GetOrderById.GetOrderByIdQueryHandler](../../codigo/00/00-teste-arquitetura.png)
 
 O teste diz qual regra foi quebrada, por quê, e exatamente qual classe corrigir. Ao todo, o passo 0 termina com 83 testes: domínio, application, integração com o banco, integração da API e arquitetura. A partir daqui, o código novo precisa passar por eles **sem mudar os testes**. Um teste de arquitetura só muda junto com uma decisão de arquitetura.
 
