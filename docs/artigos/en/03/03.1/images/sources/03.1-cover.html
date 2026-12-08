@@ -1,0 +1,62 @@
+<!doctype html>
+<!--
+  Source of the image docs/artigos/en/03/03.1/images/03.1-cover.png (1280x720, rendered at scale 2): the header of article 03.1.
+  To render it again, from the repository root:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1280,720 --screenshot=docs/artigos/en/03/03.1/images/03.1-cover.png docs/artigos/en/03/03.1/images/sources/03.1-cover.html
+  (on Windows, Chrome is at "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#0f1b3d}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .kicker{font-size:20px;font-weight:700;letter-spacing:3px;fill:#f0a24a}
+  .title{font-size:54px;font-weight:700;fill:#ffffff}
+  .sub{font-size:24px;fill:#b9c6e8}
+  .foot{font-size:18px;fill:#8796bf}
+  .box{font-size:22px;font-weight:700;fill:#ffffff}
+  .code{font-family:Consolas,monospace;font-size:15px;fill:#b9c6e8}
+</style></head>
+<body>
+<svg width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1c2c5c" stroke-width="1"/></pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#2f5bd3" stop-opacity="0.45"/><stop offset="1" stop-color="#2f5bd3" stop-opacity="0"/></radialGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a24a"/></marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+
+  <text x="80" y="200" class="kicker">BUILDING IN PUBLIC · STEP 3 · ELASTIC STACK</text>
+  <text x="80" y="280" class="title">My logs needed</text>
+  <text x="80" y="348" class="title">a place</text>
+  <text x="80" y="416" class="title">to live</text>
+  <text x="80" y="480" class="sub">The Elastic Stack in Docker Compose, piece by piece</text>
+  <text x="80" y="640" class="foot">Elasticsearch · Kibana · EDOT Collector · kibana-setup</text>
+
+  <circle cx="1010" cy="370" r="250" fill="url(#glow)"/>
+
+  <g>
+    <rect x="850" y="120" width="320" height="70" rx="12" fill="#16264f" stroke="#5b83f0" stroke-width="2"/>
+    <text x="1010" y="155" text-anchor="middle" class="box">API · Payment</text>
+    <text x="1010" y="178" text-anchor="middle" class="code">logs and traces</text>
+  </g>
+  <line x1="1010" y1="192" x2="1010" y2="240" stroke="#f0a24a" stroke-width="3" marker-end="url(#arr)"/>
+  <text x="1024" y="222" class="code">OTLP</text>
+  <g>
+    <rect x="850" y="248" width="320" height="70" rx="12" fill="#2a1f12" stroke="#f0a24a" stroke-width="2"/>
+    <text x="1010" y="283" text-anchor="middle" class="box">EDOT Collector</text>
+    <text x="1010" y="306" text-anchor="middle" class="code">adjusts and delivers</text>
+  </g>
+  <line x1="1010" y1="320" x2="1010" y2="368" stroke="#f0a24a" stroke-width="3" marker-end="url(#arr)"/>
+  <g>
+    <rect x="850" y="376" width="320" height="70" rx="12" fill="#16264f" stroke="#5b83f0" stroke-width="2"/>
+    <text x="1010" y="411" text-anchor="middle" class="box">Elasticsearch</text>
+    <text x="1010" y="434" text-anchor="middle" class="code">stores</text>
+  </g>
+  <line x1="1010" y1="448" x2="1010" y2="496" stroke="#f0a24a" stroke-width="3" marker-end="url(#arr)"/>
+  <g>
+    <rect x="850" y="504" width="320" height="70" rx="12" fill="#16264f" stroke="#5b83f0" stroke-width="2"/>
+    <text x="1010" y="539" text-anchor="middle" class="box">Kibana</text>
+    <text x="1010" y="562" text-anchor="middle" class="code">shows</text>
+  </g>
+</svg>
+</body></html>
