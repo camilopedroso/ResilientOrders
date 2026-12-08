@@ -19,26 +19,11 @@ The question that decides which side each thing falls on is: **can the caller do
 
 It all starts with **Error**, a failure's fact sheet: what went wrong, in a format that both a person and another system can understand. In the code, it's a record (a type made only to carry data, which doesn't change after it's created):
 
-```csharp
-public sealed record Error(
-    string Code,           // "Order.NoItems": stable, for programs
-    string Description,    // for people (in Portuguese, in the project)
-    ErrorType Type,        // Validation, NotFound, Unavailable...
-    string? Field = null); // "Items[1].Quantity", on validation errors
-```
+![The Error record. Code: public sealed record Error( string Code,           // "Order.NoItems": stable, for programs string Description,    // for people (in Portuguese, in the project) ErrorType Type,        // Validation, NotFound, Unavailable... string? Field = null); // "Items[1].Quantity", on validation errors](../../codigo/02/02-erro-en.png)
 
 Each **Error** has a fixed address in a catalog, the **Errors** class, split by area. It's the error code table every system ends up keeping in a spreadsheet, only inside the code itself (the project's messages are in Portuguese; this one says "The payment service is unavailable. Please try again later."):
 
-```csharp
-public static class Payments
-{
-    public static Error Unavailable =>
-        Error.Unavailable(
-            code: "Payment.Unavailable",
-            description: "O serviço de pagamento está indisponível. "
-                + "Tente novamente mais tarde.");
-}
-```
+![The Payment.Unavailable error in the error catalog. Code: public static class Payments { public static Error Unavailable => Error.Unavailable( code: "Payment.Unavailable", description: "O serviço de pagamento está indisponível. " + "Tente novamente mais tarde."); }](../../codigo/02/02-pagamento-indisponivel.png)
 
 (Notice the **+** in the description: it comes back at the end of the article.)
 
@@ -50,59 +35,27 @@ It looks like mere organization, but there are three clever moves in it:
 
 For those who don't deal with HTTP every day: the status is the number that sums up the response. 400 means "you sent something wrong"; 404, "I couldn't find it"; 503, "I can't handle this right now, try again later"; 500, "the problem is on our side". The translation from type to status lives in a single **switch**, so changing the status of an error type means touching exactly one line:
 
-```csharp
-int statusCode = error.Type switch
-{
-    ErrorType.Validation => StatusCodes.Status400BadRequest,
-    ErrorType.NotFound => StatusCodes.Status404NotFound,
-    ErrorType.Conflict => StatusCodes.Status409Conflict,
-    // ... 401 and 403 ...
-    ErrorType.Unavailable => StatusCodes.Status503ServiceUnavailable,
-    _ => StatusCodes.Status500InternalServerError
-};
-```
+![The translation of the error type into an HTTP status. Code: int statusCode = error.Type switch { ErrorType.Validation => StatusCodes.Status400BadRequest, ErrorType.NotFound => StatusCodes.Status404NotFound, ErrorType.Conflict => StatusCodes.Status409Conflict, // ... 401 and 403 ... ErrorType.Unavailable => StatusCodes.Status503ServiceUnavailable, _ => StatusCodes.Status500InternalServerError };](../../codigo/02/02-status-code-en.png)
 
 And the error travels to the response as an ordinary value, returned with **return**. An exception is an alarm: it interrupts the code midway, and by looking at a method's signature nobody can tell which alarms it may set off. **Result** is an envelope that always comes back, with either the value or the list of errors. **Order.Create** returns all the errors at once (the client fixes everything in a single round trip, instead of discovering one error per attempt), and the handler, the class that runs the use case, just passes them along:
 
-```csharp
-Result<Order> orderResult = Order.Create(request.CustomerId, items);
-
-if (orderResult.IsError)
-{
-    return Result<OrderDto>.Failure(orderResult.Errors);
-}
-```
+![The handler returning the error as an ordinary value. Code: Result<Order> orderResult = Order.Create(request.CustomerId, items); if (orderResult.IsError) { return Result<OrderDto>.Failure(orderResult.Errors); }](../../codigo/02/02-resultado-handler.png)
 
 In the end, the controller, the API's front door, opens the envelope: it responds either with the created order or with the problem. No **throw**, no **catch**: the error's path is visible from end to end.
 
 ## 1. One format, with stable codes
 
-Every error response from the API was already a ProblemDetails, ASP.NET Core's standard format for errors (RFC 9457). Now it also gets an **errorCodes** extension (the title is the Portuguese description we saw above):
+Every error response from the API was already a ProblemDetails, ASP NET Core's standard format for errors (RFC 9457). Now it also gets an **errorCodes** extension (the title is the Portuguese description we saw above):
 
-```json
-{
-  "title": "O serviço de pagamento está indisponível. Tente novamente mais tarde.",
-  "status": 503,
-  "traceId": "00-4bf92f3577b34da6a3ce929d0e0e4736-...",
-  "errorCodes": [ "Payment.Unavailable" ]
-}
-```
+![The error response with errorCodes. Code: { "title": "O serviço de pagamento está indisponível. Tente novamente mais tarde.", "status": 503, "traceId": "00-4bf92f3577b34da6a3ce929d0e0e4736-...", "errorCodes": [ "Payment.Unavailable" ] }](../../codigo/02/02-resposta-503.png)
 
 Why a code, if the title already explains it? Because the title is for people, and the code is for programs. The title may change tomorrow in a copy review or a translation, and a client that compares sentences breaks along with it. **Payment.Unavailable** doesn't change.
 
 The interesting part was how the code gets into the body. It works in two stages, because **whoever knows the errors isn't whoever builds the response**:
 
-```csharp
-// Stage 1, in the controller: store this request's errors.
-ProblemErrorCodes.Remember(HttpContext, errors);
+![The two stages of errorCodes. Code: // Stage 1, in the controller: store this request's errors. ProblemErrorCodes.Remember(HttpContext, errors); // Stage 2, registered once: ASP.NET Core calls this hook // every time it builds a ProblemDetails. services.AddProblemDetails(options => options.CustomizeProblemDetails = ProblemErrorCodes.AddTo);](../../codigo/02/02-dois-tempos-en.png)
 
-// Stage 2, registered once: ASP.NET Core calls this hook
-// every time it builds a ProblemDetails.
-services.AddProblemDetails(options =>
-    options.CustomizeProblemDetails = ProblemErrorCodes.AddTo);
-```
-
-The controller knows the errors, but the one who writes the JSON is ASP.NET Core, later on. The message travels through **HttpContext.Items**, a dictionary that lives only for the duration of the request: **Remember** stores the errors there, and **AddTo** reads them when the body is built. And **CustomizeProblemDetails** is a single hook: the controllers go through it, and so does the exception handler, coming up next. One format, one place.
+The controller knows the errors, but the one who writes the JSON is ASP NET Core, later on. The message travels through **HttpContext.Items**, a dictionary that lives only for the duration of the request: **Remember** stores the errors there, and **AddTo** reads them when the body is built. And **CustomizeProblemDetails** is a single hook: the controllers go through it, and so does the exception handler, coming up next. One format, one place.
 
 ## 2. The last safety net
 
@@ -112,16 +65,13 @@ For investigating, the body carries the **traceId**. The exception is logged **o
 
 ## 3. The client gave up: 499
 
-**Not every exception is an error** (I've said this N times in my life!). When the client closes the connection in the middle of the request, ASP.NET Core cancels the **CancellationToken** that Orders passes on to the database and to Payment, and that arrives as an **OperationCanceledException**. Treating it as a 500 would blame the API for a failure that wasn't its own, and flood the dashboard (and/or the logs) with errors from people who just hit F5.
+**Not every exception is an error** (I've said this N times in my life!). When the client closes the connection in the middle of the request, ASP NET Core cancels the **CancellationToken** that Orders passes on to the database and to Payment, and that arrives as an **OperationCanceledException**. Treating it as a 500 would blame the API for a failure that wasn't its own, and flood the dashboard (and/or the logs) with errors from people who just hit F5.
 
 The status code for this is 499 (*client closed request*, created by nginx). And here came a discovery: **UseExceptionHandler** already responds 499 on its own in this case, but it only logs at Debug level, which doesn't show up with the default configuration. That's why a small middleware came in, right after it, that logs the cancellation at Information level.
 
 And there's a catch: the **HttpClient** timeout throws the same exception. That's why the middleware doesn't look only at the type; it looks at **who** canceled:
 
-```csharp
-catch (OperationCanceledException)
-    when (httpContext.RequestAborted.IsCancellationRequested)
-```
+![The filter that singles out the client's cancellation. Code: catch (OperationCanceledException) when (httpContext.RequestAborted.IsCancellationRequested)](../../codigo/02/02-cancelamento.png)
 
 If the request's token was canceled, the one who gave up was the client: 499. If it wasn't, the one who gave up was the API itself, while waiting on someone, and that's a real failure.
 
@@ -145,13 +95,7 @@ You may have noticed that no handler or decorator catches exceptions. That's on 
 
 The pattern I wanted to avoid is this one, repeated in the gateway, in the handler and in the controller:
 
-```csharp
-catch (Exception ex)
-{
-    logger.LogError(ex, "Error authorizing the payment");
-    throw;
-}
-```
+![The pattern I avoided: log and rethrow in every layer. Code: catch (Exception ex) { logger.LogError(ex, "Error authorizing the payment"); throw; }](../../codigo/02/02-log-repetido-en.png)
 
 One failure becomes three Error entries, the dashboards count three errors, and the alert goes off too early. Here, each kind of failure has an owner, who records it once, at the right level:
 
@@ -161,7 +105,7 @@ One failure becomes three Error entries, the dashboards count three errors, and 
 
 The clever part is that nobody needs to remember to log: the three owners sit on the path of **every** request, and whoever writes a new use case tomorrow gets the right logs without writing a single line of logging. And the "only once" comes from what is **not** in the code: the decorator has no **try/catch** and lets the exception bubble up. The only **catch** outside the API is the one in **PaymentGateway**, which catches to **translate** into **Payment.Unavailable**, not to log.
 
-.NET 10 helped: up to .NET 9, **UseExceptionHandler** logged the exception on its own, even after our handler had taken care of it. Now it stays quiet when the handler signals "I've handled this one", and the tests check that only one entry comes out.
+DOTNET 10 helped: up to DOTNET 9, **UseExceptionHandler** logged the exception on its own, even after our handler had taken care of it. Now it stays quiet when the handler signals "I've handled this one", and the tests check that only one entry comes out.
 
 In the end, the level says how much attention each failure deserves: a 500 at Error means someone needs to look; a 503 at Warning, a dependency in trouble; a 499 at Information, just an impatient client. For the business, that means a dashboard you can trust: when the errors go up, it's a real problem, not an echo of the same one.
 
@@ -177,7 +121,7 @@ The test that in step 1 was called **PlaceOrder_Returns_A_Raw_500_When_The_Payme
 - **The 503 for a hung Payment still arrives after 100 seconds.** The response is right now, but it still comes late. That's a job for the timeout, also later on.
 - **A 503 is an invitation to try again.** If a thousand clients accept the invitation at the same time, the Payment that was coming back goes down again. Retry with growing waits and the circuit breaker will take care of that in the future.
 - **The reason for the failure got lost.** **PaymentGateway** swaps the exception (connection refused? timeout?) for the error, and today that reason doesn't go to the log. It's left for when the observability is wrapped up.
-- **The framework's own errors were left out.** A route 404 or a malformed JSON body still comes in ASP.NET Core's default format, without **errorCodes**. Standardizing them would make the API more polished, **but it doesn't teach anything about resilience**.
+- **The framework's own errors were left out.** A route 404 or a malformed JSON body still comes in ASP NET Core's default format, without **errorCodes**. Standardizing them would make the API more polished, **but it doesn't teach anything about resilience**.
 
 ## A detail from the review
 
