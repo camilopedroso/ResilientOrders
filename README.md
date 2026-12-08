@@ -170,6 +170,10 @@ Os dashboards ficam em **Analytics > Dashboards**, criados pelo `kibana-setup` a
 - **ResilientOrders: técnico**: a latência (p50, p95, p99) e o volume por caso de uso, a taxa de erro e os erros mais
   comuns, as chamadas ao Pagamento por status, a latência por versão (o hash do commit). Para comparar períodos, use o seletor de período do Kibana.
 
+Os painéis são highlights: uma visão operacional, quase em tempo real e aproximada, feita de logs, que podem se perder,
+duplicar ou sumir pela retenção. O número exato (relatório financeiro, fechamento, conciliação) vem do banco, a fonte
+da verdade.
+
 Os arquivos são a fonte da verdade: uma mudança feita pela tela do Kibana é desfeita na próxima subida do compose, se
 não voltar para o arquivo. Para gerar dados para os dois, a seção 5 de [`_requests/orders.rest`](_requests/orders.rest)
 tem um roteiro.
