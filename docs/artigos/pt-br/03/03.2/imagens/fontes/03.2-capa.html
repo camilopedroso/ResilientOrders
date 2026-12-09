@@ -1,0 +1,53 @@
+<!doctype html>
+<!--
+  Fonte da imagem docs/artigos/pt-br/03/03.2/imagens/03.2-capa.png (1280x720, gerada em escala 2): o cabeçalho do artigo 03.2.
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1280,720 --screenshot=docs/artigos/pt-br/03/03.2/imagens/03.2-capa.png docs/artigos/pt-br/03/03.2/imagens/fontes/03.2-capa.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#0f1b3d}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .kicker{font-size:20px;font-weight:700;letter-spacing:3px;fill:#f0a24a}
+  .title{font-size:54px;font-weight:700;fill:#ffffff}
+  .sub{font-size:24px;fill:#b9c6e8}
+  .foot{font-size:18px;fill:#8796bf}
+  .box{font-size:22px;font-weight:700;fill:#ffffff}
+  .code{font-family:Consolas,monospace;font-size:15px;fill:#b9c6e8}
+  .bar{font-family:Consolas,monospace;font-size:15px;fill:#ffffff}
+  .ms{font-family:Consolas,monospace;font-size:15px;fill:#b9c6e8}
+</style></head>
+<body>
+<svg width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1c2c5c" stroke-width="1"/></pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#2f5bd3" stop-opacity="0.45"/><stop offset="1" stop-color="#2f5bd3" stop-opacity="0"/></radialGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a24a"/></marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+
+  <text x="80" y="200" class="kicker">SÉRIE EM PÚBLICO · PASSO 3 · TRACES</text>
+  <text x="80" y="280" class="title">Para onde foram</text>
+  <text x="80" y="348" class="title">os 292 ms?</text>
+  <text x="80" y="412" class="sub">A linha do tempo de uma requisição,</text>
+  <text x="80" y="446" class="sub">da API ao Pagamento e ao banco</text>
+  <text x="80" y="640" class="foot">OpenTelemetry · spans · APM · trace distribuído</text>
+
+  <circle cx="1000" cy="370" r="250" fill="url(#glow)"/>
+  <text x="800" y="210" class="bar">POST api/Orders</text>
+  <rect x="800" y="220" width="342" height="26" rx="6" fill="#5b83f0"/>
+  <text x="1152" y="239" class="ms">7,13 ms</text>
+  <text x="800" y="290" class="bar">INSERT</text>
+  <rect x="896" y="300" width="35" height="26" rx="6" fill="#f0a24a"/>
+  <text x="941" y="319" class="ms">0,72 ms</text>
+  <text x="800" y="370" class="bar">POST Pagamento</text>
+  <rect x="992" y="380" width="66" height="26" rx="6" fill="#5b83f0"/>
+  <text x="1068" y="399" class="ms">1,38 ms</text>
+  <text x="800" y="450" class="bar">UPDATE</text>
+  <rect x="1088" y="460" width="28" height="26" rx="6" fill="#f0a24a"/>
+  <text x="1126" y="479" class="ms">0,59 ms</text>
+  <line x1="800" y1="520" x2="1142" y2="520" stroke="#8796bf" stroke-width="2"/>
+  <text x="800" y="546" class="ms">0 ms</text><text x="1142" y="546" text-anchor="end" class="ms">7,1 ms</text>
+</svg>
+</body></html>

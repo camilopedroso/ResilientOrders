@@ -1,0 +1,69 @@
+<!doctype html>
+<!--
+  Fonte da imagem docs/artigos/pt-br/03/03.2/imagens/03.2-pipeline.png (1200x675, gerada em escala 2).
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/pt-br/03/03.2/imagens/03.2-pipeline.png docs/artigos/pt-br/03/03.2/imagens/fontes/03.2-pipeline.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:34px;font-weight:700;fill:#17202a}
+  .s{font-size:19px;fill:#5d6875}
+  .h{font-size:15px;font-weight:700;letter-spacing:2px}
+  .ev{font-family:Consolas,monospace;font-size:18px;font-weight:700;fill:#17202a}
+  .r{font-size:16px;fill:#33404d}
+  .m{font-size:17px;fill:#5d6875}
+</style></head>
+<body>
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f5bd3"/></marker>
+    <marker id="arrg" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2a8a5a"/></marker>
+  </defs>
+  <text x="60" y="66" class="t">O pipeline de traces do coletor</text>
+  <text x="60" y="100" class="s">Os traces vão para o Elasticsearch e também viram métricas já agregadas.</text>
+
+  <text x="60" y="160" class="h" fill="#2f5bd3">RECEIVER</text>
+  <rect x="60" y="176" width="200" height="290" rx="14" fill="#fff" stroke="#2f5bd3" stroke-width="2"/>
+  <text x="160" y="222" text-anchor="middle" class="ev">otlp</text>
+  <text x="160" y="300" text-anchor="middle" class="r">traces da API</text>
+  <text x="160" y="322" text-anchor="middle" class="r">e do Pagamento</text>
+
+  <line x1="264" y1="321" x2="300" y2="321" stroke="#2f5bd3" stroke-width="3" marker-end="url(#arr)"/>
+
+  <text x="312" y="160" class="h" fill="#b25e09">PROCESSORS</text>
+  <rect x="312" y="176" width="476" height="290" rx="14" fill="#fff4e8" stroke="#b25e09" stroke-width="2"/>
+  <rect x="330" y="192" width="440" height="78" rx="10" fill="#fff" stroke="#e3c9a8" stroke-width="2"/>
+  <text x="350" y="224" class="ev">1. transform/apm-errors</text>
+  <text x="350" y="252" class="r">erros do APM na gaveta da aplicação</text>
+  <rect x="330" y="282" width="440" height="78" rx="10" fill="#fff" stroke="#e3c9a8" stroke-width="2"/>
+  <text x="350" y="314" class="ev">2. transform/db-statement</text>
+  <text x="350" y="342" class="r">copia db.query.text para db.statement</text>
+  <rect x="330" y="372" width="440" height="78" rx="10" fill="#fff" stroke="#e3c9a8" stroke-width="2"/>
+  <text x="350" y="404" class="ev">3. elasticapm</text>
+  <text x="350" y="432" class="r">enriquece os spans para a tela de APM</text>
+
+  <line x1="792" y1="300" x2="828" y2="236" stroke="#2f5bd3" stroke-width="3" marker-end="url(#arr)"/>
+  <line x1="792" y1="342" x2="828" y2="406" stroke="#2f5bd3" stroke-width="3" marker-end="url(#arr)"/>
+
+  <text x="840" y="160" class="h" fill="#2f5bd3">EXPORTERS</text>
+  <rect x="840" y="176" width="300" height="120" rx="14" fill="#fff" stroke="#2f5bd3" stroke-width="2"/>
+  <text x="990" y="222" text-anchor="middle" class="ev">elasticsearch/otel</text>
+  <text x="990" y="256" text-anchor="middle" class="r">grava os spans em traces-*</text>
+
+  <rect x="840" y="346" width="300" height="120" rx="14" fill="#eaf6ef" stroke="#2a8a5a" stroke-width="2"/>
+  <text x="990" y="390" text-anchor="middle" class="ev">elasticapm</text>
+  <text x="990" y="414" text-anchor="middle" class="r">connector: lê os traces</text>
+  <text x="990" y="436" text-anchor="middle" class="r">e gera métricas agregadas</text>
+
+  <line x1="990" y1="470" x2="990" y2="516" stroke="#2a8a5a" stroke-width="3" marker-end="url(#arrg)"/>
+
+  <rect x="312" y="526" width="828" height="70" rx="14" fill="#eaf6ef" stroke="#2a8a5a" stroke-width="2"/>
+  <text x="336" y="558" class="ev">metrics/aggregated-otel-metrics</text>
+  <text x="336" y="582" class="r">um segundo pipeline: as métricas vão para o Elasticsearch (latência, taxa de erro, mapa de serviços)</text>
+
+  <text x="60" y="640" class="m">O elasticapm aparece duas vezes: como processor, no pipeline; como connector, entre os dois pipelines.</text>
+</svg>
+</body></html>

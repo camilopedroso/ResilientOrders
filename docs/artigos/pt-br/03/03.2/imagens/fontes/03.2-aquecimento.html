@@ -1,0 +1,54 @@
+<!doctype html>
+<!--
+  Fonte da imagem docs/artigos/pt-br/03/03.2/imagens/03.2-aquecimento.png (1200x675, gerada em escala 2).
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/pt-br/03/03.2/imagens/03.2-aquecimento.png docs/artigos/pt-br/03/03.2/imagens/fontes/03.2-aquecimento.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:34px;font-weight:700;fill:#17202a}
+  .s{font-size:19px;fill:#5d6875}
+  .h{font-size:16px;font-weight:700;fill:#5d6875;letter-spacing:1px}
+  .n{font-family:Consolas,monospace;font-size:17px;font-weight:700;fill:#17202a}
+  .svc{font-size:15px;fill:#5d6875}
+  .d{font-family:Consolas,monospace;font-size:16px;font-weight:700;fill:#33404d}
+  .m{font-size:17px;fill:#5d6875}
+  .ax{font-family:Consolas,monospace;font-size:14px;fill:#5d6875}
+  .big{font-family:Consolas,monospace;font-size:26px;font-weight:700}
+</style></head>
+<body>
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <text x="60" y="66" class="t">O aquecimento leva alguns pedidos</text>
+  <text x="60" y="100" class="s">Os quatro primeiros pedidos depois de reiniciar a API, na ordem.</text>
+  <rect x="60" y="124" width="1080" height="340" rx="18" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+  <rect x="80" y="142" width="1040" height="42" rx="8" fill="#eef1f5"/>
+  <text x="100" y="169" class="h">PEDIDO</text><text x="380" y="169" class="h">REQUISIÇÃO</text><text x="640" y="169" class="h">INSERT</text><text x="860" y="169" class="h">CHAMADA AO PAGAMENTO</text>
+  <rect x="80" y="192" width="1040" height="58" rx="8" fill="#f7f8fa"/>
+  <text x="100" y="229" class="n">1º, o frio</text>
+  <text x="380" y="231" class="big" fill="#b8650f">292 ms</text>
+  <text x="640" y="231" class="big" fill="#b8650f">10,7 ms</text>
+  <text x="860" y="231" class="big" fill="#b8650f">29,9 ms</text>
+  <rect x="80" y="258" width="1040" height="58" rx="8" fill="#f7f8fa"/>
+  <text x="100" y="295" class="n">2º</text>
+  <text x="380" y="297" class="big" fill="#9a6a1f">42 ms</text>
+  <text x="640" y="297" class="big" fill="#9a6a1f">3,5 ms</text>
+  <text x="860" y="297" class="big" fill="#9a6a1f">13,3 ms</text>
+  <rect x="80" y="324" width="1040" height="58" rx="8" fill="#f7f8fa"/>
+  <text x="100" y="361" class="n">3º</text>
+  <text x="380" y="363" class="big" fill="#5d7a3a">18 ms</text>
+  <text x="640" y="363" class="big" fill="#5d7a3a">1,5 ms</text>
+  <text x="860" y="363" class="big" fill="#5d7a3a">2,7 ms</text>
+  <rect x="80" y="390" width="1040" height="58" rx="8" fill="#f7f8fa"/>
+  <text x="100" y="427" class="n">4º</text>
+  <text x="380" y="429" class="big" fill="#2a8a5a">12 ms</text>
+  <text x="640" y="429" class="big" fill="#2a8a5a">1,2 ms</text>
+  <text x="860" y="429" class="big" fill="#2a8a5a">2,1 ms</text>
+  <text x="60" y="514" class="h">O QUE A API FAZ NA PRIMEIRA VEZ</text>
+  <circle cx="72" cy="551" r="5" fill="#2f5bd3"/><text x="88" y="557" class="m">O JIT compila os métodos para código de máquina</text>
+  <circle cx="72" cy="591" r="5" fill="#2f5bd3"/><text x="88" y="597" class="m">O ASP.NET Core monta o pipeline do MVC e a serialização do JSON</text>
+  <circle cx="72" cy="631" r="5" fill="#2f5bd3"/><text x="88" y="637" class="m">O HttpClient abre a primeira conexão com o Pagamento</text>
+</svg>
+</body></html>
