@@ -5,7 +5,7 @@ As imagens são as mesmas nas duas línguas: se já existem, só o link é
 trocado; o texto alternativo segue a língua do artigo.
 
 O spec é uma lista, um item por bloco, na ordem do artigo:
-  {"name": "...", "tab": "...", "desc": "...", "kind": "yaml|csharp|json|http|text"}
+  {"name": "...", "tab": "...", "desc": "...", "kind": "yaml|csharp|json|http|dockerfile|text"}
 "http" é uma requisição do REST Client (a linha do método, depois JSON).
 "text" é saída de terminal: sem números de linha e sem cores.
 """
@@ -159,8 +159,18 @@ def http_line(line, state):
     return json_line(line, state)
 
 
+def dockerfile_line(line, state):
+    """Dockerfile: comentários em verde, a instrução (COPY, RUN...) em azul."""
+    if line.lstrip().startswith("#"):
+        return span("c", line)
+    m = re.match(r'^([A-Z]+)(\s.*|)$', line)
+    if m:
+        return span("k", m.group(1)) + e(m.group(2))
+    return e(line)
+
+
 HIGHLIGHT = {"yaml": yaml_line, "csharp": csharp_line, "json": json_line,
-             "http": http_line}
+             "http": http_line, "dockerfile": dockerfile_line}
 
 STYLE = """<html><head><meta charset="utf-8">
 <style>
