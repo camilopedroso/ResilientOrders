@@ -1,0 +1,70 @@
+<!doctype html>
+<!--
+  Source of the image docs/artigos/en/03/03.2/images/03.2-trace.png (1200x675, rendered at scale 2).
+  To render it again, from the repository root:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/en/03/03.2/images/03.2-trace.png docs/artigos/en/03/03.2/images/sources/03.2-trace.html
+  (on Windows, Chrome is at "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:34px;font-weight:700;fill:#17202a}
+  .s{font-size:19px;fill:#5d6875}
+  .h{font-size:16px;font-weight:700;fill:#5d6875;letter-spacing:1px}
+  .n{font-family:Consolas,monospace;font-size:17px;font-weight:700;fill:#17202a}
+  .svc{font-size:15px;fill:#5d6875}
+  .d{font-family:Consolas,monospace;font-size:16px;font-weight:700;fill:#33404d}
+  .m{font-size:17px;fill:#5d6875}
+  .ax{font-family:Consolas,monospace;font-size:14px;fill:#5d6875}
+</style></head>
+<body>
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <text x="60" y="66" class="t">One order, span by span</text>
+  <text x="60" y="100" class="s">A real trace, taken from Elasticsearch. Each bar is a span; the indentation shows the parent.</text>
+  <rect x="60" y="124" width="1080" height="440" rx="18" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+  <text x="84" y="164" class="h">SPAN</text><text x="620" y="164" class="h">TIMELINE</text>
+  <line x1="620" y1="180" x2="620" y2="520" stroke="#eef1f5" stroke-width="2"/>
+  <text x="620" y="544" text-anchor="middle" class="ax">0 ms</text>
+  <line x1="684" y1="180" x2="684" y2="520" stroke="#eef1f5" stroke-width="2"/>
+  <text x="684" y="544" text-anchor="middle" class="ax">1 ms</text>
+  <line x1="748" y1="180" x2="748" y2="520" stroke="#eef1f5" stroke-width="2"/>
+  <text x="748" y="544" text-anchor="middle" class="ax">2 ms</text>
+  <line x1="812" y1="180" x2="812" y2="520" stroke="#eef1f5" stroke-width="2"/>
+  <text x="812" y="544" text-anchor="middle" class="ax">3 ms</text>
+  <line x1="876" y1="180" x2="876" y2="520" stroke="#eef1f5" stroke-width="2"/>
+  <text x="876" y="544" text-anchor="middle" class="ax">4 ms</text>
+  <line x1="940" y1="180" x2="940" y2="520" stroke="#eef1f5" stroke-width="2"/>
+  <text x="940" y="544" text-anchor="middle" class="ax">5 ms</text>
+  <line x1="1004" y1="180" x2="1004" y2="520" stroke="#eef1f5" stroke-width="2"/>
+  <text x="1004" y="544" text-anchor="middle" class="ax">6 ms</text>
+  <line x1="1068" y1="180" x2="1068" y2="520" stroke="#eef1f5" stroke-width="2"/>
+  <text x="1068" y="544" text-anchor="middle" class="ax">7 ms</text>
+  <text x="84" y="208" class="n">POST api/Orders</text>
+  <text x="84" y="232" class="svc">API</text>
+  <rect x="620" y="192" width="456" height="30" rx="6" fill="#2f5bd3"/>
+  <text x="1085" y="213" class="d">7.13 ms</text>
+  <path d="M94 240V278H106" fill="none" stroke="#c9d1db" stroke-width="2"/>
+  <text x="110" y="274" class="n">INSERT orders.orders, …order_items</text>
+  <text x="110" y="298" class="svc">API · database</text>
+  <rect x="748" y="258" width="46" height="30" rx="6" fill="#b8650f"/>
+  <text x="803" y="279" class="d">0.72 ms</text>
+  <path d="M94 306V344H106" fill="none" stroke="#c9d1db" stroke-width="2"/>
+  <text x="110" y="340" class="n">POST</text>
+  <text x="110" y="364" class="svc">API · HttpClient</text>
+  <rect x="876" y="324" width="88" height="30" rx="6" fill="#2f5bd3"/>
+  <text x="973" y="345" class="d">1.38 ms</text>
+  <path d="M120 372V410H132" fill="none" stroke="#c9d1db" stroke-width="2"/>
+  <text x="136" y="406" class="n">POST /api/payments</text>
+  <text x="136" y="430" class="svc">Payment service</text>
+  <rect x="896" y="390" width="47" height="30" rx="6" fill="#2a8a5a"/>
+  <text x="952" y="411" class="d">0.74 ms</text>
+  <path d="M94 438V476H106" fill="none" stroke="#c9d1db" stroke-width="2"/>
+  <text x="110" y="472" class="n">UPDATE orders.orders</text>
+  <text x="110" y="496" class="svc">API · database</text>
+  <rect x="1004" y="456" width="37" height="30" rx="6" fill="#b8650f"/>
+  <text x="1050" y="477" class="d">0.59 ms</text>
+  <text x="60" y="604" class="m">The same trace id on every span. The API's time outside the child spans is its own code: reading the JSON, validating, responding.</text>
+  <text x="60" y="634" class="m">Span start times rounded to the millisecond; exact durations.</text>
+</svg>
+</body></html>
