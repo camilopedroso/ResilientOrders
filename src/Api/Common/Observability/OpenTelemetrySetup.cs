@@ -98,16 +98,19 @@ internal static class OpenTelemetrySetup
     }
 
     /// <summary>
-    ///     A versão do assembly com o hash do commit, por exemplo
-    ///     <c>1.0.0+729313a7...</c>: o SDK do .NET acrescenta o hash sozinho
-    ///     ao compilar dentro de um repositório git.
+    ///     A versão do assembly, calculada pelo Nerdbank.GitVersioning a
+    ///     partir do git, por exemplo <c>1.0.3+8f88c8f</c>.
     /// </summary>
     /// <remarks>
     ///     Por quê: com a versão em cada trace, um aumento de latência no
     ///     Kibana aponta para o commit que entrou no ar.
+    ///     Como se lê: 1.0 vem do version.json, na raiz; o 3 é a altura, que
+    ///     sobe a cada commit que muda o código (os pathFilters do
+    ///     version.json), então a maior é a mais nova; o 8f88c8f é o hash
+    ///     curto do último desses commits.
     ///     Onde é usado: no atributo service.version de todo trace e log.
-    ///     No Docker, o hash só existe porque o Dockerfile copia a pasta
-    ///     .git para o estágio de build.
+    ///     No Docker, a versão só sai certa porque o Dockerfile copia a pasta
+    ///     .git e o version.json para o estágio de build.
     /// </remarks>
     private static string ReadServiceVersion()
     {

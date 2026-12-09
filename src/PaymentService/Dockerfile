@@ -12,9 +12,10 @@ COPY src/PaymentService/ResilientOrders.PaymentService.csproj src/PaymentService
 RUN dotnet restore src/PaymentService/ResilientOrders.PaymentService.csproj
 
 COPY src/PaymentService/ src/PaymentService/
-# A pasta .git só serve para o SDK achar o hash do commit, que vai para a
-# versão do assembly (1.0.0+<hash>) e dali para o service.version dos traces.
-# Fica só neste estágio: a imagem final não a leva.
+# A pasta .git e o version.json só servem para o Nerdbank.GitVersioning
+# calcular a versão (1.0.<altura>+<hash>), que vai para o service.version dos
+# traces. Ficam só neste estágio: a imagem final não os leva.
+COPY version.json ./
 COPY .git/ .git/
 RUN dotnet publish src/PaymentService/ResilientOrders.PaymentService.csproj \
     --configuration Release --no-restore \

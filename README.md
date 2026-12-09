@@ -94,9 +94,14 @@ e 4318 (HTTP), e ele os grava no Elasticsearch; a configuração, comentada, est
 [`observability/edot-collector.yml`](observability/edot-collector.yml). Os serviços só fazem isso quando a variável
 `OTEL_EXPORTER_OTLP_ENDPOINT` existe: no compose ela aponta para `http://edot-collector:4317`; com `dotnet run`, o
 `launchSettings.json` aponta para `http://localhost:4317`. Sem ela (nos testes, por exemplo), o OpenTelemetry fica
-desligado. Tudo leva o nome do serviço (`resilient-orders-api` ou `resilient-orders-payment`) e a versão com o hash do
-commit (`service.version`, por exemplo `1.0.0+729313a...`), para ligar uma mudança de latência ao commit que entrou no
-ar.
+desligado. Tudo leva o nome do serviço (`resilient-orders-api` ou `resilient-orders-payment`) e a versão
+(`service.version`, por exemplo `1.0.3+8f88c8f`), para ligar uma mudança de latência ao commit que entrou no ar.
+
+A versão é calculada pelo [Nerdbank.GitVersioning](https://github.com/dotnet/Nerdbank.GitVersioning) a partir do
+[`version.json`](version.json): o `1.0` vem do arquivo; o terceiro número é a altura, que sobe a cada commit que muda o
+código dos serviços (os `pathFilters`; commits só de documentação não contam), então a maior versão é a mais nova; depois
+do `+`, o hash curto do último desses commits. Mudar o `"version"` do arquivo (por exemplo para `1.1`) recomeça a
+altura.
 
 ### Logs
 
