@@ -175,7 +175,7 @@ HIGHLIGHT = {"yaml": yaml_line, "csharp": csharp_line, "json": json_line,
 STYLE = """<html><head><meta charset="utf-8">
 <style>
   html,body{margin:0;background:#ffffff;font-family:"Segoe UI",Arial,sans-serif}
-  .wrap{padding:40px 60px}
+  .wrap{padding:40px 60px 30px}
   .win{background:#1e1e1e;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.18)}
   .bar{background:#252526;height:46px;display:flex;align-items:center;padding:0 18px;gap:8px}
   .dot{width:13px;height:13px;border-radius:50%}
@@ -192,7 +192,10 @@ STYLE = """<html><head><meta charset="utf-8">
 
 def page(name, tab, lines, kind):
     terminal = kind == "text"
-    height = 180 + 31 * len(lines)
+    # A altura exata: 40 (margem de cima) + 46 (barra) + 44 (respiro do
+    # código) + 30 (margem de baixo, só o bastante para a sombra) e 31 por
+    # linha. Por quê: com folga embaixo, a legenda do LinkedIn fica longe.
+    height = 160 + 31 * len(lines)
     longest = max(len(l) for l in lines)
     gutter = 56 if terminal else 104
     width = max(1200, 120 + gutter + 11 * longest + 20)
