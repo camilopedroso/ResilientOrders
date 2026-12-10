@@ -1,0 +1,65 @@
+<!doctype html>
+<!--
+  Fonte da imagem docs/artigos/pt-br/03/03.3/imagens/03.3-caminho.png (1200x675, gerada em escala 2).
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/pt-br/03/03.3/imagens/03.3-caminho.png docs/artigos/pt-br/03/03.3/imagens/fontes/03.3-caminho.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:34px;font-weight:700;fill:#17202a}
+  .s{font-size:19px;fill:#5d6875}
+  .h{font-size:15px;font-weight:700;fill:#5d6875;letter-spacing:1px}
+  .v{font-family:Consolas,monospace;font-size:30px;font-weight:700}
+  .ty{font-family:Consolas,monospace;font-size:17px;fill:#33404d}
+  .m{font-size:16px;fill:#5d6875}
+  .ok{font-size:17px;font-weight:700;fill:#2a8a5a}
+  .bad{font-size:17px;font-weight:700;fill:#b8650f}
+</style></head>
+<body>
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8796bf"/></marker></defs>
+  <text x="60" y="66" class="t">O caminho do Total</text>
+  <text x="60" y="100" class="s">Cada etapa fez a coisa certa do seu ponto de vista, e o dinheiro chegou como texto.</text>
+
+  <text x="60" y="160" class="h">ANTES</text>
+  <rect x="60" y="176" width="320" height="170" rx="16" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+  <text x="84" y="208" class="h">C#</text>
+  <text x="84" y="258" class="v" fill="#17202a">26.25</text>
+  <text x="84" y="290" class="ty">decimal</text>
+  <text x="84" y="322" class="m">O tipo certo para dinheiro</text>
+  <line x1="390" y1="261" x2="430" y2="261" stroke="#8796bf" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="440" y="176" width="320" height="170" rx="16" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+  <text x="464" y="208" class="h">OTLP</text>
+  <text x="464" y="258" class="v" fill="#b8650f">"26.25"</text>
+  <text x="464" y="290" class="ty">texto</text>
+  <text x="464" y="322" class="m">Não existe tipo decimal</text>
+  <line x1="770" y1="261" x2="810" y2="261" stroke="#8796bf" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="820" y="176" width="320" height="170" rx="16" fill="#fff" stroke="#e3b27a" stroke-width="2"/>
+  <text x="844" y="208" class="h">ELASTICSEARCH</text>
+  <text x="844" y="258" class="v" fill="#b8650f">"26.25"</text>
+  <text x="844" y="290" class="ty">keyword</text>
+  <text x="844" y="322" class="bad">Não se soma</text>
+
+  <text x="60" y="418" class="h">DEPOIS DO AJUSTE</text>
+  <rect x="60" y="434" width="320" height="170" rx="16" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+  <text x="84" y="466" class="h">C#</text>
+  <text x="84" y="516" class="v" fill="#17202a">26.25</text>
+  <text x="84" y="548" class="ty">decimal</text>
+  <text x="84" y="580" class="m">Nada muda no código</text>
+  <line x1="390" y1="519" x2="430" y2="519" stroke="#8796bf" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="440" y="434" width="320" height="170" rx="16" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+  <text x="464" y="466" class="h">COLETOR</text>
+  <text x="464" y="516" class="v" fill="#2a8a5a">26.25</text>
+  <text x="464" y="548" class="ty">transform/numbers</text>
+  <text x="464" y="580" class="m">Converte o texto em número</text>
+  <line x1="770" y1="519" x2="810" y2="519" stroke="#8796bf" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="820" y="434" width="320" height="170" rx="16" fill="#fff" stroke="#8cc7a6" stroke-width="2"/>
+  <text x="844" y="466" class="h">ELASTICSEARCH</text>
+  <text x="844" y="516" class="v" fill="#2a8a5a">26.25</text>
+  <text x="844" y="548" class="ty">double (money_as_double)</text>
+  <text x="844" y="580" class="ok">Soma nos painéis</text>
+</svg>
+</body></html>

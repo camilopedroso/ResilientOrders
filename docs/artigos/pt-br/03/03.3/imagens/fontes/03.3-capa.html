@@ -1,0 +1,46 @@
+<!doctype html>
+<!--
+  Fonte da imagem docs/artigos/pt-br/03/03.3/imagens/03.3-capa.png (1280x720, gerada em escala 2).
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1280,720 --screenshot=docs/artigos/pt-br/03/03.3/imagens/03.3-capa.png docs/artigos/pt-br/03/03.3/imagens/fontes/03.3-capa.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#0f1b3d}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .kicker{font-size:20px;font-weight:700;letter-spacing:3px;fill:#f0a24a}
+  .title{font-size:54px;font-weight:700;fill:#ffffff}
+  .sub{font-size:24px;fill:#b9c6e8}
+  .foot{font-size:18px;fill:#8796bf}
+  .lab{font-size:16px;font-weight:700;letter-spacing:2px;fill:#8796bf}
+  .num{font-family:Consolas,monospace;font-size:56px;font-weight:700}
+  .typ{font-family:Consolas,monospace;font-size:18px;fill:#b9c6e8}
+</style></head>
+<body>
+<svg width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1c2c5c" stroke-width="1"/></pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#2f5bd3" stop-opacity="0.45"/><stop offset="1" stop-color="#2f5bd3" stop-opacity="0"/></radialGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a24a"/></marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <text x="80" y="200" class="kicker">SÉRIE EM PÚBLICO · PASSO 3 · TIPOS</text>
+  <text x="80" y="280" class="title">Meu dinheiro</text>
+  <text x="80" y="348" class="title">virou texto</text>
+  <text x="80" y="412" class="sub">O decimal que saiu do C# e chegou</text>
+  <text x="80" y="446" class="sub">ao Elasticsearch entre aspas</text>
+  <text x="80" y="640" class="foot">OTLP · coletor · mapeamento · rollover · _reindex</text>
+
+  <circle cx="1000" cy="370" r="250" fill="url(#glow)"/>
+  <text x="790" y="210" class="lab">NO C#</text>
+  <rect x="790" y="226" width="380" height="96" rx="14" fill="#16244d" stroke="#5b83f0" stroke-width="2"/>
+  <text x="815" y="295" class="num" fill="#ffffff">26.25</text>
+  <text x="1150" y="292" text-anchor="end" class="typ">decimal</text>
+  <line x1="980" y1="336" x2="980" y2="392" stroke="#f0a24a" stroke-width="3" marker-end="url(#arr)"/>
+  <text x="790" y="430" class="lab">NO ELASTICSEARCH</text>
+  <rect x="790" y="446" width="380" height="96" rx="14" fill="#16244d" stroke="#f0a24a" stroke-width="2"/>
+  <text x="815" y="515" class="num" fill="#f0a24a">"26.25"</text>
+  <text x="1150" y="512" text-anchor="end" class="typ">keyword</text>
+</svg>
+</body></html>
