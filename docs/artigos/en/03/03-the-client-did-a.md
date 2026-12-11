@@ -40,7 +40,7 @@ The order matters too. HTTP logging is the **first** stage of the pipeline (the 
 
 If it came after the exception handler, which article 02 introduced, it would see the exception go by, but not the 500 the client actually received. In front of everything, it records exactly what went out the door.
 
-You may have noticed that the whole request body goes into the log, with the **CustomerId** inside. That's on purpose: the team needs to know **who** performed each operation to understand what happened to customer X. What never goes in is sensitive data, like cards and identity documents (the Orders contract doesn't even have them). If they ever come in, ASP NET Core has an extension point to mask them before logging, **IHttpLoggingInterceptor**. And headers are protected out of the box: only those on a default list (Accept, Content-Type, User-Agent...) show their value; all the others come out as **[Redacted]**. An authentication token, for example, doesn't leak by accident.
+The whole request body goes into the log, with the **CustomerId** inside. It looks risky, but there's a reason: the team needs to know **who** performed each operation to understand what happened to customer X. What never goes in is sensitive data, like cards and identity documents (the Orders contract doesn't even have them). If they ever come in, ASP NET Core has an extension point to mask them before logging, **IHttpLoggingInterceptor**. And headers are protected out of the box: only those on a default list (Accept, Content-Type, User-Agent...) show their value; all the others come out as **[Redacted]**. An authentication token, for example, doesn't leak by accident.
 
 ## 2. The trace id: the ticket number
 
@@ -58,7 +58,7 @@ The solution is to write the header at the last moment, right before the respons
 
 ![The header written in OnStarting. Code: string traceId = Activity.Current?.TraceId.ToHexString() ?? httpContext.TraceIdentifier; // Written only when the response starts going out: // after any cleanup by the exception handler. httpContext.Response.OnStarting(() => { httpContext.Response.Headers["X-Trace-Id"] = traceId; return Task.CompletedTask; });](../../codigo/03/03-on-starting-en.png)
 
-This didn't stay in theory: the naive version was written on purpose, and the test **Unexpected_Exception_Keeps_The_Trace_Id_Header** failed, with no header on the 500. With **OnStarting**, it passed. A test you've seen fail is worth a lot more than one that only ever passes.
+This didn't stay in theory: the naive version was written first, as bait, and the test **Unexpected_Exception_Keeps_The_Trace_Id_Header** failed, with no header on the 500. With **OnStarting**, it passed. A test you've seen fail is worth a lot more than one that only ever passes.
 
 ## 3. The conversations with Payment
 

@@ -40,7 +40,7 @@ E a ordem também conta. O HTTP logging é a **primeira** etapa do pipeline (a f
 
 Se ele viesse depois do handler de exceções, que o artigo 02 apresentou, veria a exceção passar, mas não o 500 que o cliente recebeu de fato. Na frente de todos, ele registra exatamente o que saiu pela porta.
 
-Você pode ter notado que o corpo do request vai inteiro para o log, com o **CustomerId** dentro. É de propósito: o time precisa saber **quem** fez cada operação para entender o que aconteceu com o cliente X. O que nunca entra são dados sensíveis, como cartões e documentos (o contrato dos Pedidos nem os tem). Se um dia entrarem, o ASP NET Core tem um ponto de extensão para mascará-los antes do log, o **IHttpLoggingInterceptor**. E os headers têm proteção de fábrica: só os de uma lista padrão (Accept, Content-Type, User-Agent...) aparecem com o valor; todos os outros saem como **[Redacted]**. Um token de autenticação, por exemplo, não vaza por descuido.
+O corpo do request vai inteiro para o log, com o **CustomerId** dentro. Parece arriscado, mas tem motivo: o time precisa saber **quem** fez cada operação para entender o que aconteceu com o cliente X. O que nunca entra são dados sensíveis, como cartões e documentos (o contrato dos Pedidos nem os tem). Se um dia entrarem, o ASP NET Core tem um ponto de extensão para mascará-los antes do log, o **IHttpLoggingInterceptor**. E os headers têm proteção de fábrica: só os de uma lista padrão (Accept, Content-Type, User-Agent...) aparecem com o valor; todos os outros saem como **[Redacted]**. Um token de autenticação, por exemplo, não vaza por descuido.
 
 ## 2. O trace id: o número do protocolo
 
@@ -58,7 +58,7 @@ A solução é escrever o header no último instante, logo antes de a resposta s
 
 ![O header escrito no OnStarting. Código: string traceId = Activity.Current?.TraceId.ToHexString() ?? httpContext.TraceIdentifier; // Escrito só quando a resposta começa a sair: // depois de qualquer limpeza do handler de exceções. httpContext.Response.OnStarting(() => { httpContext.Response.Headers["X-Trace-Id"] = traceId; return Task.CompletedTask; });](../../codigo/03/03-on-starting.png)
 
-Não ficou na teoria: a versão ingênua foi escrita de propósito, e o teste **Unexpected_Exception_Keeps_The_Trace_Id_Header** falhou, sem o header no 500. Com o **OnStarting**, passou. Um teste que você já viu falhar vale bem mais do que um que só passa.
+Não ficou na teoria: a versão ingênua foi escrita primeiro, como isca, e o teste **Unexpected_Exception_Keeps_The_Trace_Id_Header** falhou, sem o header no 500. Com o **OnStarting**, passou. Um teste que você já viu falhar vale bem mais do que um que só passa.
 
 ## 3. As conversas com o Pagamento
 
