@@ -1,0 +1,95 @@
+<!doctype html>
+<!--
+  Fonte da imagem docs/artigos/pt-br/03/03.4/imagens/03.4-de-onde-vem.png (1200x675, gerada em escala 2).
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/pt-br/03/03.4/imagens/03.4-de-onde-vem.png docs/artigos/pt-br/03/03.4/imagens/fontes/03.4-de-onde-vem.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:34px;font-weight:700;fill:#17202a}
+  .s{font-size:19px;fill:#5d6875}
+  .h{font-size:15px;font-weight:700;letter-spacing:1px;fill:#5d6875}
+  .p{font-size:18px;font-weight:700;fill:#17202a}
+  .d{font-size:13px;font-weight:700;letter-spacing:1px}
+  .code{font-family:Consolas,monospace;font-size:16px;fill:#33404d}
+  .m{font-size:16px;fill:#5d6875}
+</style></head>
+<body>
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <text x="60" y="66" class="t">De onde vem cada painel</text>
+  <text x="60" y="98" class="s">Cada painel filtra por um event_name; o mesmo nome, buscado no código, leva à linha que gravou o log.</text>
+
+  <rect x="40" y="120" width="1120" height="500" rx="18" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+
+  <!-- cabeçalho -->
+  <rect x="56" y="136" width="1088" height="40" rx="8" fill="#eef1f5"/>
+  <text x="76" y="162" class="h">PAINEL</text>
+  <text x="372" y="162" class="h">DADO</text>
+  <text x="640" y="162" class="h">CAMPOS</text>
+  <text x="860" y="162" class="h">ONDE NASCE</text>
+
+  <rect x="56" y="186" width="1088" height="56" rx="10" fill="#e6f4ee"/>
+  <text x="76" y="208" class="d" fill="#2f7d5b">NEGÓCIO</text>
+  <text x="76" y="230" class="p">Total pago</text>
+  <text x="372" y="211" class="code">OrderStatusChanged</text>
+  <text x="372" y="231" class="code">Status = Paid</text>
+  <text x="640" y="221" class="code">Total</text>
+  <text x="860" y="211" class="code">PlaceOrderCommandHandler</text>
+  <text x="860" y="231" class="code">(OrderLogs)</text>
+
+  <rect x="56" y="248" width="1088" height="56" rx="10" fill="#e6f4ee"/>
+  <text x="76" y="270" class="d" fill="#2f7d5b">NEGÓCIO</text>
+  <text x="76" y="292" class="p">Valor dos pedidos criados</text>
+  <text x="372" y="283" class="code">OrderPlaced</text>
+  <text x="640" y="283" class="code">Total, @timestamp</text>
+  <text x="860" y="283" class="code">PlaceOrderCommandHandler</text>
+
+  <rect x="56" y="310" width="1088" height="56" rx="10" fill="#e6f4ee"/>
+  <text x="76" y="332" class="d" fill="#2f7d5b">NEGÓCIO</text>
+  <text x="76" y="354" class="p">Top 10 clientes</text>
+  <text x="372" y="335" class="code">OrderStatusChanged</text>
+  <text x="372" y="355" class="code">Status = Paid</text>
+  <text x="640" y="345" class="code">CustomerId, Total</text>
+  <text x="860" y="345" class="code">PlaceOrderCommandHandler</text>
+
+  <rect x="56" y="372" width="1088" height="56" rx="10" fill="#e6f4ee"/>
+  <text x="76" y="394" class="d" fill="#2f7d5b">NEGÓCIO</text>
+  <text x="76" y="416" class="p">Pedidos presos em Pending</text>
+  <text x="372" y="397" class="code">resilientorders-order-status</text>
+  <text x="372" y="417" class="code">(o transform)</text>
+  <text x="640" y="397" class="code">OrderId, CustomerId,</text>
+  <text x="640" y="417" class="code">Status, Total</text>
+  <text x="860" y="397" class="code">PlaceOrderCommandHandler</text>
+  <text x="860" y="417" class="code">e o kibana-setup</text>
+
+  <rect x="56" y="434" width="1088" height="56" rx="10" fill="#e8eefc"/>
+  <text x="76" y="456" class="d" fill="#2f5bd3">TÉCNICO</text>
+  <text x="76" y="478" class="p">Taxa de erro, volume, latência</text>
+  <text x="372" y="459" class="code">RequestCompleted</text>
+  <text x="372" y="479" class="code">RequestFailed</text>
+  <text x="640" y="459" class="code">RequestName, ElapsedMs,</text>
+  <text x="640" y="479" class="code">service.version</text>
+  <text x="860" y="459" class="code">LoggingDecorator</text>
+  <text x="860" y="479" class="code">(RequestLogs)</text>
+
+  <rect x="56" y="496" width="1088" height="56" rx="10" fill="#e8eefc"/>
+  <text x="76" y="518" class="d" fill="#2f5bd3">TÉCNICO</text>
+  <text x="76" y="540" class="p">Erros mais comuns</text>
+  <text x="372" y="531" class="code">RequestFailed</text>
+  <text x="640" y="531" class="code">ErrorCodes</text>
+  <text x="860" y="531" class="code">LoggingDecorator</text>
+
+  <rect x="56" y="558" width="1088" height="56" rx="10" fill="#e8eefc"/>
+  <text x="76" y="580" class="d" fill="#2f5bd3">TÉCNICO</text>
+  <text x="76" y="602" class="p">Chamadas ao Pagamento</text>
+  <text x="372" y="593" class="code">PaymentCallCompleted</text>
+  <text x="640" y="593" class="code">StatusCode, ElapsedMs</text>
+  <text x="860" y="583" class="code">PaymentHttpLoggingHandler</text>
+  <text x="860" y="603" class="code">(PaymentLogs)</text>
+
+  <text x="60" y="652" class="m">Passo 3 da série: a tabela também está no README, com os links para o código.</text>
+</svg>
+</body></html>
