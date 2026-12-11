@@ -1,0 +1,26 @@
+<!doctype html>
+<!--
+  Fonte da imagem docs/artigos/codigo/03.4/03.4-codigo-painel-en.png (1905x780, gerada em escala 2), com as cores do tema Dark+ do VS Code.
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1905,780 --screenshot=docs/artigos/codigo/03.4/03.4-codigo-painel-en.png docs/artigos/codigo/03.4/fontes/03.4-codigo-painel-en.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#ffffff;font-family:"Segoe UI",Arial,sans-serif}
+  .wrap{padding:40px 60px 30px}
+  .win{background:#1e1e1e;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+  .bar{background:#252526;height:46px;display:flex;align-items:center;padding:0 18px;gap:8px}
+  .dot{width:13px;height:13px;border-radius:50%}
+  .tab{margin-left:18px;color:#ffffff;font-size:16px;background:#1e1e1e;padding:12px 18px;border-top:2px solid #f0a24a}
+  pre{margin:0;padding:22px 0;font-family:Consolas,"Cascadia Code",monospace;font-size:20px;line-height:1.55;color:#d4d4d4;counter-reset:l}
+  pre span.l{display:block;padding-left:76px;padding-right:28px;position:relative}
+  pre span.l::before{counter-increment:l;content:counter(l);position:absolute;left:0;width:52px;text-align:right;color:#6e7681}
+  pre span.x{display:block;padding-left:28px;padding-right:28px}
+  .k{color:#569cd6}.s{color:#ce9178}.c{color:#6a9955}.o{color:#c586c0}
+  .n{color:#b5cea8}.t{color:#4ec9b0}.m{color:#dcdcaa}.v{color:#9cdcfe}
+</style></head>
+<body><div class="wrap"><div class="win">
+<div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="tab">observability/dashboards/negocio.json</span></div>
+<pre><span class="l">{</span><span class="l">  <span class="v">&quot;type&quot;</span>: <span class="s">&quot;vis&quot;</span>,</span><span class="l">  <span class="v">&quot;grid&quot;</span>: { <span class="v">&quot;x&quot;</span>: <span class="n">0</span>, <span class="v">&quot;y&quot;</span>: <span class="n">0</span>, <span class="v">&quot;w&quot;</span>: <span class="n">12</span>, <span class="v">&quot;h&quot;</span>: <span class="n">10</span> },</span><span class="l">  <span class="v">&quot;config&quot;</span>: {</span><span class="l">    <span class="v">&quot;type&quot;</span>: <span class="s">&quot;metric&quot;</span>,</span><span class="l">    <span class="v">&quot;title&quot;</span>: <span class="s">&quot;Total paid&quot;</span>,</span><span class="l">    <span class="v">&quot;data_source&quot;</span>: {</span><span class="l">      <span class="v">&quot;type&quot;</span>: <span class="s">&quot;esql&quot;</span>,</span><span class="l">      <span class="v">&quot;query&quot;</span>: <span class="s">&quot;FROM logs-resilientorders.otel-* | WHERE event_name == \&quot;OrderStatusChanged\&quot; AND Status == \&quot;Paid\&quot; | STATS `Total paid` = SUM(Total)&quot;</span></span><span class="l">    },</span><span class="l">    <span class="v">&quot;metrics&quot;</span>: [</span><span class="l">      {</span><span class="l">        <span class="v">&quot;type&quot;</span>: <span class="s">&quot;primary&quot;</span>,</span><span class="l">        <span class="v">&quot;column&quot;</span>: <span class="s">&quot;Total paid&quot;</span>,</span><span class="l">        <span class="v">&quot;format&quot;</span>: { <span class="v">&quot;type&quot;</span>: <span class="s">&quot;custom&quot;</span>, <span class="v">&quot;pattern&quot;</span>: <span class="s">&quot;$ 0,0.00&quot;</span> },</span><span class="l">        <span class="v">&quot;color&quot;</span>: { <span class="v">&quot;type&quot;</span>: <span class="s">&quot;static&quot;</span>, <span class="v">&quot;color&quot;</span>: <span class="s">&quot;#54B399&quot;</span> }</span><span class="l">      }</span><span class="l">    ]</span><span class="l">  }</span><span class="l">}</span></pre>
+</div></div></body></html>
