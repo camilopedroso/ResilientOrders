@@ -117,7 +117,7 @@
       "panels": [
         {
           "type": "vis",
-          "grid": { "x": 0, "y": 0, "w": 28, "h": 12 },
+          "grid": { "x": 0, "y": 0, "w": 22, "h": 12 },
           "config": {
             "type": "xy",
             "title": "Latência p95 por caso de uso",
@@ -163,7 +163,7 @@
         },
         {
           "type": "vis",
-          "grid": { "x": 28, "y": 0, "w": 20, "h": 12 },
+          "grid": { "x": 22, "y": 0, "w": 26, "h": 12 },
           "config": {
             "type": "data_table",
             "title": "Latência por caso de uso",
