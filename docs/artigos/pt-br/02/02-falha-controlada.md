@@ -85,13 +85,13 @@ Por fim, o caso que motivou o passo. O **PaymentGateway**, a classe que chama o 
 
 O handler só repassa o erro. A assinatura conta a história: o **AuthorizeAsync** agora devolve **Result&lt;Success&gt;**, e quem lê o código sabe que a chamada pode falhar sem precisar abrir a implementação.
 
-Você pode ter notado que um 4xx do Pagamento **não** virou 503. É de propósito: um 400 do Pagamento quer dizer que os Pedidos mandaram algo errado, ou seja, um bug nosso. Responder 503 diria ao cliente "tente mais tarde", e tentar de novo não conserta bug nenhum. Esse continua 500.
+E por que um 4xx do Pagamento **não** virou 503? Porque um 400 do Pagamento quer dizer que os Pedidos mandaram algo errado, ou seja, um bug nosso. Responder 503 diria ao cliente "tente mais tarde", e tentar de novo não conserta bug nenhum. Esse continua 500.
 
 ## Cada falha, um log só
 
 O log é o diário de bordo do serviço, e cada linha tem um nível: **Information** (tudo certo), **Warning** (saiu do normal, mas foi tratado) e **Error** (alguém precisa olhar). Dele saem os painéis e os alertas que acordam alguém de madrugada, então ele precisa dizer a verdade: nem menos, nem mais.
 
-Você pode ter notado que nenhum handler nem decorator captura exceções. É de propósito: se cada camada tratasse e relogasse, a mesma falha apareceria três vezes no log (como eu vinha dizendo...), cada vez com um pedaço da história. Todas sobem até a API e são logadas uma vez só, com a história inteira.
+Nenhum handler nem decorator captura exceções. Parece descuido, mas é para evitar o eco: se cada camada tratasse e relogasse, a mesma falha apareceria três vezes no log (como eu vinha dizendo...), cada vez com um pedaço da história. Todas sobem até a API e são logadas uma vez só, com a história inteira.
 
 O padrão que eu quis evitar é este, repetido no gateway, no handler e no controller:
 
@@ -117,7 +117,7 @@ O teste que no passo 1 se chamava **PlaceOrder_Returns_A_Raw_500_When_The_Paymen
 
 ## Armadilhas e limites
 
-- **O pedido continua preso em Pending.** É de propósito: a falha agora é controlada, mas o estrago silencioso do artigo anterior continua lá. Ele é assunto da idempotência, do outbox e da saga, mais adiante.
+- **O pedido ainda fica preso em Pending.** A falha agora é controlada, mas o estrago silencioso do artigo anterior continua lá. Ele é assunto da idempotência, do outbox e da saga, mais adiante.
 - **O 503 do Pagamento travado ainda chega depois de 100 segundos.** A resposta ficou certa, mas continua tarde. Isso é com o timeout, também mais adiante.
 - **503 é um convite a tentar de novo.** Se mil clientes aceitarem o convite ao mesmo tempo, o Pagamento que estava voltando cai de novo. O retry com espera crescente e o circuit breaker cuidarão disso no futuro.
 - **O motivo da falha se perdeu.** O **PaymentGateway** troca a exceção (conexão recusada? timeout?) pelo erro, e hoje esse motivo não vai para o log. Fica para quando for finalizar a observabilidade.
@@ -129,7 +129,7 @@ A descrição do **Payment.Unavailable** é longa, e na revisão tentei trocar a
 
 ## O que vem pela frente
 
-O próximo passo é a **observabilidade**: OpenTelemetry e Elastic Stack, com logs estruturados, traces e o histórico de latência. Vem cedo de propósito: daqui para a frente, cada padrão de resiliência vai aparecer nos gráficos, e não só nos testes.
+O próximo passo é a **observabilidade**: OpenTelemetry e Elastic Stack, com logs estruturados, traces e o histórico de latência. Ela vem antes do primeiro padrão de resiliência porque, daqui para a frente, cada um deles vai aparecer nos gráficos, e não só nos testes.
 
 ## Links
 

@@ -85,13 +85,13 @@ Finally, the case that motivated this step. **PaymentGateway**, the class that c
 
 The handler just passes the error along. The signature tells the story: **AuthorizeAsync** now returns **Result&lt;Success&gt;**, and whoever reads the code knows the call can fail without having to open the implementation.
 
-You may have noticed that a 4xx from Payment did **not** become a 503. That's on purpose: a 400 from Payment means Orders sent something wrong, in other words, a bug on our side. Responding 503 would tell the client "try again later", and trying again doesn't fix any bug. That one stays a 500.
+So why did a 4xx from Payment **not** become a 503? Because a 400 from Payment means Orders sent something wrong, in other words, a bug on our side. Responding 503 would tell the client "try again later", and trying again doesn't fix any bug. That one stays a 500.
 
 ## One failure, one log entry
 
 The log is the service's logbook, and each line has a level: **Information** (all good), **Warning** (something out of the ordinary, but handled) and **Error** (someone needs to look). The dashboards, and the alerts that wake someone up in the middle of the night, come from it, so it has to tell the truth: no less, no more.
 
-You may have noticed that no handler or decorator catches exceptions. That's on purpose: if every layer handled and re-logged them, the same failure would show up three times in the log (as I'd been saying...), each time with a piece of the story. They all bubble up to the API and are logged only once, with the whole story.
+No handler or decorator catches exceptions. It looks like an oversight, but the point is to avoid the echo: if every layer handled and re-logged them, the same failure would show up three times in the log (as I'd been saying...), each time with a piece of the story. They all bubble up to the API and are logged only once, with the whole story.
 
 The pattern I wanted to avoid is this one, repeated in the gateway, in the handler and in the controller:
 
@@ -117,7 +117,7 @@ The test that in step 1 was called **PlaceOrder_Returns_A_Raw_500_When_The_Payme
 
 ## Pitfalls and limits
 
-- **The order is still stuck in Pending.** That's on purpose: the failure is now controlled, but the silent damage from the previous article is still there. It's a matter for idempotency, the outbox and the saga, later on.
+- **The order still gets stuck in Pending.** The failure is now controlled, but the silent damage from the previous article is still there. It's a matter for idempotency, the outbox and the saga, later on.
 - **The 503 for a hung Payment still arrives after 100 seconds.** The response is right now, but it still comes late. That's a job for the timeout, also later on.
 - **A 503 is an invitation to try again.** If a thousand clients accept the invitation at the same time, the Payment that was coming back goes down again. Retry with growing waits and the circuit breaker will take care of that in the future.
 - **The reason for the failure got lost.** **PaymentGateway** swaps the exception (connection refused? timeout?) for the error, and today that reason doesn't go to the log. It's left for when the observability is wrapped up.
@@ -129,7 +129,7 @@ The description of **Payment.Unavailable** is long, and during the review I trie
 
 ## What's next
 
-The next step is **observability**: OpenTelemetry and the Elastic Stack, with structured logs, traces and latency history. It comes early on purpose: from here on, every resilience pattern will show up in the charts, not only in the tests.
+The next step is **observability**: OpenTelemetry and the Elastic Stack, with structured logs, traces and latency history. It comes before the first resilience pattern because, from here on, each one of them will show up in the charts, not only in the tests.
 
 ## Links
 
