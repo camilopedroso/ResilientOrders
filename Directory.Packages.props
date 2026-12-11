@@ -30,11 +30,11 @@
   </ItemGroup>
 
   <!--
-    Nerdbank.GitVersioning: calcula a versão pelo histórico do git
-    (version.json na raiz). Só roda na compilação; não vai para o publish.
+    MinVer: calcula a versão pelas tags do git (v1.1.0 e assim por diante).
+    Só roda na compilação; não vai para o publish.
   -->
   <ItemGroup Label="Build">
-    <PackageVersion Include="Nerdbank.GitVersioning" Version="3.10.94" />
+    <PackageVersion Include="MinVer" Version="8.0.0" />
   </ItemGroup>
 
   <ItemGroup Label="Observability">

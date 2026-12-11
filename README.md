@@ -95,13 +95,12 @@ e 4318 (HTTP), e ele os grava no Elasticsearch; a configuração, comentada, est
 `OTEL_EXPORTER_OTLP_ENDPOINT` existe: no compose ela aponta para `http://edot-collector:4317`; com `dotnet run`, o
 `launchSettings.json` aponta para `http://localhost:4317`. Sem ela (nos testes, por exemplo), o OpenTelemetry fica
 desligado. Tudo leva o nome do serviço (`resilient-orders-api` ou `resilient-orders-payment`) e a versão
-(`service.version`, por exemplo `1.0.3+8f88c8f`), para ligar uma mudança de latência ao commit que entrou no ar.
+(`service.version`, por exemplo `1.1.0`), para ligar uma mudança de latência à versão que entrou no ar.
 
-A versão é calculada pelo [Nerdbank.GitVersioning](https://github.com/dotnet/Nerdbank.GitVersioning) a partir do
-[`version.json`](version.json): o `1.0` vem do arquivo; o terceiro número é a altura, que sobe a cada commit que muda o
-código dos serviços (os `pathFilters`; commits só de documentação não contam), então a maior versão é a mais nova; depois
-do `+`, o hash curto do último desses commits. Mudar o `"version"` do arquivo (por exemplo para `1.1`) recomeça a
-altura.
+A versão vem das tags do git, calculada pelo [MinVer](https://github.com/adamralph/minver). No commit da tag `v1.1.0`,
+a versão é `1.1.0`. Nos commits depois dela, ainda sem tag, é `1.1.1-alpha.0.3`: a próxima versão, ainda não lançada, e
+o `3` é quantos commits vieram depois da tag. Como ler a versão, como lançar uma nova e como escolher entre major, minor
+e patch estão em [`Versionamento.md`](Versionamento.md).
 
 ### Logs
 

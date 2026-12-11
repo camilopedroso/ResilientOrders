@@ -60,8 +60,8 @@ internal static class OpenTelemetrySetup
         return builder;
     }
 
-    // A versão calculada pelo Nerdbank.GitVersioning (1.0.<altura>+<hash>),
-    // no service.version. Detalhes no OpenTelemetrySetup da API.
+    // A versão calculada pelo MinVer a partir das tags do git (1.1.0), no
+    // service.version. Detalhes no OpenTelemetrySetup da API.
     private static string ReadServiceVersion()
     {
         Assembly assembly = typeof(OpenTelemetrySetup).Assembly;

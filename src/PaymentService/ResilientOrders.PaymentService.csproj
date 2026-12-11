@@ -7,8 +7,8 @@
   -->
 
   <ItemGroup>
-    <!-- A versão do service.version: ver version.json, na raiz. -->
-    <PackageReference Include="Nerdbank.GitVersioning" PrivateAssets="all" />
+    <!-- A versão do service.version vem das tags do git (MinVer). -->
+    <PackageReference Include="MinVer" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

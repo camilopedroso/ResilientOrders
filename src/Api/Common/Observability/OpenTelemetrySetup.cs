@@ -98,19 +98,18 @@ internal static class OpenTelemetrySetup
     }
 
     /// <summary>
-    ///     A versão do assembly, calculada pelo Nerdbank.GitVersioning a
-    ///     partir do git, por exemplo <c>1.0.3+8f88c8f</c>.
+    ///     A versão do assembly, calculada pelo MinVer a partir das tags do
+    ///     git, por exemplo <c>1.1.0</c>.
     /// </summary>
     /// <remarks>
     ///     Por quê: com a versão em cada trace, um aumento de latência no
-    ///     Kibana aponta para o commit que entrou no ar.
-    ///     Como se lê: 1.0 vem do version.json, na raiz; o 3 é a altura, que
-    ///     sobe a cada commit que muda o código (os pathFilters do
-    ///     version.json), então a maior é a mais nova; o 8f88c8f é o hash
-    ///     curto do último desses commits.
+    ///     Kibana aponta para a versão que entrou no ar.
+    ///     Como se lê: no commit da tag v1.1.0, a versão é 1.1.0. Nos commits
+    ///     depois dela, ainda sem tag, é 1.1.1-alpha.0.3: a próxima versão,
+    ///     ainda não lançada, e o 3 é quantos commits vieram depois da tag.
     ///     Onde é usado: no atributo service.version de todo trace e log.
     ///     No Docker, a versão só sai certa porque o Dockerfile copia a pasta
-    ///     .git e o version.json para o estágio de build.
+    ///     .git para o estágio de build.
     /// </remarks>
     private static string ReadServiceVersion()
     {

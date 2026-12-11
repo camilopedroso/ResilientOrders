@@ -14,10 +14,9 @@ COPY src/Api/ResilientOrders.Api.csproj src/Api/
 RUN dotnet restore src/Api/ResilientOrders.Api.csproj
 
 COPY src/ src/
-# A pasta .git e o version.json só servem para o Nerdbank.GitVersioning
-# calcular a versão (1.0.<altura>+<hash>), que vai para o service.version dos
-# traces. Ficam só neste estágio: a imagem final não os leva.
-COPY version.json ./
+# A pasta .git só serve para o MinVer ler as tags e calcular a versão (1.1.0),
+# que vai para o service.version dos traces. Fica só neste estágio: a imagem
+# final não a leva.
 COPY .git/ .git/
 RUN dotnet publish src/Api/ResilientOrders.Api.csproj \
     --configuration Release --no-restore \

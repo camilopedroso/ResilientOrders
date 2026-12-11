@@ -20,6 +20,17 @@
   </PropertyGroup>
 
   <!--
+    A versão dos serviços vem das tags do git, pelo MinVer (ver o README).
+    MinVerTagPrefix: as tags levam um v na frente (v1.1.0).
+    IncludeSourceRevisionInInformationalVersion: sem isso, o SDK do .NET
+    acrescenta o hash inteiro do commit depois de um + (1.1.0+8f88c8f...).
+  -->
+  <PropertyGroup>
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <!--
     NuGet Audit: known vulnerabilities in direct or transitive packages fail
     the build (NU1901-NU1904 become errors through TreatWarningsAsErrors).
     NU1900 only means the vulnerability data could not be downloaded (e.g.
