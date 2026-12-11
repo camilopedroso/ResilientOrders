@@ -279,7 +279,7 @@
           "grid": { "x": 0, "y": 0, "w": 48, "h": 12 },
           "config": {
             "type": "data_table",
-            "title": "Latência por versão (service.version, com o hash do commit)",
+            "title": "Latência por versão (service.version)",
             "data_source": {
               "type": "esql",
               "query": "FROM logs-resilientorders.otel-* | WHERE event_name IN (\"RequestCompleted\", \"RequestFailed\") | STATS `Requisições` = COUNT(*), p95 = PERCENTILE(ElapsedMs, 95), `Desde` = MIN(@timestamp) BY `Versão` = service.version, `Caso de uso` = RequestName | SORT `Desde` DESC"

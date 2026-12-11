@@ -174,7 +174,7 @@ Os dashboards ficam em **Analytics > Dashboards**, criados pelo `kibana-setup` a
   para a demonstração, ou 24 horas).
 - **ResilientOrders: técnico**: em quatro seções, Requisições (a taxa de erro, o volume por caso de uso e os erros mais
   comuns), Latência (p50, p95, p99 por caso de uso), Pagamento (as chamadas por status e a latência) e Versões (a
-  latência por versão, com o hash do commit). Para comparar períodos, use o seletor de período do Kibana.
+  latência por versão, como 1.1.0). Para comparar períodos, use o seletor de período do Kibana.
 
 Os painéis são highlights: uma visão operacional, quase em tempo real e aproximada, feita de logs, que podem se perder,
 duplicar ou sumir pela retenção. O número exato (relatório financeiro, fechamento, conciliação) vem do banco, a fonte
