@@ -44,7 +44,7 @@ Para rodar, basta o Docker: **docker compose up --build** sobe o PostgreSQL e a 
 
 O detalhe do passo 0 de que mais gostei foram os **testes de arquitetura**. O CQRS diz que uma query lê pelo lado de leitura e nunca toca no repositório do lado de escrita. Mas se alguém injetar o repositório num query handler, o código compila normalmente.
 
-Com o NetArchTest, essa regra vira um teste. Fiz a violação de propósito, e o resultado foi este:
+Com o NetArchTest, essa regra vira um teste. Fiz a violação só para ver o teste reclamar, e o resultado foi este:
 
 ![A falha do teste de arquitetura: Queries_Should_Not_Use_The_Write_Side(writeSide: IOrderRepository) [FAIL] Expected result.IsSuccessful to be True because as queries leem pelas projeções I*Queries, nunca pelos agregados nem pela unit of work (CQRS). Violações: ResilientOrders.Application.Orders.Queries.GetOrderById.GetOrderByIdQueryHandler](../../codigo/00/00-teste-arquitetura.png)
 

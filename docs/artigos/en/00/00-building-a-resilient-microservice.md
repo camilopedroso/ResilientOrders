@@ -44,7 +44,7 @@ To run it, all you need is Docker: **docker compose up --build** starts PostgreS
 
 The part of step 0 I liked the most was the **architecture tests**. CQRS says a query reads through the read side and never touches the write-side repository. But if someone injects the repository into a query handler, the code compiles just fine.
 
-With NetArchTest, that rule becomes a test. I broke it on purpose, and this was the result (the project's test messages are in Portuguese):
+With NetArchTest, that rule becomes a test. I broke it just to watch the test complain, and this was the result (the project's test messages are in Portuguese):
 
 ![The architecture test failure: Queries_Should_Not_Use_The_Write_Side(writeSide: IOrderRepository) [FAIL] Expected result.IsSuccessful to be True because as queries leem pelas projeções I*Queries, nunca pelos agregados nem pela unit of work (CQRS). Violações: ResilientOrders.Application.Orders.Queries.GetOrderById.GetOrderByIdQueryHandler](../../codigo/00/00-teste-arquitetura.png)
 
