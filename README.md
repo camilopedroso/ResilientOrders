@@ -83,9 +83,9 @@ docker compose up elasticsearch kibana kibana-setup edot-collector
 ```
 
 O serviço `kibana-setup` do compose roda uma vez ao subir e deixa tudo pronto, sem passos à mão: o data view, as
-colunas do Discover, o transform do último status e os dashboards (o script, comentado, está em
-[`observability/kibana-setup.sh`](observability/kibana-setup.sh)). Pode rodar quantas vezes for preciso: cada execução
-grava o mesmo resultado por cima do anterior.
+colunas do Discover, os números no formato brasileiro (R$ 2.176,50), o transform do último status e os dashboards (o
+script, comentado, está em [`observability/kibana-setup.sh`](observability/kibana-setup.sh)). Pode rodar quantas vezes
+for preciso: cada execução grava o mesmo resultado por cima do anterior.
 
 ### Como os dados chegam
 
@@ -170,8 +170,9 @@ FROM resilientorders-order-status
 Os dashboards ficam em **Analytics > Dashboards**, criados pelo `kibana-setup` a partir dos arquivos de
 [`observability/dashboards/`](observability/dashboards/), um por dashboard, cada painel com a sua consulta ES|QL:
 
-- **ResilientOrders: negócio**: o total pago, o valor dos pedidos por hora, os 10 clientes que mais pagaram e os
-  pedidos presos em `Pending`, com um controle no topo para o limite (1 minuto, para a demonstração, ou 24 horas).
+- **ResilientOrders: negócio**: em duas seções, Vendas (o total pago, o valor dos pedidos criados ao longo do tempo e
+  os 10 clientes que mais pagaram) e os pedidos presos em `Pending`, com um controle no topo para o limite (1 minuto,
+  para a demonstração, ou 24 horas).
 - **ResilientOrders: técnico**: a latência (p50, p95, p99) e o volume por caso de uso, a taxa de erro e os erros mais
   comuns, as chamadas ao Pagamento por status, a latência por versão (o hash do commit). Para comparar períodos, use o seletor de período do Kibana.
 
@@ -190,7 +191,7 @@ Cada painel aponta para o lugar exato do código que gera os seus dados:
 | Dashboard | Painel | Dado | Campos | Onde nasce |
 |---|---|---|---|---|
 | Negócio | Total pago | Log `OrderStatusChanged` com `Status` = `Paid` | `Total` | [`PlaceOrderCommandHandler`](src/Application/Orders/Commands/PlaceOrder/PlaceOrderCommandHandler.cs), definido em [`OrderLogs`](src/Application/Orders/OrderLogs.cs) |
-| Negócio | Valor dos pedidos por hora | Log `OrderPlaced` | `Total`, `@timestamp` | `PlaceOrderCommandHandler` (`OrderLogs`) |
+| Negócio | Valor dos pedidos criados | Log `OrderPlaced` | `Total`, `@timestamp` | `PlaceOrderCommandHandler` (`OrderLogs`) |
 | Negócio | Top 10 clientes | Log `OrderStatusChanged` com `Status` = `Paid` | `CustomerId`, `Total` | `PlaceOrderCommandHandler` (`OrderLogs`) |
 | Negócio | Pedidos presos em Pending | Índice `resilientorders-order-status` (transform sobre `OrderPlaced` e `OrderStatusChanged`) | `OrderId`, `CustomerId`, `Status`, `Total`, `@timestamp` | `PlaceOrderCommandHandler` (`OrderLogs`) e o transform do [`kibana-setup.sh`](observability/kibana-setup.sh) |
 | Técnico | Taxa de erro, volume, latência por caso de uso, latência por versão | Logs `RequestCompleted` e `RequestFailed` | `RequestName`, `ElapsedMs`, `service.version` | [`LoggingDecorator`](src/Application/Common/Decorators/LoggingDecorator.cs), definido em [`RequestLogs`](src/Application/Common/Decorators/RequestLogs.cs) |

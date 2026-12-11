@@ -1,6 +1,6 @@
 {
   "title": "ResilientOrders: negócio",
-  "description": "Valor por hora, total pago, os 10 clientes que mais pagaram e os pedidos presos em Pending.",
+  "description": "Total pago, valor dos pedidos ao longo do tempo, os 10 clientes que mais pagaram e os pedidos presos em Pending.",
   "time_range": { "from": "now-24h", "to": "now" },
   "pinned_panels": [
     {
@@ -17,65 +17,122 @@
   ],
   "panels": [
     {
-      "type": "vis",
-      "grid": { "x": 0, "y": 0, "w": 12, "h": 8 },
-      "config": {
-        "type": "metric",
-        "title": "Total pago",
-        "data_source": {
-          "type": "esql",
-          "query": "FROM logs-resilientorders.otel-* | WHERE event_name == \"OrderStatusChanged\" AND Status == \"Paid\" | STATS `Total pago` = SUM(Total)"
-        },
-        "metrics": [{ "type": "primary", "column": "Total pago" }]
-      }
-    },
-    {
-      "type": "vis",
-      "grid": { "x": 12, "y": 0, "w": 36, "h": 8 },
-      "config": {
-        "type": "xy",
-        "title": "Valor dos pedidos por hora",
-        "layers": [
-          {
-            "type": "bar",
+      "title": "Vendas",
+      "collapsed": false,
+      "grid": { "y": 0 },
+      "panels": [
+        {
+          "type": "vis",
+          "grid": { "x": 0, "y": 0, "w": 12, "h": 10 },
+          "config": {
+            "type": "metric",
+            "title": "Total pago",
             "data_source": {
               "type": "esql",
-              "query": "FROM logs-resilientorders.otel-* | WHERE event_name == \"OrderPlaced\" | STATS Valor = SUM(Total) BY Hora = BUCKET(@timestamp, 1 hour)"
+              "query": "FROM logs-resilientorders.otel-* | WHERE event_name == \"OrderStatusChanged\" AND Status == \"Paid\" | STATS `Total pago` = SUM(Total)"
             },
-            "x": { "column": "Hora" },
-            "y": [{ "column": "Valor" }]
+            "metrics": [
+              {
+                "type": "primary",
+                "column": "Total pago",
+                "label": " ",
+                "format": { "type": "custom", "pattern": "$ 0,0.00" },
+                "color": { "type": "static", "color": "#54B399" }
+              }
+            ]
           }
-        ]
-      }
+        },
+        {
+          "type": "vis",
+          "grid": { "x": 12, "y": 0, "w": 36, "h": 10 },
+          "config": {
+            "type": "xy",
+            "title": "Valor dos pedidos criados",
+            "axis": {
+              "x": { "title": { "visible": false } },
+              "y": { "title": { "visible": false } }
+            },
+            "layers": [
+              {
+                "type": "bar",
+                "data_source": {
+                  "type": "esql",
+                  "query": "FROM logs-resilientorders.otel-* | WHERE event_name == \"OrderPlaced\" | STATS Valor = SUM(Total) BY Tempo = BUCKET(@timestamp, 50, ?_tstart, ?_tend)"
+                },
+                "x": { "column": "Tempo" },
+                "y": [
+                  {
+                    "column": "Valor",
+                    "format": { "type": "custom", "pattern": "$ 0,0.00" },
+                    "color": { "type": "static", "color": "#6092C0" }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "vis",
+          "grid": { "x": 0, "y": 10, "w": 48, "h": 14 },
+          "config": {
+            "type": "xy",
+            "title": "Top 10 clientes (valor pago)",
+            "axis": {
+              "x": { "title": { "visible": false } },
+              "y": { "title": { "visible": false } }
+            },
+            "styling": { "bars": { "data_labels": { "visible": true } } },
+            "layers": [
+              {
+                "type": "bar_horizontal",
+                "data_source": {
+                  "type": "esql",
+                  "query": "FROM logs-resilientorders.otel-* | WHERE event_name == \"OrderStatusChanged\" AND Status == \"Paid\" | STATS `Valor pago` = SUM(Total) BY Cliente = CustomerId | SORT `Valor pago` DESC | LIMIT 10"
+                },
+                "x": { "column": "Cliente" },
+                "y": [
+                  {
+                    "column": "Valor pago",
+                    "format": { "type": "custom", "pattern": "$ 0,0.00" },
+                    "color": { "type": "static", "color": "#54B399" }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     {
-      "type": "vis",
-      "grid": { "x": 0, "y": 8, "w": 24, "h": 14 },
-      "config": {
-        "type": "data_table",
-        "title": "Top 10 clientes (valor pago)",
-        "data_source": {
-          "type": "esql",
-          "query": "FROM logs-resilientorders.otel-* | WHERE event_name == \"OrderStatusChanged\" AND Status == \"Paid\" | STATS `Valor pago` = SUM(Total), Pedidos = COUNT(*) BY Cliente = CustomerId | SORT `Valor pago` DESC | LIMIT 10"
-        },
-        "rows": [{ "column": "Cliente" }],
-        "metrics": [{ "column": "Valor pago" }, { "column": "Pedidos" }]
-      }
-    },
-    {
-      "type": "vis",
-      "grid": { "x": 24, "y": 8, "w": 24, "h": 14 },
-      "config": {
-        "type": "data_table",
-        "title": "Pedidos presos em Pending",
-        "time_range": { "from": "now-1y", "to": "now" },
-        "data_source": {
-          "type": "esql",
-          "query": "FROM resilientorders-order-status | WHERE attributes.Status == \"Pending\" AND @timestamp < NOW() - TO_TIMEDURATION(?limite) | SORT @timestamp | KEEP @timestamp, attributes.OrderId, attributes.CustomerId, attributes.Total | RENAME @timestamp AS Desde, attributes.OrderId AS Pedido, attributes.CustomerId AS Cliente, attributes.Total AS Total"
-        },
-        "rows": [{ "column": "Desde" }, { "column": "Pedido" }, { "column": "Cliente" }],
-        "metrics": [{ "column": "Total" }]
-      }
+      "title": "Pedidos presos em Pending",
+      "collapsed": false,
+      "grid": { "y": 24 },
+      "panels": [
+        {
+          "type": "vis",
+          "grid": { "x": 0, "y": 0, "w": 48, "h": 14 },
+          "config": {
+            "type": "data_table",
+            "title": "Pedidos presos, do mais antigo ao mais novo",
+            "time_range": { "from": "now-1y", "to": "now" },
+            "data_source": {
+              "type": "esql",
+              "query": "FROM resilientorders-order-status | WHERE attributes.Status == \"Pending\" AND @timestamp < NOW() - TO_TIMEDURATION(?limite) | SORT @timestamp | KEEP @timestamp, attributes.OrderId, attributes.CustomerId, attributes.Total | RENAME @timestamp AS Desde, attributes.OrderId AS Pedido, attributes.CustomerId AS Cliente, attributes.Total AS Total"
+            },
+            "rows": [
+              { "column": "Desde" },
+              { "column": "Pedido" },
+              { "column": "Cliente" }
+            ],
+            "metrics": [
+              {
+                "column": "Total",
+                "format": { "type": "custom", "pattern": "$ 0,0.00" }
+              }
+            ]
+          }
+        }
+      ]
     }
   ]
 }

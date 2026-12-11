@@ -18,7 +18,8 @@
 #       coletor; veja observability/edot-collector.yml).
 #    2. Faz dele o data view padrão: o Discover já abre nele.
 #    3. Escolhe as colunas que o Discover mostra quando abre: o serviço, o
-#       nome do evento, o nível, o cliente, o pedido e a mensagem.
+#       nome do evento, o nível, o cliente, o pedido e a mensagem. E
+#       deixa os números no formato brasileiro (R$ 2.176,50).
 #    4. Cria (ou atualiza) os dashboards de observability/dashboards/.
 # =============================================================================
 set -eu
@@ -237,11 +238,19 @@ post /api/data_views/default -d '{
 # 3. As colunas padrão do Discover (a configuração "defaultColumns", em
 # Stack Management > Advanced Settings). Esta rota pede também o header
 # x-elastic-internal-origin; sem ele, o Kibana 9 responde 400.
-echo "Escolhendo as colunas padrão do Discover..."
+# Na mesma chamada, os números no formato brasileiro
+# ("format:number:defaultLocale").
+# Por quê: o formato "$ 0,0.00" dos painéis de dinheiro usa o símbolo e
+# os separadores do idioma escolhido aqui. Em inglês (o padrão), sai
+# "$ 2,176.50"; em pt-br, "R$ 2.176,50".
+# O que muda além dos painéis: vale para o Kibana inteiro, e o Discover
+# também passa a mostrar "26,25".
+echo "Escolhendo as colunas do Discover e o formato dos números..."
 post /api/kibana/settings \
   -H "x-elastic-internal-origin: kibana" \
   -d '{
   "changes": {
+    "format:number:defaultLocale": "pt-br",
     "defaultColumns": [
       "service.name",
       "event_name",

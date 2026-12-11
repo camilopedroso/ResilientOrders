@@ -250,8 +250,8 @@ Content-Type: application/json
 #  Os clientes A e B são fixos, para aparecerem com mais de um pedido no
 #  "Top 10 clientes"; os outros pedidos usam um cliente novo a cada envio.
 #  Quando olhar:
-#    - os logs chegam ao Kibana em poucos segundos: total pago, valor por
-#      hora, top 10, latência, volume, erros e chamadas ao Pagamento;
+#    - os logs chegam ao Kibana em poucos segundos: total pago, valor dos
+#      pedidos criados, top 10, latência, volume, erros e chamadas ao Pagamento;
 #    - o último status de cada pedido (o transform) se atualiza cerca de 20
 #      segundos depois;
 #    - um pedido só entra em "Pedidos presos em Pending" depois de 1 minuto
@@ -267,7 +267,7 @@ Content-Type: application/json
 {}
 
 ### 5.2 O cliente A faz um pedido de 3 itens
-#   201 e "Paid": entra no total pago, no valor por hora e no top 10.
+#   201 e "Paid": entra no total pago, no valor dos pedidos e no top 10.
 POST {{api}}/orders
 Content-Type: application/json
 
