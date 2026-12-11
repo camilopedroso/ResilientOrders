@@ -200,9 +200,17 @@ def page(name, tab, lines, kind):
     # A altura exata: 46 (barra) + 44 (respiro do código) e 31 por linha.
     # Sem margem nenhuma: a janela ocupa a imagem inteira.
     height = 90 + 31 * len(lines)
-    longest = max(len(l) for l in lines)
     gutter = 56 if terminal else 104
-    width = max(1200, gutter + 11 * longest + 20)
+    # Largura fixa de 1200: o LinkedIn encaixa toda imagem na largura da
+    # coluna, e uma imagem mais larga mostra o código com a letra menor que
+    # as outras (aconteceu com o painel do total pago, no 03.4).
+    # Por isso uma linha que não cabe para o script: quebre-a no artigo.
+    width = 1200
+    fits = (width - gutter - 20) // 11
+    long_lines = [l for l in lines if len(l) > fits]
+    if long_lines:
+        sys.exit(f"{name}: linhas com mais de {fits} caracteres; "
+                 f"quebre-as no artigo:\n" + "\n".join(long_lines))
     state = {}
     if terminal:
         rows = "".join(f'<span class="x">{e(l) or " "}</span>'
