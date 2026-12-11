@@ -4,7 +4,7 @@
 
 In the previous article, I built the skeleton of an Orders microservice and promised that the next step would be to provoke the problem. Promise kept: Orders now calls a Payment service with no protection at all, and in this article we'll see what happens when that neighbor has a bad day. Spoiler: it isn't pretty.
 
-## An unstable neighbor, on purpose
+## A neighbor that fails by remote control
 
 First, I needed a Payment service that would fail whenever I told it to. The payment service is a minimal, separate API, with one endpoint to authorize payments and another one, **PUT /api/simulation**, that changes its behavior while the service is running: latency, error rate and a "down" mode.
 
@@ -20,7 +20,7 @@ Placing an order now works like this:
 2. call Payment;
 3. mark the order as **Paid** and save it again.
 
-The call is as simple as it gets: a POST and an **EnsureSuccessStatusCode()**. No timeout of its own, no retry, no error handling. On purpose.
+The call is as simple as it gets: a POST and an **EnsureSuccessStatusCode()**. No timeout of its own, no retry and, for now, no error handling.
 
 Simple, but not naive: the **HttpClient** comes from **IHttpClientFactory**, which exists to avoid two classic traps. Creating a **new HttpClient()** for every call opens new connections every time, and, under load, you run out of ports (the famous *socket exhaustion*). Using a single **HttpClient** forever solves that, but it never checks DNS again: if the service changes its address, the client keeps hitting the old IP. The factory keeps the connections in a pool and renews the handler every 2 minutes, and that's how it avoids both.
 
@@ -60,9 +60,9 @@ In English: "the API works with read models and contracts; the entities stay in 
 
 My first piece of advice on this journey: write architecture tests! I'll never skip them again.
 
-## You may have noticed...
+## Primary keys only
 
-...that the tables only have primary keys, not a single extra index. That's on purpose: every index exists because some query uses it, and today every query looks things up by id. The key of **order_items** is **(order_id, line_number)**. Since it starts with the order, it already works as the index for the foreign key (a classic oversight that doesn't happen here), and it also returns the items in the sequence they were sent.
+The tables only have primary keys and, for the time being, not a single extra index. Every index exists because some query uses it, and today every query looks things up by id. The key of **order_items** is **(order_id, line_number)**. Since it starts with the order, it already works as the index for the foreign key (a classic oversight that doesn't happen here), and it also returns the items in the sequence they were sent.
 
 **customer_id** and **status** have no index because nothing queries them, and an index without a query is just a cost on every write. When one is needed, a partial index (**WHERE status = 'Pending'**, SQL Server's *filtered index*) will do the job cheaply. The first index designed on purpose comes with the outbox, later in the series.
 

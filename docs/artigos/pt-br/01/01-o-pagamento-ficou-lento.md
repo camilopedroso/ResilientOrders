@@ -4,7 +4,7 @@
 
 No artigo anterior, montei o esqueleto de um microsserviço de Pedidos e prometi que o próximo passo seria provocar o problema. Promessa cumprida: agora os Pedidos chamam um serviço de Pagamento sem nenhuma proteção, e neste artigo a gente vê o que acontece quando esse vizinho tem um dia ruim. Spoiler: não é bonito.
 
-## Um vizinho instável, de propósito
+## Um vizinho que falha no controle remoto
 
 Primeiro, eu precisava de um Pagamento que falhasse quando eu mandasse. O serviço de pagamento é uma API mínima, separada, com um endpoint para autorizar pagamentos e outro, **PUT /api/simulation**, que muda o comportamento com o serviço no ar: latência, taxa de erro e "fora do ar".
 
@@ -20,7 +20,7 @@ O registro de um pedido ficou assim:
 2. chama o Pagamento;
 3. marca o pedido como **Paid** e grava de novo.
 
-A chamada é a mais simples possível: um POST e um **EnsureSuccessStatusCode()**. Sem timeout próprio, sem retry, sem tratamento de erro. De propósito.
+A chamada é a mais simples possível: um POST e um **EnsureSuccessStatusCode()**. Sem timeout próprio, sem retry e, por enquanto, sem tratamento de erro.
 
 Simples, mas não ingênua: o **HttpClient** vem do **IHttpClientFactory**, que existe para fugir de duas armadilhas clássicas: criar um **new HttpClient()** a cada chamada abre conexões novas toda vez, e, sob carga, as portas acabam (o famoso *socket exhaustion*). Usar um único **HttpClient** para sempre resolve isso, mas ele nunca mais consulta o DNS: se o serviço mudar de endereço, o cliente segue batendo no IP antigo. A factory guarda as conexões num pool e renova o handler a cada 2 minutos, e assim escapa das duas.
 
@@ -60,9 +60,9 @@ A API tinha passado a depender do agregado por um caminho que ninguém veria num
 
 **Meu primeiro conselho nessa jornada: crie testes de arquitetura! Nunca mais deixarei de criar esses testes.**
 
-## Você pode ter notado...
+## Só as chaves primárias
 
-...que as tabelas só têm as chaves primárias, nenhum índice a mais. É de propósito: cada índice existe porque alguma consulta o usa, e hoje todas as consultas buscam pelo id. A chave de **order_items** é **(order_id, line_number)**. Como ela começa pelo pedido, já serve de índice da chave estrangeira (um esquecimento clássico que aqui não acontece) e ainda entrega os itens na ordem em que foram enviados.
+As tabelas só têm as chaves primárias e, por ora, nenhum índice a mais. Cada índice existe porque alguma consulta o usa, e hoje todas as consultas buscam pelo id. A chave de **order_items** é **(order_id, line_number)**. Como ela começa pelo pedido, já serve de índice da chave estrangeira (um esquecimento clássico que aqui não acontece) e ainda entrega os itens na ordem em que foram enviados.
 
 **customer_id** e **status** ficam sem índice porque nada os consulta, e índice sem consulta é só custo em cada escrita. Quando precisar, um índice parcial (**WHERE status = 'Pending'**, o *filtered index* do SQL Server) resolve com pouco. O primeiro índice pensado de propósito chega com o outbox, mais adiante na série.
 
