@@ -2,6 +2,7 @@ using System.Reflection;
 using OpenTelemetry;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using ResilientOrders.Api.Common.Health;
 
 namespace ResilientOrders.Api.Common.Observability;
 
@@ -69,7 +70,11 @@ internal static class OpenTelemetrySetup
         tracing
             // Um span para cada requisição que chega, com a rota
             // (POST api/orders), o status code e a exceção, se houver.
-            .AddAspNetCoreInstrumentation()
+            // Menos as do /health, chamadas a cada poucos segundos: cada
+            // uma viraria um trace no APM. Os spans filhos (o SELECT da
+            // checagem do banco) somem junto.
+            .AddAspNetCoreInstrumentation(options =>
+                options.Filter = IsTraced)
             // Um span para cada chamada que sai pelo HttpClient (hoje, só
             // ao Pagamento). Desde o .NET 9, o próprio HttpClient cria esses
             // spans pela fonte "System.Net.Http"; basta escutá-la, sem
@@ -96,6 +101,10 @@ internal static class OpenTelemetrySetup
             // dele só faz este mesmo AddSource("Npgsql").
             .AddSource("Npgsql");
     }
+
+    // Se a requisição ganha um trace: todas, menos as do /health.
+    private static bool IsTraced(HttpContext context) =>
+        !context.Request.Path.StartsWithSegments(HealthEndpoints.PathPrefix);
 
     /// <summary>
     ///     A versão do assembly, calculada pelo MinVer a partir das tags do

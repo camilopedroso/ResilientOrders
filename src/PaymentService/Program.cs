@@ -50,6 +50,10 @@ builder.Services.AddHttpLogging(options =>
 // Traces e logs para o Elastic, por OTLP, quando o coletor está configurado.
 builder.AddObservability();
 
+// O /health/live, sem checagem nenhuma: o Pagamento não tem banco nem
+// dependência, então "responde" já é "está vivo".
+builder.Services.AddHealthChecks();
+
 WebApplication app = builder.Build();
 
 // Primeiro do pipeline, para ver a resposta final de cada requisição.
@@ -57,5 +61,11 @@ app.UseHttpLogging();
 
 app.MapPaymentEndpoints();
 app.MapSimulationEndpoints();
+
+// Fora do HTTP logging, como na API: a checagem chega a cada poucos
+// segundos. O estado da simulação não muda a resposta: "fora do ar" é o
+// que o Pagamento finge para os Pedidos, não um problema do processo.
+app.MapHealthChecks(HealthPaths.Live)
+   .WithHttpLogging(HttpLoggingFields.None);
 
 await app.RunAsync();

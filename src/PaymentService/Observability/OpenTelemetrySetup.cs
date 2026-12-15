@@ -48,8 +48,10 @@ internal static class OpenTelemetrySetup
             .ConfigureResource(resource => resource.AddService(
                 ServiceName,
                 serviceVersion: ReadServiceVersion()))
-            // Um span para cada requisição que chega.
-            .WithTracing(tracing => tracing.AddAspNetCoreInstrumentation())
+            // Um span para cada requisição que chega, menos as do
+            // /health/live, que viraria um trace a cada checagem.
+            .WithTracing(tracing => tracing.AddAspNetCoreInstrumentation(
+                options => options.Filter = IsTraced))
             .WithLogging(
                 configureBuilder: null,
                 // O texto com os valores no corpo do log, não o modelo.
@@ -59,6 +61,9 @@ internal static class OpenTelemetrySetup
 
         return builder;
     }
+
+    private static bool IsTraced(HttpContext context) =>
+        context.Request.Path != HealthPaths.Live;
 
     // A versão calculada pelo MinVer a partir das tags do git (1.1.0), no
     // service.version. Detalhes no OpenTelemetrySetup da API.

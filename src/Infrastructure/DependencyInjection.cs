@@ -29,6 +29,17 @@ public static class DependencyInjection
     // compose (o nome do serviço na rede do Docker).
     private const string PaymentBaseAddressKey = "PaymentService:BaseAddress";
 
+    /// <summary>
+    ///     A tag das checagens do <c>/health/ready</c>: o endpoint da API roda
+    ///     só as checagens que a têm.
+    /// </summary>
+    public const string ReadinessTag = "ready";
+
+    // Um banco travado vira Unhealthy neste prazo, em vez de prender a
+    // checagem pelos 15 s do timeout de conexão do Npgsql.
+    private static readonly TimeSpan DatabaseCheckTimeout =
+        TimeSpan.FromSeconds(5);
+
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -52,6 +63,17 @@ public static class DependencyInjection
         services.AddScoped<IOrderQueries, OrderQueries>();
 
         services.AddTransient<SchemaMigrator>();
+
+        // A checagem do banco, só no /health/ready. O Pagamento fica de
+        // fora: se ele caísse, todas as instâncias dos Pedidos
+        // ficariam "não prontas" ao mesmo tempo e sairiam do ar, inclusive
+        // para o GET do pedido, que não precisa dele. A queda do Pagamento
+        // é tratada na chamada (503 Payment.Unavailable).
+        services.AddHealthChecks()
+                .AddCheck<DatabaseHealthCheck>(
+                    "database",
+                    tags: [ReadinessTag],
+                    timeout: DatabaseCheckTimeout);
 
         // Typed client: o IHttpClientFactory entrega ao PaymentGateway um
         // HttpClient já com o endereço do Pagamento e reaproveita as conexões

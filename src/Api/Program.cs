@@ -1,5 +1,6 @@
 using ResilientOrders.Api;
 using ResilientOrders.Api.Common.Errors;
+using ResilientOrders.Api.Common.Health;
 using ResilientOrders.Api.Common.Logging;
 using ResilientOrders.Api.Common.Observability;
 using ResilientOrders.Application;
@@ -41,5 +42,9 @@ app.UseExceptionHandler();
 app.UseMiddleware<ClientCancellationMiddleware>();
 
 app.MapControllers();
+
+// /health/live e /health/ready, para quem decide se a instância recebe
+// tráfego ou precisa ser reiniciada.
+app.MapHealthEndpoints();
 
 await app.RunAsync();
