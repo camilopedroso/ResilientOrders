@@ -6,6 +6,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Shared\StubHealthServer.cs" Link="Shared\StubHealthServer.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\PaymentService\ResilientOrders.PaymentService.csproj" />
   </ItemGroup>
 

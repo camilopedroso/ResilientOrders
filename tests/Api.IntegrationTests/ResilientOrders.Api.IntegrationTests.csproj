@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <Compile Include="..\Shared\PostgreSqlFixture.cs" Link="Shared\PostgreSqlFixture.cs" />
+    <Compile Include="..\Shared\StubHealthServer.cs" Link="Shared\StubHealthServer.cs" />
   </ItemGroup>
 
   <ItemGroup>

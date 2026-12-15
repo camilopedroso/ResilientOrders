@@ -7,6 +7,15 @@ using ResilientOrders.PaymentService.Simulation;
 // passo da série consegue provocar lentidão, erros e indisponibilidade de
 // propósito e mostrar o efeito no Pedidos. Minimal API, e não controllers como
 // no Pedidos: são só três endpoints, sem camadas.
+
+// Com --healthcheck <url>, o processo só confere a saúde do Pagamento que já
+// está rodando no container e termina (o healthcheck do compose.yaml).
+int? healthCheckExitCode = await HealthCheckCommand.RunIfRequestedAsync(args);
+if (healthCheckExitCode is int exitCode)
+{
+    return exitCode;
+}
+
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 // Sem a seção no appsettings, o serviço começa saudável.
@@ -69,3 +78,5 @@ app.MapHealthChecks(HealthPaths.Live)
    .WithHttpLogging(HttpLoggingFields.None);
 
 await app.RunAsync();
+
+return 0;

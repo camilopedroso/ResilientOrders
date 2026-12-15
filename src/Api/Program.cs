@@ -6,6 +6,15 @@ using ResilientOrders.Api.Common.Observability;
 using ResilientOrders.Application;
 using ResilientOrders.Infrastructure;
 
+// Com --healthcheck <url>, o processo só confere a saúde da API que já está
+// rodando no container e termina (o healthcheck do compose.yaml). Vem antes
+// de tudo: a checagem não monta o host, não aplica scripts e não loga.
+int? healthCheckExitCode = await HealthCheckCommand.RunIfRequestedAsync(args);
+if (healthCheckExitCode is int exitCode)
+{
+    return exitCode;
+}
+
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddPresentation()
@@ -48,3 +57,5 @@ app.MapControllers();
 app.MapHealthEndpoints();
 
 await app.RunAsync();
+
+return 0;

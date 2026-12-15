@@ -69,11 +69,41 @@ services:
       # subiria.
       db:
         condition: service_healthy
-      # Só espera o container do Pagamento subir: a API não chama o Pagamento ao
-      # iniciar, e o passo 1 quer mesmo mostrar o que acontece quando ele não
-      # responde. O health check entra no passo 4.
+      # Só espera o container do Pagamento subir, não o health check dele: a
+      # API não precisa do Pagamento para subir nem para responder o GET de
+      # um pedido. É o mesmo motivo de o Pagamento ficar fora do
+      # /health/ready (ver o AddInfrastructure): a queda dele é tratada na
+      # chamada, com o 503 Payment.Unavailable.
       payment:
         condition: service_started
+    healthcheck:
+      # O Docker roda este comando dentro do container, a cada interval. A
+      # imagem não tem curl nem wget: a própria API faz o GET, no modo
+      # --healthcheck (HealthCheckCommand), e sai com 0 (healthy) ou 1.
+      # O /health/ready, e não o /health/live: o Docker tem uma checagem só
+      # por container, e "healthy" aqui quer dizer "pronta para receber
+      # tráfego" (o banco responde).
+      # O compose sozinho não reinicia um container unhealthy: ele só marca
+      # o estado, que o depends_on e o "docker compose up --wait" usam.
+      # Reiniciar pelo live e tirar do tráfego pelo ready é trabalho de um
+      # orquestrador, como o Kubernetes.
+      test:
+        - CMD
+        - dotnet
+        - ResilientOrders.Api.dll
+        - --healthcheck
+        - http://localhost:8080/health/ready
+      interval: 10s
+      # Acima dos 5 s da checagem do banco: o Docker recebe o 503, em vez
+      # de cortar a chamada no meio.
+      timeout: 8s
+      # Três falhas seguidas para marcar unhealthy: uma falha solta não
+      # muda o estado.
+      retries: 3
+      # Na subida, as falhas não contam, e a checagem roda a cada 2 s: o
+      # container fica healthy assim que estiver pronto.
+      start_period: 20s
+      start_interval: 2s
 
   payment:
     # O Pagamento simulado (src/PaymentService). Começa saudável, e o
@@ -92,6 +122,20 @@ services:
     ports:
       # A mesma porta do launchSettings.json do PaymentService.
       - "127.0.0.1:5140:8080"
+    healthcheck:
+      # Como o da API (ver lá), com o /health/live, o único health check do
+      # Pagamento.
+      test:
+        - CMD
+        - dotnet
+        - ResilientOrders.PaymentService.dll
+        - --healthcheck
+        - http://localhost:8080/health/live
+      interval: 10s
+      timeout: 8s
+      retries: 3
+      start_period: 20s
+      start_interval: 2s
 
   # ===========================================================================
   #  Observabilidade: aplicação --OTLP--> edot-collector --> elasticsearch
