@@ -131,7 +131,7 @@
                 "type": "line",
                 "data_source": {
                   "type": "esql",
-                  "query": "FROM logs-resilientorders.otel-* | WHERE event_name IN (\"RequestCompleted\", \"RequestFailed\") | STATS p95 = PERCENTILE(ElapsedMs, 95) BY Tempo = BUCKET(@timestamp, 50, ?_tstart, ?_tend), `Caso de uso` = RequestName"
+                  "query": "FROM logs-resilientorders.otel-* | WHERE event_name IN (\"RequestCompleted\", \"RequestFailed\") | EVAL ElapsedMs = TO_DOUBLE(ElapsedMs) | STATS p95 = PERCENTILE(ElapsedMs, 95) BY Tempo = BUCKET(@timestamp, 50, ?_tstart, ?_tend), `Caso de uso` = RequestName"
                 },
                 "x": { "column": "Tempo" },
                 "y": [
@@ -169,7 +169,7 @@
             "title": "Latência por caso de uso",
             "data_source": {
               "type": "esql",
-              "query": "FROM logs-resilientorders.otel-* | WHERE event_name IN (\"RequestCompleted\", \"RequestFailed\") | STATS `Requisições` = COUNT(*), p50 = PERCENTILE(ElapsedMs, 50), p95 = PERCENTILE(ElapsedMs, 95), p99 = PERCENTILE(ElapsedMs, 99) BY `Caso de uso` = RequestName | SORT `Requisições` DESC"
+              "query": "FROM logs-resilientorders.otel-* | WHERE event_name IN (\"RequestCompleted\", \"RequestFailed\") | EVAL ElapsedMs = TO_DOUBLE(ElapsedMs) | STATS `Requisições` = COUNT(*), p50 = PERCENTILE(ElapsedMs, 50), p95 = PERCENTILE(ElapsedMs, 95), p99 = PERCENTILE(ElapsedMs, 99) BY `Caso de uso` = RequestName | SORT `Requisições` DESC"
             },
             "rows": [{ "column": "Caso de uso", "width": 170 }],
             "metrics": [
@@ -207,7 +207,7 @@
             "title": "Chamadas ao Pagamento por status",
             "data_source": {
               "type": "esql",
-              "query": "FROM logs-resilientorders.otel-* | WHERE event_name == \"PaymentCallCompleted\" | STATS Chamadas = COUNT(*), p95 = PERCENTILE(ElapsedMs, 95) BY Status = TO_STRING(StatusCode) | SORT Chamadas DESC"
+              "query": "FROM logs-resilientorders.otel-* | WHERE event_name == \"PaymentCallCompleted\" | EVAL ElapsedMs = TO_DOUBLE(ElapsedMs) | STATS Chamadas = COUNT(*), p95 = PERCENTILE(ElapsedMs, 95) BY Status = TO_STRING(StatusCode) | SORT Chamadas DESC"
             },
             "rows": [
               {
@@ -253,7 +253,7 @@
                 "type": "line",
                 "data_source": {
                   "type": "esql",
-                  "query": "FROM logs-resilientorders.otel-* | WHERE event_name == \"PaymentCallCompleted\" | STATS p95 = PERCENTILE(ElapsedMs, 95) BY Tempo = BUCKET(@timestamp, 50, ?_tstart, ?_tend)"
+                  "query": "FROM logs-resilientorders.otel-* | WHERE event_name == \"PaymentCallCompleted\" | EVAL ElapsedMs = TO_DOUBLE(ElapsedMs) | STATS p95 = PERCENTILE(ElapsedMs, 95) BY Tempo = BUCKET(@timestamp, 50, ?_tstart, ?_tend)"
                 },
                 "x": { "column": "Tempo" },
                 "y": [
@@ -282,7 +282,7 @@
             "title": "Latência por versão (service.version)",
             "data_source": {
               "type": "esql",
-              "query": "FROM logs-resilientorders.otel-* | WHERE event_name IN (\"RequestCompleted\", \"RequestFailed\") | STATS `Requisições` = COUNT(*), p95 = PERCENTILE(ElapsedMs, 95), `Desde` = MIN(@timestamp) BY `Versão` = service.version, `Caso de uso` = RequestName | SORT `Desde` DESC"
+              "query": "FROM logs-resilientorders.otel-* | WHERE event_name IN (\"RequestCompleted\", \"RequestFailed\") | EVAL ElapsedMs = TO_DOUBLE(ElapsedMs) | STATS `Requisições` = COUNT(*), p95 = PERCENTILE(ElapsedMs, 95), `Desde` = MIN(@timestamp) BY `Versão` = service.version, `Caso de uso` = RequestName | SORT `Desde` DESC"
             },
             "rows": [
               { "column": "Versão", "width": 420 },

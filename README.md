@@ -152,7 +152,11 @@ logs de quando um serviço sobe ou para ("Application started", "Application is 
 
 Os campos dos logs ficam em `attributes.*` e também atendem pelo nome curto (`CustomerId`, `Total`, `RequestBody`...).
 Os valores em dinheiro (`Total` e `Amount`) são números (`double`), e não texto: o coletor os converte, e o
-`kibana-setup` declara o tipo. Ele também declara o `@timestamp` com nanossegundos (`date_nanos`): os logs de uma
+`kibana-setup` declara o tipo. Todo outro número com casas decimais (as durações em ms, o `DownForSeconds`) também
+vira `double`, e não `float`: um tipo só desde o começo, porque o ES|QL recusa uma consulta sobre índices em que o
+mesmo campo tem tipos diferentes. Os índices anteriores a essa regra ficaram com `float`, e os painéis leem os dois
+com `TO_DOUBLE`; para trazer um índice antigo para o tipo novo, há o
+[`reindex-to-double.sh`](observability/scripts/reindex-to-double.sh), que só roda à mão. O `kibana-setup` também declara o `@timestamp` com nanossegundos (`date_nanos`): os logs de uma
 requisição costumam cair no mesmo milissegundo, e só com os nanossegundos a ordem pelo `@timestamp` é a ordem em que
 foram escritos.
 

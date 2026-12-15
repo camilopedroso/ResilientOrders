@@ -8,8 +8,9 @@
 #
 #  O que ele faz, pela API do Elasticsearch:
 #    0. Declara os valores em dinheiro (Total e Amount) como número nos
-#       logs, antes de os painéis precisarem somá-los, e o @timestamp com
-#       nanossegundos, para os logs saírem na ordem em que foram escritos.
+#       logs, antes de os painéis precisarem somá-los, todo número com casas
+#       decimais como double, e o @timestamp com nanossegundos, para os
+#       logs saírem na ordem em que foram escritos.
 #    0.0.1 Declara Total e Amount como número também nos traces, antes do
 #          primeiro span com dinheiro.
 #    0.1 Cria o transform do último status de cada pedido: um índice com
@@ -62,22 +63,24 @@ es() {
 }
 
 # Cria um índice novo (rollover) em cada data stream do padrão cujo índice
-# de escrita não tem a regra money_as_double (veja o passo 0); com
-# "timestamp", também naquele cujo @timestamp ainda é date, e não
-# date_nanos.
+# de escrita não tem a regra pedida (money_as_double ou decimals_as_double;
+# veja o passo 0); com "timestamp", também naquele cujo @timestamp ainda é
+# date, e não date_nanos.
 # Procura a regra, e não o tipo do campo: num índice que nasceu antes da
 # regra, o Total pode ainda nem existir, e o primeiro que chegasse
 # nasceria float ou keyword.
+# Nos logs, a regra procurada é a mais nova (decimals_as_double): o índice
+# que a tem também tem a do dinheiro, que vem no mesmo componente.
 # Só o índice de escrita (o último da lista) importa: os antigos continuam
 # como estão, e olhá-los faria cada execução criar mais um índice.
-# Uso: rollover_sem_regra <padrão dos data streams> [timestamp]
+# Uso: rollover_sem_regra <padrão dos data streams> <regra> [timestamp]
 rollover_sem_regra() {
   for stream in $(es GET "/_data_stream/$1?filter_path=data_streams.name" \
     2>/dev/null | grep -o '"name":"[^"]*"' | cut -d '"' -f 4 || true); do
     index=$(es GET "/_data_stream/$stream" \
       | grep -o '"index_name":"[^"]*"' | tail -n 1 | cut -d '"' -f 4)
-    if ! es GET "/$index/_mapping" | grep -q '"money_as_double"' \
-      || { [ "${2:-}" = timestamp ] \
+    if ! es GET "/$index/_mapping" | grep -q "\"$2\"" \
+      || { [ "${3:-}" = timestamp ] \
         && es GET "/$index/_mapping/field/@timestamp" \
           | grep -q '"type":"date"'; }; then
       echo "Criando um índice novo para $stream (rollover)..."
@@ -103,6 +106,21 @@ rollover_sem_regra() {
 # regra não mexe no objeto: o campo continua atendendo também pelo nome
 # curto (Total, e não só attributes.Total).
 #
+# E todo outro número com casas decimais em attributes (durações em ms,
+# segundos fora do ar) também como double.
+# Por quê: sem a regra, eles viram float. Para uma duração, os 7 dígitos
+# bastam, mas o valor aparece com resíduo (o log diz "36.1 s", e o campo
+# chegava como 36.099998474121094), e um filtro de igualdade não o acha.
+# O risco maior é mudar o tipo depois: com o campo float num índice e
+# double no seguinte, o ES|QL recusa uma consulta que pegue os dois
+# ("incompatible types"), e os painéis quebram no período da mistura.
+# Melhor um tipo só, desde o começo, para todo campo que vier.
+# Como: match_mapping_type "double" é o tipo que o Elasticsearch deduz de
+# um número com casas decimais; a regra troca o float que viria pelo
+# double. Vale para campos que ainda nem existem: um log novo com um campo
+# decimal já nasce certo. O dinheiro fica na regra própria, acima, que
+# vem primeiro e documenta o caso que deu origem a tudo isto.
+#
 # E o @timestamp com nanossegundos (date_nanos).
 # Por quê: o OpenTelemetry manda o horário de cada log com nanossegundos,
 # mas o tipo padrão, date, guarda só milissegundos. Os logs de uma
@@ -115,7 +133,7 @@ rollover_sem_regra() {
 # APM não têm).
 # Aqui "properties" pode ser usado: o @timestamp fica fora do objeto
 # attributes.
-echo "Declarando Total e Amount como double e o @timestamp em ns..."
+echo "Declarando os números decimais como double e o @timestamp em ns..."
 es PUT /_component_template/logs-otel@custom -o /dev/null -d '{
   "template": {
     "mappings": {
@@ -128,12 +146,19 @@ es PUT /_component_template/logs-otel@custom -o /dev/null -d '{
             "path_match": ["attributes.Total", "attributes.Amount"],
             "mapping": { "type": "double" }
           }
+        },
+        {
+          "decimals_as_double": {
+            "path_match": "attributes.*",
+            "match_mapping_type": "double",
+            "mapping": { "type": "double" }
+          }
         }
       ]
     }
   },
   "_meta": {
-    "description": "ResilientOrders: dinheiro como double, @timestamp em ns"
+    "description": "ResilientOrders: números como double, @timestamp em ns"
   }
 }'
 
@@ -142,13 +167,15 @@ es PUT /_component_template/logs-otel@custom -o /dev/null -d '{
 # double ou sem os nanossegundos (a aplicação mandou logs antes de este
 # script rodar, ou o volume é de antes desta configuração), um rollover
 # cria o índice novo, já com os tipos certos, e os logs seguintes vão para
-# ele. Os logs antigos continuam no índice antigo, como estavam.
+# ele. Os logs antigos continuam no índice antigo, como estavam (os painéis
+# usam TO_DOUBLE para ler os dois juntos; veja
+# observability/dashboards/tecnico.json).
 # Todos os data streams logs-*.otel-*, e não só o da aplicação: os eventos
 # dos spans (Activity.AddEvent) viram documentos de log, e os que não são
 # erros caem em logs-generic.otel-default (veja transform/apm-errors em
 # observability/edot-collector.yml). Um evento com dinheiro que chegasse
 # antes de este script rodar criaria lá o Total como float.
-rollover_sem_regra "logs-*.otel-*" timestamp
+rollover_sem_regra "logs-*.otel-*" decimals_as_double timestamp
 
 # 0.0.1 Total e Amount como double também nos traces.
 # Por quê: hoje os spans vêm só da instrumentação automática, sem dinheiro
@@ -187,7 +214,7 @@ es PUT /_component_template/traces-otel@custom -o /dev/null -d '{
 # a API manda traces logo ao subir, antes de este script rodar (ele espera
 # o Kibana), e o Elasticsearch cria o data stream sem a regra. O rollover
 # não tem nada a migrar: o índice antigo ainda não tem campo de dinheiro.
-rollover_sem_regra "traces-*.otel-*"
+rollover_sem_regra "traces-*.otel-*" money_as_double
 
 # 0.1 O último status de cada pedido.
 # Por quê: cada pedido deixa vários logs (OrderPlaced com Pending, depois
