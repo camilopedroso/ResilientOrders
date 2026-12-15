@@ -35,7 +35,7 @@ Só entra o que serve ao estudo de resiliência:
 | 1 | O problema: chamar um serviço de Pagamento sem proteção |
 | 2 | Falha controlada: ProblemDetails e handler global de exceções |
 | 3 | Observabilidade: OpenTelemetry e Elastic Stack (logs, traces e painéis no Kibana) |
-| 4 | Health checks |
+| 4 | Health checks: `/health/live` e `/health/ready`, usados pelo compose |
 | 5 | Timeout |
 | 6 | Retry com backoff exponencial e jitter |
 | 7 | Circuit breaker |
@@ -71,6 +71,46 @@ guiado pelos endpoints, do caminho feliz aos erros, para a extensão
 
 O Pagamento simulado fica em `http://localhost:5140`. Ele responde com a latência, a taxa de erro e a
 indisponibilidade que você configurar com ele no ar: [`_requests/payments.rest`](_requests/payments.rest) mostra como.
+
+## Health checks
+
+A API responde em dois endereços, cada um a uma pergunta de quem cuida das instâncias (o compose, um load balancer, o
+Kubernetes):
+
+| Endereço | A pergunta | O que checa |
+|---|---|---|
+| `GET /health/live` | O processo está vivo, ou é melhor reiniciá-lo? | Nada: se responde, está vivo. |
+| `GET /health/ready` | Posso mandar tráfego para esta instância? | O banco, com um `SELECT 1` (limite de 5 s). |
+
+A resposta é `200` com o texto `Healthy`, ou `503` com `Unhealthy`. O Pagamento simulado tem só o `/health/live`.
+
+O Pagamento **não** entra no `/health/ready` da API. Se entrasse, a queda dele deixaria todas as instâncias da API "não
+prontas" ao mesmo tempo, e quem distribui o tráfego tiraria todas do ar, até para o `GET` de um pedido, que não precisa
+dele. A queda do Pagamento é tratada em cada chamada, com o `503 Payment.Unavailable`. O porquê está comentado em
+[`DependencyInjection.cs`](src/Infrastructure/DependencyInjection.cs) da Infrastructure.
+
+**No compose.** Cada serviço tem um `healthcheck`, e o `docker compose ps` mostra `healthy` ou `unhealthy`. A imagem
+não tem `curl` nem `wget`: o próprio serviço faz a checagem, com o argumento `--healthcheck <url>`
+([`HealthCheckCommand.cs`](src/Api/Common/Health/HealthCheckCommand.cs)), que chama a URL e termina com `0` (200) ou
+`1`. Para subir e esperar até tudo estar pronto:
+
+```bash
+docker compose up --build --wait
+```
+
+O resultado das últimas checagens, com o que cada uma respondeu, fica em:
+
+```bash
+docker inspect --format "{{json .State.Health}}" resilient-orders-api
+```
+
+O compose sozinho não reinicia um container `unhealthy`: ele só marca o estado, que o `depends_on` e o `--wait` usam.
+Reiniciar pelo live e tirar do tráfego pelo ready é trabalho de um orquestrador, como o Kubernetes.
+
+**Nos logs.** As chamadas ao `/health` ficam fora do log de requisições e dos traces: chegam a cada poucos segundos e
+seriam só ruído. Em troca, a API checa o banco a cada 10 s em segundo plano e loga só quando a saúde muda: um Error
+`InstanceBecameUnhealthy`, com o motivo, quando cai, e um Information `InstanceRecovered`, com quanto tempo ficou fora,
+quando volta. No Discover, busque por `event_name : InstanceBecameUnhealthy or event_name : InstanceRecovered`.
 
 ## Observabilidade
 

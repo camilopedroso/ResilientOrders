@@ -339,3 +339,49 @@ Content-Type: application/json
 #   404 com Order.NotFound: aparece em "Erros mais comuns" e no volume do
 #   GetOrderByIdQuery.
 GET {{api}}/orders/0193b1d2-0000-7000-8000-0000000000ff
+
+###
+# =============================================================================
+#  6. Health checks
+# =============================================================================
+#  Dois endereços, para quem decide se a instância recebe tráfego ou precisa
+#  ser reiniciada (o compose, um load balancer, o Kubernetes). A resposta é
+#  200 com "Healthy" ou 503 com "Unhealthy". Nenhuma destas chamadas aparece
+#  no log de requisições nem nos traces: no compose, elas chegam a cada 10 s.
+
+### 6.1 O processo está vivo?
+#   200 "Healthy" sempre que a API responde: o live não consulta nada.
+GET {{baseUrl}}/health/live
+
+### 6.2 Posso mandar tráfego para esta instância?
+#   200 "Healthy" com o banco no ar. Para ver o 503 "Unhealthy", pare o banco
+#   no terminal (docker compose stop db) e rode de novo: a resposta vem em até
+#   5 s, e a 6.1 continua 200. Volte com docker compose start db. A queda e a
+#   volta ficam no log da API: InstanceBecameUnhealthy e InstanceRecovered.
+GET {{baseUrl}}/health/ready
+
+### 6.3 O Pagamento sai do ar
+PUT {{paymentApi}}/simulation
+Content-Type: application/json
+
+{
+  "isUnavailable": true
+}
+
+### 6.4 O ready continua 200 com o Pagamento fora do ar
+#   200 "Healthy": o Pagamento fica fora do ready. Se entrasse, a queda dele
+#   tiraria do ar todas as instâncias da API, até para o GET de um pedido. A
+#   falha é tratada na chamada: um pedido agora recebe 503 Payment.Unavailable
+#   (como na 4.4).
+GET {{baseUrl}}/health/ready
+
+### 6.5 O Pagamento volta ao normal
+PUT {{paymentApi}}/simulation
+Content-Type: application/json
+
+{}
+
+### 6.6 O live do Pagamento
+#   200 "Healthy". O Pagamento só tem o live: ele não tem banco nem
+#   dependência.
+GET http://localhost:5140/health/live

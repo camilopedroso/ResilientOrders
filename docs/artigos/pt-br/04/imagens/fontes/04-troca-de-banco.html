@@ -1,0 +1,66 @@
+<!doctype html>
+<!--
+  Fonte da imagem docs/artigos/pt-br/04/imagens/04-troca-de-banco.png (1200x675, gerada em escala 2).
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/pt-br/04/imagens/04-troca-de-banco.png docs/artigos/pt-br/04/imagens/fontes/04-troca-de-banco.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:34px;font-weight:700;fill:#17202a}
+  .s{font-size:19px;fill:#5d6875}
+  .h{font-size:15px;font-weight:700;letter-spacing:1px;fill:#5d6875}
+  .p{font-size:18px;font-weight:700;fill:#17202a}
+  .m{font-size:18px;fill:#33404d}
+  .d{font-size:13px;font-weight:700;letter-spacing:1px}
+  .code{font-family:Consolas,monospace;font-size:20px;font-weight:700;fill:#17202a}
+  .li{font-size:18px;fill:#33404d}
+  .lc{font-family:Consolas,monospace;font-size:17px;fill:#17202a}
+</style></head>
+<body>
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <text x="60" y="66" class="t">Trocar o PostgreSQL pelo SQL Server</text>
+  <text x="60" y="98" class="s">O que mudaria, e o que os testes de arquitetura garantem que não muda.</text>
+
+  <rect x="40" y="120" width="660" height="500" rx="18" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+  <rect x="56" y="136" width="628" height="40" rx="8" fill="#fdf3e4"/>
+  <text x="76" y="162" class="h" style="fill:#a8641b">MUDA: SÓ A INFRASTRUCTURE</text>
+  <text x="76" y="212" class="lc">DependencyInjection</text>
+  <text x="330" y="212" class="li">o NpgsqlDataSource</text>
+  <text x="76" y="250" class="lc">UnitOfWork, OrderQueries,</text>
+  <text x="76" y="274" class="lc">SchemaMigrator</text>
+  <text x="330" y="250" class="li">os tipos do ADO.NET e o SQL</text>
+  <text x="330" y="274" class="li">($1 vira @p1, RETURNING vira OUTPUT)</text>
+  <text x="76" y="312" class="lc">Scripts/*.sql</text>
+  <text x="330" y="312" class="li">reescritos no dialeto do SQL Server</text>
+  <text x="76" y="350" class="lc">DatabaseTracing</text>
+  <text x="330" y="350" class="li">os nomes dos spans do banco</text>
+  <text x="76" y="388" class="lc">DatabaseHealthCheck</text>
+  <text x="330" y="388" class="li">o tipo do comando</text>
+  <text x="76" y="426" class="lc">testes de integração</text>
+  <text x="330" y="426" class="li">o container do banco</text>
+  <line x1="76" y1="456" x2="668" y2="456" stroke="#e3e7ed" stroke-width="2"/>
+  <text x="76" y="494" class="h" style="fill:#a8641b">E UMA LINHA NA API</text>
+  <text x="76" y="530" class="lc">OpenTelemetrySetup</text>
+  <text x="330" y="530" class="li">a fonte de spans do banco</text>
+  <text x="76" y="590" class="s" style="font-size:16px">Os comentários "como seria em T-SQL" já marcam cada diferença.</text>
+
+  <rect x="720" y="120" width="440" height="500" rx="18" fill="#fff" stroke="#9fd3bd" stroke-width="2"/>
+  <rect x="736" y="136" width="408" height="40" rx="8" fill="#e6f4ee"/>
+  <text x="756" y="162" class="h" style="fill:#2f7d5b">NÃO MUDA</text>
+  <text x="756" y="212" class="p">Domain</text>
+  <text x="756" y="236" class="li">as regras do pedido</text>
+  <text x="756" y="280" class="p">Application</text>
+  <text x="756" y="304" class="li">só conhece IUnitOfWork, IOrderRepository</text>
+  <text x="756" y="328" class="li">e IOrderQueries</text>
+  <text x="756" y="372" class="p">Controllers</text>
+  <text x="756" y="396" class="li">nem sabem que existe um banco</text>
+  <text x="756" y="440" class="p">/health/live e /health/ready</text>
+  <text x="756" y="464" class="li">respondem Healthy ou Unhealthy, igual</text>
+  <text x="756" y="530" class="p" fill="#2f7d5b">Garantido pelos testes:</text>
+  <text x="756" y="556" class="li">Npgsql fora da Infrastructure</text>
+  <text x="756" y="580" class="li">faz um teste falhar.</text>
+</svg>
+</body></html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<!--
+  Fonte da imagem docs/artigos/pt-br/04/imagens/04-cascata.png (1200x675, gerada em escala 2).
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/pt-br/04/imagens/04-cascata.png docs/artigos/pt-br/04/imagens/fontes/04-cascata.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:34px;font-weight:700;fill:#17202a}
+  .s{font-size:19px;fill:#5d6875}
+  .h{font-size:15px;font-weight:700;letter-spacing:1px;fill:#5d6875}
+  .p{font-size:18px;font-weight:700;fill:#17202a}
+  .m{font-size:18px;fill:#33404d}
+  .d{font-size:13px;font-weight:700;letter-spacing:1px}
+  .code{font-family:Consolas,monospace;font-size:20px;font-weight:700;fill:#17202a}
+  .li{font-size:18px;fill:#33404d}
+  .lc{font-family:Consolas,monospace;font-size:17px;fill:#17202a}
+</style></head>
+<body>
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9aa5b1"/></marker>
+  </defs>
+  <text x="60" y="66" class="t">O Pagamento cai. E os Pedidos?</text>
+  <text x="60" y="98" class="s">A mesma queda, com e sem o Pagamento no /health/ready das três instâncias.</text>
+
+  <!-- esquerda -->
+  <rect x="40" y="120" width="545" height="500" rx="18" fill="#fff" stroke="#e7a99c" stroke-width="2"/>
+  <text x="66" y="160" class="d" fill="#c0392b">COM O PAGAMENTO NO READY</text>
+  <rect x="192" y="182" width="240" height="56" rx="12" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
+  <text x="312" y="217" class="p" text-anchor="middle">Pagamento  ✕</text>
+  <line x1="260" y1="244" x2="150" y2="300" stroke="#c0392b" stroke-width="2.5" marker-end="url(#ar)"/>
+  <line x1="312" y1="244" x2="312" y2="300" stroke="#c0392b" stroke-width="2.5" marker-end="url(#ar)"/>
+  <line x1="364" y1="244" x2="474" y2="300" stroke="#c0392b" stroke-width="2.5" marker-end="url(#ar)"/>
+  <g class="m">
+    <rect x="72" y="308" width="150" height="76" rx="12" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
+    <text x="147" y="338" class="p" text-anchor="middle">Pedidos 1</text>
+    <text x="147" y="366" class="lc" text-anchor="middle" fill="#c0392b">ready 503</text>
+    <rect x="237" y="308" width="150" height="76" rx="12" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
+    <text x="312" y="338" class="p" text-anchor="middle">Pedidos 2</text>
+    <text x="312" y="366" class="lc" text-anchor="middle" fill="#c0392b">ready 503</text>
+    <rect x="402" y="308" width="150" height="76" rx="12" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
+    <text x="477" y="338" class="p" text-anchor="middle">Pedidos 3</text>
+    <text x="477" y="366" class="lc" text-anchor="middle" fill="#c0392b">ready 503</text>
+  </g>
+  <text x="66" y="430" class="li">• As três saem do balanceamento.</text>
+  <text x="66" y="462" class="li">• <tspan class="lc">GET /api/orders/{id}</tspan> falha, mesmo sem</text>
+  <text x="80" y="488" class="li">precisar do Pagamento.</text>
+  <text x="66" y="520" class="li">• Ninguém recebe o 503 Payment.Unavailable:</text>
+  <text x="80" y="546" class="li">não sobra instância para responder.</text>
+  <text x="66" y="596" class="p" fill="#c0392b">Falha em cascata.</text>
+
+  <!-- direita -->
+  <rect x="615" y="120" width="545" height="500" rx="18" fill="#fff" stroke="#9fd3bd" stroke-width="2"/>
+  <text x="641" y="160" class="d" fill="#2f7d5b">SÓ O BANCO NO READY</text>
+  <rect x="767" y="182" width="240" height="56" rx="12" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
+  <text x="887" y="217" class="p" text-anchor="middle">Pagamento  ✕</text>
+  <line x1="835" y1="244" x2="725" y2="300" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#ag)"/>
+  <line x1="887" y1="244" x2="887" y2="300" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#ag)"/>
+  <line x1="939" y1="244" x2="1049" y2="300" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#ag)"/>
+  <g>
+    <rect x="647" y="308" width="150" height="76" rx="12" fill="#e6f4ee" stroke="#2f7d5b" stroke-width="2"/>
+    <text x="722" y="338" class="p" text-anchor="middle">Pedidos 1</text>
+    <text x="722" y="366" class="lc" text-anchor="middle" fill="#2f7d5b">ready 200</text>
+    <rect x="812" y="308" width="150" height="76" rx="12" fill="#e6f4ee" stroke="#2f7d5b" stroke-width="2"/>
+    <text x="887" y="338" class="p" text-anchor="middle">Pedidos 2</text>
+    <text x="887" y="366" class="lc" text-anchor="middle" fill="#2f7d5b">ready 200</text>
+    <rect x="977" y="308" width="150" height="76" rx="12" fill="#e6f4ee" stroke="#2f7d5b" stroke-width="2"/>
+    <text x="1052" y="338" class="p" text-anchor="middle">Pedidos 3</text>
+    <text x="1052" y="366" class="lc" text-anchor="middle" fill="#2f7d5b">ready 200</text>
+  </g>
+  <text x="641" y="430" class="li">• As três continuam no ar.</text>
+  <text x="641" y="462" class="li">• <tspan class="lc">GET /api/orders/{id}</tspan> funciona.</text>
+  <text x="641" y="494" class="li">• O POST responde 503 Payment.Unavailable,</text>
+  <text x="655" y="520" class="li">um erro claro, com código estável.</text>
+  <text x="641" y="596" class="p" fill="#2f7d5b">A falha fica onde nasceu.</text>
+</svg>
+</body></html>

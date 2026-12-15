@@ -1,0 +1,59 @@
+<!doctype html>
+<!--
+  Fonte da imagem docs/artigos/pt-br/04/imagens/04-capa.png (1280x720, gerada em escala 2).
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1280,720 --screenshot=docs/artigos/pt-br/04/imagens/04-capa.png docs/artigos/pt-br/04/imagens/fontes/04-capa.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#0f1b3d}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .kicker{font-size:20px;font-weight:700;letter-spacing:3px;fill:#f0a24a}
+  .title{font-size:54px;font-weight:700;fill:#ffffff}
+  .sub{font-size:24px;fill:#b9c6e8}
+  .foot{font-size:18px;fill:#8796bf}
+  .lab{font-size:15px;font-weight:700;letter-spacing:2px;fill:#8796bf}
+  .box{font-size:20px;font-weight:700;fill:#ffffff}
+  .code{font-family:Consolas,monospace;font-size:16px}
+</style></head>
+<body>
+<svg width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1c2c5c" stroke-width="1"/></pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#d34a2f" stop-opacity="0.35"/><stop offset="1" stop-color="#d34a2f" stop-opacity="0"/></radialGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e7664c"/></marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <text x="80" y="200" class="kicker">SÉRIE EM PÚBLICO · PASSO 4 · HEALTH CHECKS</text>
+  <text x="80" y="280" class="title">O health check que</text>
+  <text x="80" y="348" class="title">derrubaria tudo</text>
+  <text x="80" y="412" class="sub">Por que o Pagamento ficou fora</text>
+  <text x="80" y="446" class="sub">do /health/ready dos Pedidos</text>
+  <text x="80" y="640" class="foot">ASP.NET Core · IHealthCheck · live · ready · NetArchTest</text>
+
+  <circle cx="1000" cy="380" r="260" fill="url(#glow)"/>
+  <!-- Pagamento caído -->
+  <text x="1000" y="150" class="lab" text-anchor="middle">DEPENDÊNCIA</text>
+  <rect x="880" y="164" width="240" height="64" rx="14" fill="#3a1a1f" stroke="#e7664c" stroke-width="2"/>
+  <text x="1000" y="204" class="box" text-anchor="middle">Pagamento  ✕</text>
+  <!-- setas -->
+  <line x1="940" y1="236" x2="840" y2="330" stroke="#e7664c" stroke-width="3" marker-end="url(#arr)"/>
+  <line x1="1000" y1="236" x2="1000" y2="330" stroke="#e7664c" stroke-width="3" marker-end="url(#arr)"/>
+  <line x1="1060" y1="236" x2="1160" y2="330" stroke="#e7664c" stroke-width="3" marker-end="url(#arr)"/>
+  <!-- instâncias -->
+  <g>
+    <rect x="750" y="340" width="160" height="100" rx="14" fill="#16244d" stroke="#e7664c" stroke-width="2"/>
+    <text x="830" y="378" class="box" text-anchor="middle">Pedidos 1</text>
+    <text x="830" y="412" class="code" fill="#e7664c" text-anchor="middle">ready 503</text>
+    <rect x="920" y="340" width="160" height="100" rx="14" fill="#16244d" stroke="#e7664c" stroke-width="2"/>
+    <text x="1000" y="378" class="box" text-anchor="middle">Pedidos 2</text>
+    <text x="1000" y="412" class="code" fill="#e7664c" text-anchor="middle">ready 503</text>
+    <rect x="1090" y="340" width="160" height="100" rx="14" fill="#16244d" stroke="#e7664c" stroke-width="2"/>
+    <text x="1170" y="378" class="box" text-anchor="middle">Pedidos 3</text>
+    <text x="1170" y="412" class="code" fill="#e7664c" text-anchor="middle">ready 503</text>
+  </g>
+  <text x="1000" y="500" class="lab" text-anchor="middle" style="fill:#e7664c">FORA DO BALANCEAMENTO: AS TRÊS</text>
+  <text x="1000" y="540" class="sub" text-anchor="middle" style="font-size:20px">nem o GET de um pedido responde</text>
+</svg>
+</body></html>
