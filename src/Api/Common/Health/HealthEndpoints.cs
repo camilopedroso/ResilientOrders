@@ -30,6 +30,32 @@ internal static class HealthEndpoints
     /// </summary>
     public const string PathPrefix = "/health";
 
+    // De quanto em quanto tempo o .NET roda as checagens em segundo plano
+    // para o HealthStatusChangePublisher. A hora da queda no log fica
+    // precisa em até este intervalo; o custo é um SELECT 1 a cada 10 s.
+    private static readonly TimeSpan PublishPeriod = TimeSpan.FromSeconds(10);
+
+    /// <summary>
+    ///     Registra o <see cref="HealthStatusChangePublisher"/>, que loga
+    ///     quando a instância fica unhealthy e quando volta.
+    /// </summary>
+    public static IServiceCollection AddHealthStatusLogging(
+        this IServiceCollection services)
+    {
+        services.AddSingleton<IHealthCheckPublisher,
+                              HealthStatusChangePublisher>();
+
+        services.Configure<HealthCheckPublisherOptions>(options =>
+        {
+            options.Period = PublishPeriod;
+            // As mesmas checagens do /health/ready: "unhealthy" no log
+            // quer dizer o mesmo que o 503 do endpoint.
+            options.Predicate = IsReadinessCheck;
+        });
+
+        return services;
+    }
+
     public static IEndpointRouteBuilder MapHealthEndpoints(
         this IEndpointRouteBuilder endpoints)
     {

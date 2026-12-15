@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -49,6 +50,39 @@ public sealed class DatabaseHealthCheckTests(PostgreSqlFixture postgreSql)
         HealthReportEntry database = report.Entries["database"];
         database.Exception.Should().NotBeNull(
             "o motivo da falha fica junto do resultado da checagem");
+    }
+
+    [Fact]
+    [Trait("Category", "Health")]
+    public async Task Database_Check_Spans_Have_A_Parent_That_Is_Not_Recorded()
+    {
+        // Arrange: o que o sampler padrão do OpenTelemetry vê. Ele segue o
+        // pai: com um pai não gravado, o span do Npgsql é descartado.
+        string connectionString = await postgreSql.CreateDatabaseAsync();
+        await using ServiceProvider provider = BuildProvider(connectionString);
+        List<ActivityContext> parents = [];
+        using ActivityListener listener = new()
+        {
+            ShouldListenTo = source => source.Name == "Npgsql",
+            Sample = (ref ActivityCreationOptions<ActivityContext> options) =>
+            {
+                parents.Add(options.Parent);
+                return ActivitySamplingResult.None;
+            }
+        };
+        ActivitySource.AddActivityListener(listener);
+
+        // Act: fora de qualquer requisição, como o .NET roda a checagem a
+        // cada 10 s
+        HealthReport report = await CheckReadinessAsync(provider);
+
+        // Assert
+        report.Status.Should().Be(HealthStatus.Healthy);
+        parents.Should().NotBeEmpty("o Npgsql cria spans para a checagem");
+        parents.Should().OnlyContain(
+            parent => parent != default
+                && !parent.TraceFlags.HasFlag(ActivityTraceFlags.Recorded),
+            "o SELECT 1 e o CONNECT da checagem não viram traces no APM");
     }
 
     private static async Task<HealthReport> CheckReadinessAsync(

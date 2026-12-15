@@ -12,6 +12,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- O HealthStatusChangePublisher é testado direto, com um relógio falso. -->
+    <InternalsVisibleTo Include="ResilientOrders.Api.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Application\ResilientOrders.Application.csproj" />
     <ProjectReference Include="..\Contracts\ResilientOrders.Contracts.csproj" />
     <ProjectReference Include="..\Infrastructure\ResilientOrders.Infrastructure.csproj" />

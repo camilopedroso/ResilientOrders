@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.AspNetCore.Mvc;
 using ResilientOrders.Api.Common.Errors;
+using ResilientOrders.Api.Common.Health;
 
 namespace ResilientOrders.Api;
 
@@ -30,6 +31,10 @@ public static class DependencyInjection
 
         // Usado pelo UseHttpLogging do Program.cs.
         services.AddHttpLogging(ConfigureHttpLogging);
+
+        // O log de quando a instância fica unhealthy e de quando volta; os
+        // endpoints /health ficam fora do HTTP logging.
+        services.AddHealthStatusLogging();
 
         return services;
 
