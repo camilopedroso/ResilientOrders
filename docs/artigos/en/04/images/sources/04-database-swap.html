@@ -1,0 +1,66 @@
+<!doctype html>
+<!--
+  Source of the image docs/artigos/en/04/images/04-database-swap.png (1200x675, generated at scale 2).
+  To generate it again, from the root of the repository:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/en/04/images/04-database-swap.png docs/artigos/en/04/images/sources/04-database-swap.html
+  (on Windows, Chrome is at "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:34px;font-weight:700;fill:#17202a}
+  .s{font-size:19px;fill:#5d6875}
+  .h{font-size:15px;font-weight:700;letter-spacing:1px;fill:#5d6875}
+  .p{font-size:18px;font-weight:700;fill:#17202a}
+  .m{font-size:18px;fill:#33404d}
+  .d{font-size:13px;font-weight:700;letter-spacing:1px}
+  .code{font-family:Consolas,monospace;font-size:20px;font-weight:700;fill:#17202a}
+  .li{font-size:18px;fill:#33404d}
+  .lc{font-family:Consolas,monospace;font-size:17px;fill:#17202a}
+</style></head>
+<body>
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <text x="60" y="66" class="t">Replacing PostgreSQL with SQL Server</text>
+  <text x="60" y="98" class="s">What would change, and what the architecture tests guarantee won't.</text>
+
+  <rect x="40" y="120" width="660" height="500" rx="18" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+  <rect x="56" y="136" width="628" height="40" rx="8" fill="#fdf3e4"/>
+  <text x="76" y="162" class="h" style="fill:#a8641b">CHANGES: ONLY THE INFRASTRUCTURE</text>
+  <text x="76" y="212" class="lc">DependencyInjection</text>
+  <text x="330" y="212" class="li">the NpgsqlDataSource</text>
+  <text x="76" y="250" class="lc">UnitOfWork, OrderQueries,</text>
+  <text x="76" y="274" class="lc">SchemaMigrator</text>
+  <text x="330" y="250" class="li">the ADO.NET types and the SQL</text>
+  <text x="330" y="274" class="li">($1 → @p1, RETURNING → OUTPUT)</text>
+  <text x="76" y="312" class="lc">Scripts/*.sql</text>
+  <text x="330" y="312" class="li">rewritten in the SQL Server dialect</text>
+  <text x="76" y="350" class="lc">DatabaseTracing</text>
+  <text x="330" y="350" class="li">the names of the database spans</text>
+  <text x="76" y="388" class="lc">DatabaseHealthCheck</text>
+  <text x="330" y="388" class="li">the command type</text>
+  <text x="76" y="426" class="lc">integration tests</text>
+  <text x="330" y="426" class="li">the database container</text>
+  <line x1="76" y1="456" x2="668" y2="456" stroke="#e3e7ed" stroke-width="2"/>
+  <text x="76" y="494" class="h" style="fill:#a8641b">AND ONE LINE IN THE API</text>
+  <text x="76" y="530" class="lc">OpenTelemetrySetup</text>
+  <text x="330" y="530" class="li">the source of the database spans</text>
+  <text x="76" y="590" class="s" style="font-size:16px">The "how it would be in T-SQL" comments already mark each difference.</text>
+
+  <rect x="720" y="120" width="440" height="500" rx="18" fill="#fff" stroke="#9fd3bd" stroke-width="2"/>
+  <rect x="736" y="136" width="408" height="40" rx="8" fill="#e6f4ee"/>
+  <text x="756" y="162" class="h" style="fill:#2f7d5b">DOESN'T CHANGE</text>
+  <text x="756" y="212" class="p">Domain</text>
+  <text x="756" y="236" class="li">the order rules</text>
+  <text x="756" y="280" class="p">Application</text>
+  <text x="756" y="304" class="li">only knows IUnitOfWork, IOrderRepository</text>
+  <text x="756" y="328" class="li">and IOrderQueries</text>
+  <text x="756" y="372" class="p">Controllers</text>
+  <text x="756" y="396" class="li">don't even know there's a database</text>
+  <text x="756" y="440" class="p">/health/live and /health/ready</text>
+  <text x="756" y="464" class="li">answer Healthy or Unhealthy, as before</text>
+  <text x="756" y="530" class="p" fill="#2f7d5b">Guaranteed by the tests:</text>
+  <text x="756" y="556" class="li">Npgsql outside the Infrastructure</text>
+  <text x="756" y="580" class="li">makes a test fail.</text>
+</svg>
+</body></html>

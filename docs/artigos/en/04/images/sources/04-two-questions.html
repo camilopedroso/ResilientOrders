@@ -1,0 +1,60 @@
+<!doctype html>
+<!--
+  Source of the image docs/artigos/en/04/images/04-two-questions.png (1200x675, generated at scale 2).
+  To generate it again, from the root of the repository:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/en/04/images/04-two-questions.png docs/artigos/en/04/images/sources/04-two-questions.html
+  (on Windows, Chrome is at "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:34px;font-weight:700;fill:#17202a}
+  .s{font-size:19px;fill:#5d6875}
+  .h{font-size:15px;font-weight:700;letter-spacing:1px;fill:#5d6875}
+  .p{font-size:18px;font-weight:700;fill:#17202a}
+  .m{font-size:18px;fill:#33404d}
+  .d{font-size:13px;font-weight:700;letter-spacing:1px}
+  .code{font-family:Consolas,monospace;font-size:20px;font-weight:700;fill:#17202a}
+  .li{font-size:18px;fill:#33404d}
+  .lc{font-family:Consolas,monospace;font-size:17px;fill:#17202a}
+</style></head>
+<body>
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <text x="60" y="66" class="t">Two questions, two addresses</text>
+  <text x="60" y="98" class="s">The orchestrator asks different things, and each answer leads to a different action.</text>
+
+  <rect x="40" y="120" width="1120" height="440" rx="18" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+  <rect x="56" y="136" width="1088" height="40" rx="8" fill="#eef1f5"/>
+  <text x="76" y="162" class="h">ADDRESS</text>
+  <text x="290" y="162" class="h">THE QUESTION</text>
+  <text x="590" y="162" class="h">WHAT IT CHECKS HERE</text>
+  <text x="830" y="162" class="h">IF IT FAILS</text>
+
+  <rect x="56" y="188" width="1088" height="170" rx="10" fill="#e6f4ee"/>
+  <text x="76" y="214" class="d" fill="#2f7d5b">LIVE</text>
+  <text x="76" y="246" class="code">/health/live</text>
+  <text x="290" y="240" class="p">Is the process alive,</text>
+  <text x="290" y="266" class="p">or is it better to restart it?</text>
+  <text x="590" y="240" class="m">Nothing: if it answers,</text>
+  <text x="590" y="266" class="m">it's alive.</text>
+  <text x="830" y="240" class="m">The orchestrator restarts</text>
+  <text x="830" y="266" class="m">the process.</text>
+  <text x="290" y="320" class="s" style="font-size:16px">Checking the database here would be a mistake: restarting doesn't fix the database, and the</text>
+  <text x="290" y="342" class="s" style="font-size:16px">instances would keep restarting forever.</text>
+
+  <rect x="56" y="370" width="1088" height="170" rx="10" fill="#e8eefc"/>
+  <text x="76" y="396" class="d" fill="#2f5bd3">READY</text>
+  <text x="76" y="428" class="code">/health/ready</text>
+  <text x="290" y="422" class="p">Can I send traffic</text>
+  <text x="290" y="448" class="p">to this instance?</text>
+  <text x="590" y="422" class="m">The database (a SELECT 1).</text>
+  <text x="590" y="448" class="m">Not Payment.</text>
+  <text x="830" y="422" class="m">It leaves load balancing,</text>
+  <text x="830" y="448" class="m">without a restart, and comes</text>
+  <text x="830" y="474" class="m">back when it answers again.</text>
+  <text x="290" y="510" class="s" style="font-size:16px">Only what belongs to the instance itself and without which it's useless.</text>
+
+  <text x="60" y="610" class="s">Answer: 200 with the text Healthy, or 503 with Unhealthy.</text>
+</svg>
+</body></html>
