@@ -68,8 +68,48 @@ processors:
   # domínio; a conversão é um detalhe do transporte até o Elasticsearch.
   # O replace_pattern é uma garantia: com a cultura pt-BR, o decimal
   # poderia chegar com vírgula ("26,25"), e o Double não o entenderia.
+  # Nos traces também: hoje os spans vêm só da instrumentação automática,
+  # sem dinheiro neles. Mas um Activity.SetTag("Total", pedido.Total)
+  # manda o decimal como texto do mesmo jeito, e o traces-*.otel-* o
+  # mapearia como keyword. As regras já ficam prontas, antes do primeiro
+  # span com dinheiro, quando ainda não há nada a migrar. Valem para os
+  # atributos do span e dos eventos do span (Activity.AddEvent). O par do
+  # lado do Elasticsearch é o money_as_double, no kibana-setup.sh: o do
+  # traces-otel@custom para os spans, e o do logs-otel@custom para os
+  # eventos, que o exportador grava como documentos de log.
   transform/numbers:
     error_mode: ignore
+    trace_statements:
+      - context: span
+        statements:
+          - >-
+            replace_pattern(span.attributes["Total"], ",", ".")
+            where IsString(span.attributes["Total"])
+          - >-
+            set(span.attributes["Total"], Double(span.attributes["Total"]))
+            where IsString(span.attributes["Total"])
+          - >-
+            replace_pattern(span.attributes["Amount"], ",", ".")
+            where IsString(span.attributes["Amount"])
+          - >-
+            set(span.attributes["Amount"], Double(span.attributes["Amount"]))
+            where IsString(span.attributes["Amount"])
+      - context: spanevent
+        statements:
+          - >-
+            replace_pattern(spanevent.attributes["Total"], ",", ".")
+            where IsString(spanevent.attributes["Total"])
+          - >-
+            set(spanevent.attributes["Total"],
+            Double(spanevent.attributes["Total"]))
+            where IsString(spanevent.attributes["Total"])
+          - >-
+            replace_pattern(spanevent.attributes["Amount"], ",", ".")
+            where IsString(spanevent.attributes["Amount"])
+          - >-
+            set(spanevent.attributes["Amount"],
+            Double(spanevent.attributes["Amount"]))
+            where IsString(spanevent.attributes["Amount"])
     log_statements:
       - context: log
         statements:
@@ -173,11 +213,18 @@ exporters:
 service:
   pipelines:
     # Traces: enriquecidos pelo processor e entregues ao Elasticsearch e ao
-    # connector, que gera as métricas agregadas.
+    # connector, que gera as métricas agregadas. O transform/numbers vem
+    # antes do elasticapm, como os outros transforms: o que segue adiante já
+    # leva o dinheiro como número.
     traces:
       receivers: [otlp]
       processors:
-        [transform/apm-errors, transform/db-statement, elasticapm]
+        [
+          transform/apm-errors,
+          transform/db-statement,
+          transform/numbers,
+          elasticapm,
+        ]
       exporters: [elasticapm, elasticsearch/otel]
 
     # Métricas enviadas pela própria aplicação.

@@ -10,6 +10,8 @@
 #    0. Declara os valores em dinheiro (Total e Amount) como número nos
 #       logs, antes de os painéis precisarem somá-los, e o @timestamp com
 #       nanossegundos, para os logs saírem na ordem em que foram escritos.
+#    0.0.1 Declara Total e Amount como número também nos traces, antes do
+#          primeiro span com dinheiro.
 #    0.1 Cria o transform do último status de cada pedido: um índice com
 #        uma linha por pedido, base do painel "pedidos presos em Pending".
 #  E, pela API do Kibana:
@@ -57,6 +59,31 @@ es() {
   curl -fsS -X "$method" "$ELASTICSEARCH_URL$path" \
     -H "Content-Type: application/json" \
     "$@"
+}
+
+# Cria um índice novo (rollover) em cada data stream do padrão cujo índice
+# de escrita não tem a regra money_as_double (veja o passo 0); com
+# "timestamp", também naquele cujo @timestamp ainda é date, e não
+# date_nanos.
+# Procura a regra, e não o tipo do campo: num índice que nasceu antes da
+# regra, o Total pode ainda nem existir, e o primeiro que chegasse
+# nasceria float ou keyword.
+# Só o índice de escrita (o último da lista) importa: os antigos continuam
+# como estão, e olhá-los faria cada execução criar mais um índice.
+# Uso: rollover_sem_regra <padrão dos data streams> [timestamp]
+rollover_sem_regra() {
+  for stream in $(es GET "/_data_stream/$1?filter_path=data_streams.name" \
+    2>/dev/null | grep -o '"name":"[^"]*"' | cut -d '"' -f 4 || true); do
+    index=$(es GET "/_data_stream/$stream" \
+      | grep -o '"index_name":"[^"]*"' | tail -n 1 | cut -d '"' -f 4)
+    if ! es GET "/$index/_mapping" | grep -q '"money_as_double"' \
+      || { [ "${2:-}" = timestamp ] \
+        && es GET "/$index/_mapping/field/@timestamp" \
+          | grep -q '"type":"date"'; }; then
+      echo "Criando um índice novo para $stream (rollover)..."
+      es POST "/$stream/_rollover" -o /dev/null
+    fi
+  done
 }
 
 # 0. Total e Amount como double.
@@ -111,26 +138,56 @@ es PUT /_component_template/logs-otel@custom -o /dev/null -d '{
 }'
 
 # O template só vale para índices novos: o tipo de um campo nunca muda num
-# índice que já existe. Se o data stream já existe sem o double ou sem os
-# nanossegundos (a API mandou logs antes de este script rodar, ou o volume
-# é de antes desta configuração), um rollover cria o índice novo, já com
-# os tipos certos, e os logs seguintes vão para ele. Os logs antigos
-# continuam no índice antigo, como estavam.
-# Só o índice de escrita (o último da lista) importa: os antigos continuam
-# como estão, e olhá-los faria cada execução criar mais um índice.
-write_index=$(es GET "/_data_stream/$DATA_STREAM" 2>/dev/null \
-  | grep -o '"index_name":"[^"]*"' | tail -n 1 | cut -d '"' -f 4 || true)
-money=""
-timestamp=""
-if [ -n "$write_index" ]; then
-  money=$(es GET "/$write_index/_mapping/field/attributes.Total")
-  timestamp=$(es GET "/$write_index/_mapping/field/@timestamp")
-fi
-if echo "$money" | grep -q '"type":"keyword"\|"type":"float"' \
-  || echo "$timestamp" | grep -q '"type":"date"'; then
-  echo "Criando um índice novo para $DATA_STREAM (rollover)..."
-  es POST "/$DATA_STREAM/_rollover" -o /dev/null
-fi
+# índice que já existe. Se um data stream de logs já existe sem a regra do
+# double ou sem os nanossegundos (a aplicação mandou logs antes de este
+# script rodar, ou o volume é de antes desta configuração), um rollover
+# cria o índice novo, já com os tipos certos, e os logs seguintes vão para
+# ele. Os logs antigos continuam no índice antigo, como estavam.
+# Todos os data streams logs-*.otel-*, e não só o da aplicação: os eventos
+# dos spans (Activity.AddEvent) viram documentos de log, e os que não são
+# erros caem em logs-generic.otel-default (veja transform/apm-errors em
+# observability/edot-collector.yml). Um evento com dinheiro que chegasse
+# antes de este script rodar criaria lá o Total como float.
+rollover_sem_regra "logs-*.otel-*" timestamp
+
+# 0.0.1 Total e Amount como double também nos traces.
+# Por quê: hoje os spans vêm só da instrumentação automática, sem dinheiro
+# neles. Mas o primeiro Activity.SetTag("Total", ...) mandaria o decimal
+# como texto, e o traces-*.otel-* o mapearia como keyword, a mesma
+# armadilha dos logs. O coletor já converte (transform/numbers, nas regras
+# de span e spanevent); esta é a mesma regra money_as_double, no componente
+# que o template dos traces (traces-otel@template) reserva para isto.
+# Só a regra do dinheiro: o @timestamp dos traces fica como a Elastic o
+# definiu, porque a ordem dos spans vem da árvore do trace, e não do
+# horário.
+# Só os atributos do span: os eventos do span (Activity.AddEvent) não
+# ficam no documento do trace. O exportador os grava como documentos à
+# parte, nos logs-*.otel-*, com os atributos em attributes, e lá a regra
+# do logs-otel@custom (acima) já vale para eles.
+echo "Declarando Total e Amount como double nos traces..."
+es PUT /_component_template/traces-otel@custom -o /dev/null -d '{
+  "template": {
+    "mappings": {
+      "dynamic_templates": [
+        {
+          "money_as_double": {
+            "path_match": ["attributes.Total", "attributes.Amount"],
+            "mapping": { "type": "double" }
+          }
+        }
+      ]
+    }
+  },
+  "_meta": {
+    "description": "ResilientOrders: dinheiro como double nos traces"
+  }
+}'
+
+# Como nos logs, a regra só vale para índices novos. E aqui o caso é comum:
+# a API manda traces logo ao subir, antes de este script rodar (ele espera
+# o Kibana), e o Elasticsearch cria o data stream sem a regra. O rollover
+# não tem nada a migrar: o índice antigo ainda não tem campo de dinheiro.
+rollover_sem_regra "traces-*.otel-*"
 
 # 0.1 O último status de cada pedido.
 # Por quê: cada pedido deixa vários logs (OrderPlaced com Pending, depois
