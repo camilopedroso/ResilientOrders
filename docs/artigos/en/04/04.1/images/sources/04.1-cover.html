@@ -1,0 +1,64 @@
+<!doctype html>
+<!--
+  Source of the image docs/artigos/en/04/04.1/images/04.1-cover.png (1280x720, generated at scale 2).
+  To generate it again, from the root of the repository:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1280,720 --screenshot=docs/artigos/en/04/04.1/images/04.1-cover.png docs/artigos/en/04/04.1/images/sources/04.1-cover.html
+  (on Windows, Chrome is at "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#0f1b3d}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .kicker{font-size:20px;font-weight:700;letter-spacing:3px;fill:#f0a24a}
+  .title{font-size:54px;font-weight:700;fill:#ffffff}
+  .sub{font-size:24px;fill:#b9c6e8}
+  .foot{font-size:18px;fill:#8796bf}
+  .lab{font-size:15px;font-weight:700;letter-spacing:2px;fill:#8796bf}
+  .mute{font-family:Consolas,monospace;font-size:16px;fill:#3b4a78}
+  .ev{font-family:Consolas,monospace;font-size:17px;font-weight:700}
+</style></head>
+<body>
+<svg width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1c2c5c" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <text x="80" y="200" class="kicker">BUILDING IN PUBLIC · STEP 4 · HEALTH CHECKS</text>
+  <text x="80" y="280" class="title">The silent</text>
+  <text x="80" y="348" class="title">health check</text>
+  <text x="80" y="412" class="sub">Out of the logs and the traces, without losing</text>
+  <text x="80" y="446" class="sub">the time it went down and the time it came back</text>
+  <text x="80" y="640" class="foot">ASP.NET Core · IHealthCheckPublisher · OpenTelemetry · Kibana</text>
+
+  <text x="760" y="130" class="lab">THE INSTANCE'S LOG</text>
+  <rect x="740" y="146" width="470" height="470" rx="14" fill="#13214a" stroke="#2a3b70" stroke-width="2"/>
+  <g class="mute">
+    <text x="764" y="184">GET /health/ready  200</text>
+    <text x="764" y="214">GET /health/ready  200</text>
+    <text x="764" y="244">GET /health/ready  200</text>
+    <line x1="760" y1="179" x2="980" y2="179" stroke="#3b4a78" stroke-width="2"/>
+    <line x1="760" y1="209" x2="980" y2="209" stroke="#3b4a78" stroke-width="2"/>
+    <line x1="760" y1="239" x2="980" y2="239" stroke="#3b4a78" stroke-width="2"/>
+  </g>
+  <rect x="756" y="270" width="438" height="62" rx="10" fill="#3a1a1f" stroke="#e7664c" stroke-width="2"/>
+  <text x="776" y="296" class="ev" fill="#e7664c">InstanceBecameUnhealthy</text>
+  <text x="776" y="320" class="mute" style="fill:#c9a0a0">database failed</text>
+  <g class="mute">
+    <text x="764" y="368">GET /health/ready  503</text>
+    <text x="764" y="398">GET /health/ready  503</text>
+    <text x="764" y="428">GET /health/ready  503</text>
+    <line x1="760" y1="363" x2="980" y2="363" stroke="#3b4a78" stroke-width="2"/>
+    <line x1="760" y1="393" x2="980" y2="393" stroke="#3b4a78" stroke-width="2"/>
+    <line x1="760" y1="423" x2="980" y2="423" stroke="#3b4a78" stroke-width="2"/>
+  </g>
+  <rect x="756" y="454" width="438" height="62" rx="10" fill="#17352c" stroke="#54b399" stroke-width="2"/>
+  <text x="776" y="480" class="ev" fill="#54b399">InstanceRecovered</text>
+  <text x="776" y="504" class="mute" style="fill:#9cc9b8">after 36.1 s</text>
+  <g class="mute">
+    <text x="764" y="552">GET /health/ready  200</text>
+    <text x="764" y="582">GET /health/ready  200</text>
+    <line x1="760" y1="547" x2="980" y2="547" stroke="#3b4a78" stroke-width="2"/>
+    <line x1="760" y1="577" x2="980" y2="577" stroke="#3b4a78" stroke-width="2"/>
+  </g>
+</svg>
+</body></html>
