@@ -1,0 +1,56 @@
+<!doctype html>
+<!--
+  Source of the image docs/artigos/en/04/04.2/images/04.2-in-and-out.png (1200x675, rendered at scale 2).
+  To render it again, from the repository root:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,675 --screenshot=docs/artigos/en/04/04.2/images/04.2-in-and-out.png docs/artigos/en/04/04.2/images/sources/04.2-in-and-out.html
+  (on Windows, Chrome is at "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#f7f8fa}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:34px;font-weight:700;fill:#17202a}
+  .s{font-size:19px;fill:#5d6875}
+  .h{font-size:15px;font-weight:700;letter-spacing:1px;fill:#5d6875}
+  .p{font-size:20px;font-weight:700;fill:#17202a}
+  .m{font-size:17px;fill:#33404d}
+  .d{font-size:14px;font-weight:700;letter-spacing:1px}
+</style></head>
+<body>
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <text x="60" y="66" class="t">In or out of ready?</text>
+  <text x="60" y="98" class="s">Three things Orders depends on, and only one goes into /health/ready.</text>
+
+  <rect x="40" y="120" width="1120" height="470" rx="18" fill="#fff" stroke="#c9d1db" stroke-width="2"/>
+  <rect x="56" y="136" width="1088" height="40" rx="8" fill="#eef1f5"/>
+  <text x="76" y="162" class="h">DEPENDENCY</text>
+  <text x="300" y="162" class="h">IF IT GOES DOWN, ORDERS...</text>
+  <text x="730" y="162" class="h">WHO FINDS OUT</text>
+
+  <rect x="56" y="188" width="1088" height="120" rx="10" fill="#e6f4ee"/>
+  <text x="76" y="222" class="p">Database</text>
+  <text x="76" y="250" class="d" fill="#2f7d5b">IN</text>
+  <text x="300" y="222" class="m">can't write or read a single order.</text>
+  <text x="300" y="248" class="m">The instance is useless.</text>
+  <text x="730" y="222" class="m">Ready, which answers 503, and the</text>
+  <text x="730" y="248" class="m">InstanceBecameUnhealthy log.</text>
+
+  <rect x="56" y="320" width="1088" height="120" rx="10" fill="#fdf0ec"/>
+  <text x="76" y="354" class="p">Payment</text>
+  <text x="76" y="382" class="d" fill="#c0503a">OUT</text>
+  <text x="300" y="354" class="m">keeps answering the GET of an order;</text>
+  <text x="300" y="380" class="m">the POST answers 503 Payment.Unavailable.</text>
+  <text x="730" y="354" class="m">The Warning on each call and the error</text>
+  <text x="730" y="380" class="m">rate on the technical dashboard.</text>
+
+  <rect x="56" y="452" width="1088" height="120" rx="10" fill="#fdf0ec"/>
+  <text x="76" y="486" class="p">EDOT Collector</text>
+  <text x="76" y="514" class="d" fill="#c0503a">OUT</text>
+  <text x="300" y="486" class="m">keeps selling normally; the telemetry</text>
+  <text x="300" y="512" class="m">for that interval is lost.</text>
+  <text x="730" y="486" class="m">The dashboards, which stop receiving</text>
+  <text x="730" y="512" class="m">data.</text>
+
+  <text x="60" y="630" class="s">The rule: ready only looks at what belongs to the instance itself and without which it's useless.</text>
+</svg>
+</body></html>

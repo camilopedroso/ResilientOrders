@@ -1,0 +1,55 @@
+<!doctype html>
+<!--
+  Fonte da imagem docs/artigos/pt-br/04/04.2/imagens/04.2-capa.png (1280x720, gerada em escala 2).
+  Para gerar de novo, a partir da raiz do repositório:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1280,720 --screenshot=docs/artigos/pt-br/04/04.2/imagens/04.2-capa.png docs/artigos/pt-br/04/04.2/imagens/fontes/04.2-capa.html
+  (no Windows, o Chrome fica em "C:\Program Files\Google\Chrome\Application\chrome.exe")
+-->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#0f1b3d}
+  svg{display:block;font-family:"Segoe UI",Arial,sans-serif}
+  .kicker{font-size:20px;font-weight:700;letter-spacing:3px;fill:#f0a24a}
+  .title{font-size:54px;font-weight:700;fill:#ffffff}
+  .sub{font-size:24px;fill:#b9c6e8}
+  .foot{font-size:18px;fill:#8796bf}
+  .lab{font-size:15px;font-weight:700;letter-spacing:2px;fill:#8796bf}
+  .name{font-size:24px;font-weight:700;fill:#ffffff}
+  .why{font-size:16px;fill:#b9c6e8}
+  .tag{font-size:15px;font-weight:700;letter-spacing:2px}
+</style></head>
+<body>
+<svg width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1c2c5c" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <text x="80" y="200" class="kicker">SÉRIE EM PÚBLICO · PASSO 4 · HEALTH CHECKS</text>
+  <text x="80" y="280" class="title">Dentro ou fora</text>
+  <text x="80" y="348" class="title">do ready</text>
+  <text x="80" y="412" class="sub">O que a checagem olha, visto no debugger,</text>
+  <text x="80" y="446" class="sub">no compose e no Kubernetes</text>
+  <text x="80" y="640" class="foot">ASP.NET Core · Docker Compose · Kubernetes</text>
+
+  <text x="760" y="130" class="lab">GET /HEALTH/READY</text>
+  <rect x="740" y="146" width="470" height="470" rx="14" fill="#13214a" stroke="#2a3b70" stroke-width="2"/>
+
+  <rect x="764" y="176" width="422" height="120" rx="10" fill="#17352c" stroke="#54b399" stroke-width="2"/>
+  <text x="788" y="216" class="name">Banco</text>
+  <text x="1162" y="216" class="tag" fill="#54b399" text-anchor="end">DENTRO</text>
+  <text x="788" y="250" class="why">Sem ele, a instância não serve</text>
+  <text x="788" y="274" class="why">a pedido algum</text>
+
+  <rect x="764" y="316" width="422" height="120" rx="10" fill="#1a2550" stroke="#3b4a78" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="788" y="356" class="name" style="fill:#8796bf">Pagamento</text>
+  <text x="1162" y="356" class="tag" fill="#f0a24a" text-anchor="end">FORA</text>
+  <text x="788" y="390" class="why">Se ele cai, o GET de um pedido</text>
+  <text x="788" y="414" class="why">continua funcionando</text>
+
+  <rect x="764" y="456" width="422" height="120" rx="10" fill="#1a2550" stroke="#3b4a78" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="788" y="496" class="name" style="fill:#8796bf">EDOT Collector</text>
+  <text x="1162" y="496" class="tag" fill="#f0a24a" text-anchor="end">FORA</text>
+  <text x="788" y="530" class="why">Se ele cai, os Pedidos seguem</text>
+  <text x="788" y="554" class="why">vendendo normalmente</text>
+</svg>
+</body></html>
